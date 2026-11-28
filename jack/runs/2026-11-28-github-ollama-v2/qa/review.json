@@ -1,0 +1,3 @@
+[{"stage":"visual","severity":"info","code":"other","t":46.0,"what":"Sallu gag reads well","detail":"Camera frames Sallu sitting up with the Shhh bubble; Bit's shocked face sells the beat.","fix":{"type":"manual","hint":"none"}},
+ {"stage":"visual","severity":"info","code":"character_off_model","t":2.0,"what":"Harsh keeps sunglasses on his head at 2 AM","detail":"Signature prop.","fix":{"type":"manual","hint":"none"}},
+ {"stage":"script","severity":"info","code":"fact","t":50.1,"what":"8 GB RAM claim","detail":"True for small models like llama3.2 3B (2.0 GB, ollama.com/library/llama3.2).","fix":{"type":"manual","hint":"none"}}]

@@ -1,0 +1,10 @@
+[
+ {"id":"l1","who":"harsh","speaker":"rehan","lang":"hi-IN","pace":1.1,"text":"अरे! फ़ोन बोल रहा है Storage full! अब एक फोटो भी नहीं खिंचेगी!","cap":"Arre! Phone bol raha hai Storage full!"},
+ {"id":"l2","who":"sallu","speaker":"shubh","lang":"te-IN","pace":1.15,"text":"अरे भाई, तेरी gallery में दो हज़ार memes पड़े हैं, नक्को यार!","cap":"Arre bhai, teri gallery mein 2000 memes hain, nakko yaar!"},
+ {"id":"l3","who":"anu","speaker":"pooja","lang":"hi-IN","pace":1.1,"text":"सुन ना! WhatsApp में media auto-download बंद कर दे, आधा storage वहीं जाता है।","cap":"Sun na! WhatsApp mein media auto-download band kar de!"},
+ {"id":"l4","who":"harsh","speaker":"rehan","lang":"hi-IN","pace":1.1,"text":"वाह! तू तो genius है अनु!","cap":"Waah! Tu toh genius hai Anu!"},
+ {"id":"l5","who":"pandit","speaker":"ratan","lang":"hi-IN","pace":1.0,"text":"खम्मा घणी बेटा! हमें भी सिखा दो!","cap":"Khamma ghani beta! Humein bhi sikha do!"},
+ {"id":"l6","who":"patel","speaker":"vijay","lang":"gu-IN","pace":1.05,"text":"और पुरानी videos cloud में डालो, पंद्रह GB free है, केम छो!","cap":"Aur purani videos cloud mein daalo, 15 GB free hai!"},
+ {"id":"l7","who":"moudi","speaker":"kavitha","lang":"bn-IN","pace":1.05,"text":"और रात को phone side में रखो, नींद ज़रूरी है बाबा!","cap":"Aur raat ko phone side mein rakho, neend zaroori hai baba!"},
+ {"id":"l8","who":"neelu","speaker":"suhani","lang":"hi-IN","pace":1.05,"text":"मैं तो इसका vlog बना रही हूँ! Like कर देना!","cap":"Main toh iska vlog bana rahi hoon!"}
+]

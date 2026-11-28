@@ -1,0 +1,1273 @@
+[
+  {
+    "segments": [
+      {
+        "index": 0,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Framing statement and editorial opinion that organises the video; no checkable factual claim.",
+        "evidence": [],
+        "claims": []
+      },
+      {
+        "index": 1,
+        "verdict": "uncertain",
+        "evidence_ids": [
+          "SRC04-P0114",
+          "SRC04-P0115",
+          "SRC04-P0126"
+        ],
+        "reason": "P0114 states minute-scale synthesis at 19.5 FPS on a single H100 GPU; the script frames it as a maintainer claim ('Helios claims'). P0126 notes real-time performance depends on GPU, CPU and drivers, supporting the hardware caveat.",
+        "evidence": [
+          {
+            "passage_id": "SRC04-P0114",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "This repository is the official implementation of Helios, which is a breakthrough video generation model that achieves minute-scale, high-quality video synthesis at <strong>19.5 FPS on a single H100 GPU</strong> (about 10 FPS on a single Ascend NPU) \u2014without relying on conventional long video anti-drifting strategies or standard video acceleration techniques.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "f63b48ef11507343a787696d82a00e819491144c661ebbb6903ce89ad1c2ae3b"
+          },
+          {
+            "passage_id": "SRC04-P0115",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "1. **Without commonly used anti-drifting strategies** (e.g., self-forcing, error-banks, keyframe sampling, or inverted sampling), Helios generates minute-scale videos with high quality and strong coherence.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "2cc69ce4aeccc3fbbfc5e9bcbb214c59464aab8646dde1ad22e3ee298b58302c"
+          },
+          {
+            "passage_id": "SRC04-P0126",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "* `[2026.03.12]` \u26a1\ufe0f Please note that real-time generation performance depends not only on the GPU, but also on the CPU, memory, CUDA driver version, etc. As [tested by a user](https://github.com/PKU-YuanGroup/Helios/issues/3#issuecomment-4034710182) on better hardware with single H100, Helios can reach up to **20.89 FPS**!",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "0e6416de2ec029fc7f7d6586b8bb14a55930d3aeeb1f4c6e9059d804ff8bb7fd"
+          }
+        ],
+        "claims": [
+          {
+            "text": "Helios generates minute-long video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0115"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "Helios runs at 19.5 frames per second on a single H100 GPU.",
+            "verdict": "uncertain",
+            "evidence_ids": [
+              "SRC04-P0114"
+            ],
+            "requires_independent": true,
+            "reason": "Missing independently owned, original corroboration"
+          },
+          {
+            "text": "Running Helios requires serious GPU hardware.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0126"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC05-P0161",
+          "SRC05-P0165"
+        ],
+        "reason": "P0161: consistent video editing with a pre-trained text-to-image model without further training or finetuning. P0165: generates video adhering to a target text prompt while preserving the spatial layout and dynamics of the input.",
+        "evidence": [
+          {
+            "passage_id": "SRC05-P0161",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": "**TokenFlow** is a framework that enables consistent video editing, using a pre-trained text-to-image diffusion model, without any further training or finetuning.",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "555a2f309d443d50c17d5739493f703d7c6f12bb2767db69439f13200aad0399"
+          },
+          {
+            "passage_id": "SRC05-P0165",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": ">The generative AI revolution has been recently expanded to videos. Nevertheless, current state-of-the-art video mod- els are still lagging behind image models in terms of visual quality and user control over the generated content. In this work, we present a framework that harnesses the power of a text-to-image diffusion model for the task of text-driven video editing. Specifically, given a source video and a target text-prompt, our method generates a high-quality video that adheres to the target text, while preserving the spatial lay- out and dynamics of the input video. Our method is based o",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "dc047906487200a63d7c78ab68ed4746fdad08176941e2edaa1b68dd4b9f2e55"
+          }
+        ],
+        "claims": [
+          {
+            "text": "TokenFlow edits an existing video according to a text prompt.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow preserves the motion and layout of the input video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow requires no additional training.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0161"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC07-P0357",
+          "SRC07-P0355",
+          "SRC08-P0373",
+          "SRC08-P0365"
+        ],
+        "reason": "P0357: Apache 2.0 framework turning HTML, CSS, JavaScript and seekable animations into deterministic MP4 videos. P0373: the agent handles research, scripting, asset generation and editing. P0365: OpenMontage is AGPL-3.0.",
+        "evidence": [
+          {
+            "passage_id": "SRC07-P0357",
+            "source_id": 7,
+            "field": "readme_excerpt",
+            "quote": "Underneath, HyperFrames is a free, open-source framework (Apache 2.0) for turning HTML, CSS, JavaScript, media and seekable animations into deterministic MP4 videos. Use it locally with the CLI, from AI coding agents like Claude Code, Codex and Cursor with skills, or as the rendering core behind hosted authoring workflows. No React required.",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_publisher": "heygen-com",
+            "fingerprint": "9b7baed26105106ea6c1b811fd91579427e386670ff9d66ca7081eae9047ab9b"
+          },
+          {
+            "passage_id": "SRC07-P0355",
+            "source_id": 7,
+            "field": "license",
+            "quote": "Apache-2.0",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes",
+            "original_url": "https://github.com/heygen-com/hyperframes",
+            "original_publisher": "heygen-com",
+            "fingerprint": "95a0293331a7e4c735c0694e75bb6c1ada9de8577148d7a82cc3d1a9f7887d90"
+          },
+          {
+            "passage_id": "SRC08-P0373",
+            "source_id": 8,
+            "field": "readme_excerpt",
+            "quote": "Turn your AI coding assistant into a full video production studio. Describe what you want in plain language \u2014 your agent handles research, scripting, asset generation, editing, and final composition.",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "c26946f52443809a11e1679948cf5b58832e44b92b8067467ad4a2171b46e222"
+          },
+          {
+            "passage_id": "SRC08-P0365",
+            "source_id": 8,
+            "field": "license",
+            "quote": "AGPL-3.0",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "2ac0820a01eaa0b103ce747dc6b469798dd300adde74233d5f53a8ec372cec0c"
+          }
+        ],
+        "claims": [
+          {
+            "text": "HyperFrames renders HTML, CSS and animation into deterministic MP4 videos.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "HyperFrames is Apache licensed.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0355",
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage lets a coding agent handle scripting and editing.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0373"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage is licensed under AGPL.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0365"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Advice and call to action without a factual claim.",
+        "evidence": [],
+        "claims": []
+      }
+    ],
+    "passed": false
+  },
+  {
+    "segments": [
+      {
+        "index": 0,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Framing statement and editorial opinion that organises the video; no checkable factual claim.",
+        "evidence": [],
+        "claims": []
+      },
+      {
+        "index": 1,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC04-P0114",
+          "SRC04-P0115",
+          "SRC04-P0126"
+        ],
+        "reason": "P0114/P0115 state minute-scale video synthesis, attributed in the script as the maintainers' statement ('Helios says'). P0114 reports its speed figure on a single H100 GPU; no speed number is repeated. P0126 says performance depends on GPU and system, supporting the hardware caveat.",
+        "evidence": [
+          {
+            "passage_id": "SRC04-P0114",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "This repository is the official implementation of Helios, which is a breakthrough video generation model that achieves minute-scale, high-quality video synthesis at <strong>19.5 FPS on a single H100 GPU</strong> (about 10 FPS on a single Ascend NPU) \u2014without relying on conventional long video anti-drifting strategies or standard video acceleration techniques.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "f63b48ef11507343a787696d82a00e819491144c661ebbb6903ce89ad1c2ae3b"
+          },
+          {
+            "passage_id": "SRC04-P0115",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "1. **Without commonly used anti-drifting strategies** (e.g., self-forcing, error-banks, keyframe sampling, or inverted sampling), Helios generates minute-scale videos with high quality and strong coherence.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "2cc69ce4aeccc3fbbfc5e9bcbb214c59464aab8646dde1ad22e3ee298b58302c"
+          },
+          {
+            "passage_id": "SRC04-P0126",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "* `[2026.03.12]` \u26a1\ufe0f Please note that real-time generation performance depends not only on the GPU, but also on the CPU, memory, CUDA driver version, etc. As [tested by a user](https://github.com/PKU-YuanGroup/Helios/issues/3#issuecomment-4034710182) on better hardware with single H100, Helios can reach up to **20.89 FPS**!",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "0e6416de2ec029fc7f7d6586b8bb14a55930d3aeeb1f4c6e9059d804ff8bb7fd"
+          }
+        ],
+        "claims": [
+          {
+            "text": "Helios states it can generate minute-long video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0115"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "The Helios README reports its speed measured on a single H100 GPU.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "Running Helios calls for serious GPU hardware.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0126"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC05-P0161",
+          "SRC05-P0165"
+        ],
+        "reason": "P0161: consistent video editing with a pre-trained text-to-image model without further training or finetuning. P0165: generates video adhering to a target text prompt while preserving the spatial layout and dynamics of the input.",
+        "evidence": [
+          {
+            "passage_id": "SRC05-P0161",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": "**TokenFlow** is a framework that enables consistent video editing, using a pre-trained text-to-image diffusion model, without any further training or finetuning.",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "555a2f309d443d50c17d5739493f703d7c6f12bb2767db69439f13200aad0399"
+          },
+          {
+            "passage_id": "SRC05-P0165",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": ">The generative AI revolution has been recently expanded to videos. Nevertheless, current state-of-the-art video mod- els are still lagging behind image models in terms of visual quality and user control over the generated content. In this work, we present a framework that harnesses the power of a text-to-image diffusion model for the task of text-driven video editing. Specifically, given a source video and a target text-prompt, our method generates a high-quality video that adheres to the target text, while preserving the spatial lay- out and dynamics of the input video. Our method is based o",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "dc047906487200a63d7c78ab68ed4746fdad08176941e2edaa1b68dd4b9f2e55"
+          }
+        ],
+        "claims": [
+          {
+            "text": "TokenFlow edits an existing video according to a text prompt.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow preserves the motion and layout of the input video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow requires no additional training.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0161"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC07-P0357",
+          "SRC07-P0355",
+          "SRC08-P0373",
+          "SRC08-P0365"
+        ],
+        "reason": "P0357: Apache 2.0 framework turning HTML, CSS, JavaScript and seekable animations into deterministic MP4 videos. P0373: the agent handles research, scripting, asset generation and editing. P0365: OpenMontage is AGPL-3.0.",
+        "evidence": [
+          {
+            "passage_id": "SRC07-P0357",
+            "source_id": 7,
+            "field": "readme_excerpt",
+            "quote": "Underneath, HyperFrames is a free, open-source framework (Apache 2.0) for turning HTML, CSS, JavaScript, media and seekable animations into deterministic MP4 videos. Use it locally with the CLI, from AI coding agents like Claude Code, Codex and Cursor with skills, or as the rendering core behind hosted authoring workflows. No React required.",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_publisher": "heygen-com",
+            "fingerprint": "9b7baed26105106ea6c1b811fd91579427e386670ff9d66ca7081eae9047ab9b"
+          },
+          {
+            "passage_id": "SRC07-P0355",
+            "source_id": 7,
+            "field": "license",
+            "quote": "Apache-2.0",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes",
+            "original_url": "https://github.com/heygen-com/hyperframes",
+            "original_publisher": "heygen-com",
+            "fingerprint": "95a0293331a7e4c735c0694e75bb6c1ada9de8577148d7a82cc3d1a9f7887d90"
+          },
+          {
+            "passage_id": "SRC08-P0373",
+            "source_id": 8,
+            "field": "readme_excerpt",
+            "quote": "Turn your AI coding assistant into a full video production studio. Describe what you want in plain language \u2014 your agent handles research, scripting, asset generation, editing, and final composition.",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "c26946f52443809a11e1679948cf5b58832e44b92b8067467ad4a2171b46e222"
+          },
+          {
+            "passage_id": "SRC08-P0365",
+            "source_id": 8,
+            "field": "license",
+            "quote": "AGPL-3.0",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "2ac0820a01eaa0b103ce747dc6b469798dd300adde74233d5f53a8ec372cec0c"
+          }
+        ],
+        "claims": [
+          {
+            "text": "HyperFrames renders HTML, CSS and animation into deterministic MP4 videos.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "HyperFrames is Apache licensed.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0355",
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage lets a coding agent handle scripting and editing.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0373"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage is licensed under AGPL.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0365"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Advice and call to action without a factual claim.",
+        "evidence": [],
+        "claims": []
+      }
+    ],
+    "passed": true
+  },
+  {
+    "segments": [
+      {
+        "index": 0,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Framing statement and editorial opinion that organises the video; no checkable factual claim.",
+        "evidence": [],
+        "claims": []
+      },
+      {
+        "index": 1,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC04-P0114",
+          "SRC04-P0115",
+          "SRC04-P0126"
+        ],
+        "reason": "P0114/P0115 state minute-scale video synthesis, attributed in the script as the maintainers' statement ('Helios says'). P0114 reports its speed figure on a single H100 GPU; no speed number is repeated. P0126 says performance depends on GPU and system, supporting the hardware caveat.",
+        "evidence": [
+          {
+            "passage_id": "SRC04-P0114",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "This repository is the official implementation of Helios, which is a breakthrough video generation model that achieves minute-scale, high-quality video synthesis at <strong>19.5 FPS on a single H100 GPU</strong> (about 10 FPS on a single Ascend NPU) \u2014without relying on conventional long video anti-drifting strategies or standard video acceleration techniques.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "f63b48ef11507343a787696d82a00e819491144c661ebbb6903ce89ad1c2ae3b"
+          },
+          {
+            "passage_id": "SRC04-P0115",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "1. **Without commonly used anti-drifting strategies** (e.g., self-forcing, error-banks, keyframe sampling, or inverted sampling), Helios generates minute-scale videos with high quality and strong coherence.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "2cc69ce4aeccc3fbbfc5e9bcbb214c59464aab8646dde1ad22e3ee298b58302c"
+          },
+          {
+            "passage_id": "SRC04-P0126",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "* `[2026.03.12]` \u26a1\ufe0f Please note that real-time generation performance depends not only on the GPU, but also on the CPU, memory, CUDA driver version, etc. As [tested by a user](https://github.com/PKU-YuanGroup/Helios/issues/3#issuecomment-4034710182) on better hardware with single H100, Helios can reach up to **20.89 FPS**!",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "0e6416de2ec029fc7f7d6586b8bb14a55930d3aeeb1f4c6e9059d804ff8bb7fd"
+          }
+        ],
+        "claims": [
+          {
+            "text": "Helios states it can generate minute-long video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0115"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "The Helios README reports its speed measured on a single H100 GPU.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "Running Helios calls for serious GPU hardware.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0126"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC05-P0161",
+          "SRC05-P0165"
+        ],
+        "reason": "P0161: consistent video editing with a pre-trained text-to-image model without further training or finetuning. P0165: generates video adhering to a target text prompt while preserving the spatial layout and dynamics of the input.",
+        "evidence": [
+          {
+            "passage_id": "SRC05-P0161",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": "**TokenFlow** is a framework that enables consistent video editing, using a pre-trained text-to-image diffusion model, without any further training or finetuning.",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "555a2f309d443d50c17d5739493f703d7c6f12bb2767db69439f13200aad0399"
+          },
+          {
+            "passage_id": "SRC05-P0165",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": ">The generative AI revolution has been recently expanded to videos. Nevertheless, current state-of-the-art video mod- els are still lagging behind image models in terms of visual quality and user control over the generated content. In this work, we present a framework that harnesses the power of a text-to-image diffusion model for the task of text-driven video editing. Specifically, given a source video and a target text-prompt, our method generates a high-quality video that adheres to the target text, while preserving the spatial lay- out and dynamics of the input video. Our method is based o",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "dc047906487200a63d7c78ab68ed4746fdad08176941e2edaa1b68dd4b9f2e55"
+          }
+        ],
+        "claims": [
+          {
+            "text": "TokenFlow edits an existing video according to a text prompt.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow preserves the motion and layout of the input video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow requires no additional training.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0161"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC07-P0357",
+          "SRC07-P0355",
+          "SRC08-P0373",
+          "SRC08-P0365"
+        ],
+        "reason": "P0357: Apache 2.0 framework turning HTML, CSS, JavaScript and seekable animations into deterministic MP4 videos. P0373: the agent handles research, scripting, asset generation and editing. P0365: OpenMontage is AGPL-3.0.",
+        "evidence": [
+          {
+            "passage_id": "SRC07-P0357",
+            "source_id": 7,
+            "field": "readme_excerpt",
+            "quote": "Underneath, HyperFrames is a free, open-source framework (Apache 2.0) for turning HTML, CSS, JavaScript, media and seekable animations into deterministic MP4 videos. Use it locally with the CLI, from AI coding agents like Claude Code, Codex and Cursor with skills, or as the rendering core behind hosted authoring workflows. No React required.",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_publisher": "heygen-com",
+            "fingerprint": "9b7baed26105106ea6c1b811fd91579427e386670ff9d66ca7081eae9047ab9b"
+          },
+          {
+            "passage_id": "SRC07-P0355",
+            "source_id": 7,
+            "field": "license",
+            "quote": "Apache-2.0",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes",
+            "original_url": "https://github.com/heygen-com/hyperframes",
+            "original_publisher": "heygen-com",
+            "fingerprint": "95a0293331a7e4c735c0694e75bb6c1ada9de8577148d7a82cc3d1a9f7887d90"
+          },
+          {
+            "passage_id": "SRC08-P0373",
+            "source_id": 8,
+            "field": "readme_excerpt",
+            "quote": "Turn your AI coding assistant into a full video production studio. Describe what you want in plain language \u2014 your agent handles research, scripting, asset generation, editing, and final composition.",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "c26946f52443809a11e1679948cf5b58832e44b92b8067467ad4a2171b46e222"
+          },
+          {
+            "passage_id": "SRC08-P0365",
+            "source_id": 8,
+            "field": "license",
+            "quote": "AGPL-3.0",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "2ac0820a01eaa0b103ce747dc6b469798dd300adde74233d5f53a8ec372cec0c"
+          }
+        ],
+        "claims": [
+          {
+            "text": "HyperFrames renders HTML, CSS and animation into deterministic MP4 videos.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "HyperFrames is Apache licensed.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0355",
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage lets a coding agent handle scripting and editing.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0373"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage is licensed under AGPL.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0365"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Advice and call to action without a factual claim.",
+        "evidence": [],
+        "claims": []
+      }
+    ],
+    "passed": true
+  },
+  {
+    "segments": [
+      {
+        "index": 0,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Framing statement and editorial opinion that organises the video; no checkable factual claim.",
+        "evidence": [],
+        "claims": []
+      },
+      {
+        "index": 1,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC04-P0114",
+          "SRC04-P0115",
+          "SRC04-P0126"
+        ],
+        "reason": "P0114/P0115 state minute-scale video synthesis, attributed in the script as the maintainers' statement ('Helios says'). P0114 reports its speed figure on a single H100 GPU; no speed number is repeated. P0126 says performance depends on GPU and system, supporting the hardware caveat.",
+        "evidence": [
+          {
+            "passage_id": "SRC04-P0114",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "This repository is the official implementation of Helios, which is a breakthrough video generation model that achieves minute-scale, high-quality video synthesis at <strong>19.5 FPS on a single H100 GPU</strong> (about 10 FPS on a single Ascend NPU) \u2014without relying on conventional long video anti-drifting strategies or standard video acceleration techniques.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "f63b48ef11507343a787696d82a00e819491144c661ebbb6903ce89ad1c2ae3b"
+          },
+          {
+            "passage_id": "SRC04-P0115",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "1. **Without commonly used anti-drifting strategies** (e.g., self-forcing, error-banks, keyframe sampling, or inverted sampling), Helios generates minute-scale videos with high quality and strong coherence.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "2cc69ce4aeccc3fbbfc5e9bcbb214c59464aab8646dde1ad22e3ee298b58302c"
+          },
+          {
+            "passage_id": "SRC04-P0126",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "* `[2026.03.12]` \u26a1\ufe0f Please note that real-time generation performance depends not only on the GPU, but also on the CPU, memory, CUDA driver version, etc. As [tested by a user](https://github.com/PKU-YuanGroup/Helios/issues/3#issuecomment-4034710182) on better hardware with single H100, Helios can reach up to **20.89 FPS**!",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "0e6416de2ec029fc7f7d6586b8bb14a55930d3aeeb1f4c6e9059d804ff8bb7fd"
+          }
+        ],
+        "claims": [
+          {
+            "text": "Helios states it can generate minute-long video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0115"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "The Helios README reports its speed measured on a single H100 GPU.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "Running Helios calls for serious GPU hardware.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0126"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC05-P0161",
+          "SRC05-P0165"
+        ],
+        "reason": "P0161: consistent video editing with a pre-trained text-to-image model without further training or finetuning. P0165: generates video adhering to a target text prompt while preserving the spatial layout and dynamics of the input.",
+        "evidence": [
+          {
+            "passage_id": "SRC05-P0161",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": "**TokenFlow** is a framework that enables consistent video editing, using a pre-trained text-to-image diffusion model, without any further training or finetuning.",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "555a2f309d443d50c17d5739493f703d7c6f12bb2767db69439f13200aad0399"
+          },
+          {
+            "passage_id": "SRC05-P0165",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": ">The generative AI revolution has been recently expanded to videos. Nevertheless, current state-of-the-art video mod- els are still lagging behind image models in terms of visual quality and user control over the generated content. In this work, we present a framework that harnesses the power of a text-to-image diffusion model for the task of text-driven video editing. Specifically, given a source video and a target text-prompt, our method generates a high-quality video that adheres to the target text, while preserving the spatial lay- out and dynamics of the input video. Our method is based o",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "dc047906487200a63d7c78ab68ed4746fdad08176941e2edaa1b68dd4b9f2e55"
+          }
+        ],
+        "claims": [
+          {
+            "text": "TokenFlow edits video according to a text prompt.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow preserves the motion and layout of the input video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow requires no additional training.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0161"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC07-P0357",
+          "SRC07-P0355",
+          "SRC08-P0373",
+          "SRC08-P0365"
+        ],
+        "reason": "P0357: Apache 2.0 framework turning HTML, CSS, JavaScript and seekable animations into deterministic MP4 videos. P0373: the agent handles research, scripting, asset generation and editing. P0365: OpenMontage is AGPL-3.0.",
+        "evidence": [
+          {
+            "passage_id": "SRC07-P0357",
+            "source_id": 7,
+            "field": "readme_excerpt",
+            "quote": "Underneath, HyperFrames is a free, open-source framework (Apache 2.0) for turning HTML, CSS, JavaScript, media and seekable animations into deterministic MP4 videos. Use it locally with the CLI, from AI coding agents like Claude Code, Codex and Cursor with skills, or as the rendering core behind hosted authoring workflows. No React required.",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_publisher": "heygen-com",
+            "fingerprint": "9b7baed26105106ea6c1b811fd91579427e386670ff9d66ca7081eae9047ab9b"
+          },
+          {
+            "passage_id": "SRC07-P0355",
+            "source_id": 7,
+            "field": "license",
+            "quote": "Apache-2.0",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes",
+            "original_url": "https://github.com/heygen-com/hyperframes",
+            "original_publisher": "heygen-com",
+            "fingerprint": "95a0293331a7e4c735c0694e75bb6c1ada9de8577148d7a82cc3d1a9f7887d90"
+          },
+          {
+            "passage_id": "SRC08-P0373",
+            "source_id": 8,
+            "field": "readme_excerpt",
+            "quote": "Turn your AI coding assistant into a full video production studio. Describe what you want in plain language \u2014 your agent handles research, scripting, asset generation, editing, and final composition.",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "c26946f52443809a11e1679948cf5b58832e44b92b8067467ad4a2171b46e222"
+          },
+          {
+            "passage_id": "SRC08-P0365",
+            "source_id": 8,
+            "field": "license",
+            "quote": "AGPL-3.0",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "2ac0820a01eaa0b103ce747dc6b469798dd300adde74233d5f53a8ec372cec0c"
+          }
+        ],
+        "claims": [
+          {
+            "text": "HyperFrames renders HTML, CSS and animation into deterministic MP4 videos.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "HyperFrames is Apache licensed.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0355",
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage lets a coding agent handle scripting and editing.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0373"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage is licensed under AGPL.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0365"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Advice and call to action without a factual claim.",
+        "evidence": [],
+        "claims": []
+      }
+    ],
+    "passed": true
+  },
+  {
+    "segments": [
+      {
+        "index": 0,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Framing statement and editorial opinion that organises the video; no checkable factual claim.",
+        "evidence": [],
+        "claims": []
+      },
+      {
+        "index": 1,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC04-P0114",
+          "SRC04-P0115",
+          "SRC04-P0126"
+        ],
+        "reason": "P0114/P0115 state minute-scale video synthesis, attributed in the script as the maintainers' statement ('Helios says'). P0114 reports its speed figure on a single H100 GPU; no speed number is repeated. P0126 says performance depends on GPU and system, supporting the hardware caveat.",
+        "evidence": [
+          {
+            "passage_id": "SRC04-P0114",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "This repository is the official implementation of Helios, which is a breakthrough video generation model that achieves minute-scale, high-quality video synthesis at <strong>19.5 FPS on a single H100 GPU</strong> (about 10 FPS on a single Ascend NPU) \u2014without relying on conventional long video anti-drifting strategies or standard video acceleration techniques.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "f63b48ef11507343a787696d82a00e819491144c661ebbb6903ce89ad1c2ae3b"
+          },
+          {
+            "passage_id": "SRC04-P0115",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "1. **Without commonly used anti-drifting strategies** (e.g., self-forcing, error-banks, keyframe sampling, or inverted sampling), Helios generates minute-scale videos with high quality and strong coherence.",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "2cc69ce4aeccc3fbbfc5e9bcbb214c59464aab8646dde1ad22e3ee298b58302c"
+          },
+          {
+            "passage_id": "SRC04-P0126",
+            "source_id": 4,
+            "field": "readme_excerpt",
+            "quote": "* `[2026.03.12]` \u26a1\ufe0f Please note that real-time generation performance depends not only on the GPU, but also on the CPU, memory, CUDA driver version, etc. As [tested by a user](https://github.com/PKU-YuanGroup/Helios/issues/3#issuecomment-4034710182) on better hardware with single H100, Helios can reach up to **20.89 FPS**!",
+            "source_type": "primary",
+            "owner": "PKU-YuanGroup",
+            "url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_url": "https://github.com/PKU-YuanGroup/Helios/blob/HEAD/README.md",
+            "original_publisher": "PKU-YuanGroup",
+            "fingerprint": "0e6416de2ec029fc7f7d6586b8bb14a55930d3aeeb1f4c6e9059d804ff8bb7fd"
+          }
+        ],
+        "claims": [
+          {
+            "text": "Helios states it makes minute-long video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0115"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "The Helios README reports its speed measured on a single H100 GPU.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "Running Helios calls for GPU hardware.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC04-P0114",
+              "SRC04-P0126"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC05-P0161",
+          "SRC05-P0165"
+        ],
+        "reason": "P0161: consistent video editing with a pre-trained text-to-image model without further training or finetuning. P0165: generates video adhering to a target text prompt while preserving the spatial layout and dynamics of the input.",
+        "evidence": [
+          {
+            "passage_id": "SRC05-P0161",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": "**TokenFlow** is a framework that enables consistent video editing, using a pre-trained text-to-image diffusion model, without any further training or finetuning.",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "555a2f309d443d50c17d5739493f703d7c6f12bb2767db69439f13200aad0399"
+          },
+          {
+            "passage_id": "SRC05-P0165",
+            "source_id": 5,
+            "field": "readme_excerpt",
+            "quote": ">The generative AI revolution has been recently expanded to videos. Nevertheless, current state-of-the-art video mod- els are still lagging behind image models in terms of visual quality and user control over the generated content. In this work, we present a framework that harnesses the power of a text-to-image diffusion model for the task of text-driven video editing. Specifically, given a source video and a target text-prompt, our method generates a high-quality video that adheres to the target text, while preserving the spatial lay- out and dynamics of the input video. Our method is based o",
+            "source_type": "primary",
+            "owner": "omerbt",
+            "url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_url": "https://github.com/omerbt/TokenFlow/blob/HEAD/README.md",
+            "original_publisher": "omerbt",
+            "fingerprint": "dc047906487200a63d7c78ab68ed4746fdad08176941e2edaa1b68dd4b9f2e55"
+          }
+        ],
+        "claims": [
+          {
+            "text": "TokenFlow edits video according to a text prompt.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow preserves the motion and layout of the input video.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0165"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "TokenFlow requires no additional training.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC05-P0161"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "verdict": "supported",
+        "evidence_ids": [
+          "SRC07-P0357",
+          "SRC07-P0355",
+          "SRC08-P0373",
+          "SRC08-P0365"
+        ],
+        "reason": "P0357: Apache 2.0 framework turning HTML, CSS, JavaScript and seekable animations into deterministic MP4 videos. P0373: the agent handles research, scripting, asset generation and editing. P0365: OpenMontage is AGPL-3.0.",
+        "evidence": [
+          {
+            "passage_id": "SRC07-P0357",
+            "source_id": 7,
+            "field": "readme_excerpt",
+            "quote": "Underneath, HyperFrames is a free, open-source framework (Apache 2.0) for turning HTML, CSS, JavaScript, media and seekable animations into deterministic MP4 videos. Use it locally with the CLI, from AI coding agents like Claude Code, Codex and Cursor with skills, or as the rendering core behind hosted authoring workflows. No React required.",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_url": "https://github.com/heygen-com/hyperframes/blob/HEAD/README.md",
+            "original_publisher": "heygen-com",
+            "fingerprint": "9b7baed26105106ea6c1b811fd91579427e386670ff9d66ca7081eae9047ab9b"
+          },
+          {
+            "passage_id": "SRC07-P0355",
+            "source_id": 7,
+            "field": "license",
+            "quote": "Apache-2.0",
+            "source_type": "primary",
+            "owner": "heygen-com",
+            "url": "https://github.com/heygen-com/hyperframes",
+            "original_url": "https://github.com/heygen-com/hyperframes",
+            "original_publisher": "heygen-com",
+            "fingerprint": "95a0293331a7e4c735c0694e75bb6c1ada9de8577148d7a82cc3d1a9f7887d90"
+          },
+          {
+            "passage_id": "SRC08-P0373",
+            "source_id": 8,
+            "field": "readme_excerpt",
+            "quote": "Turn your AI coding assistant into a full video production studio. Describe what you want in plain language \u2014 your agent handles research, scripting, asset generation, editing, and final composition.",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage/blob/HEAD/README.md",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "c26946f52443809a11e1679948cf5b58832e44b92b8067467ad4a2171b46e222"
+          },
+          {
+            "passage_id": "SRC08-P0365",
+            "source_id": 8,
+            "field": "license",
+            "quote": "AGPL-3.0",
+            "source_type": "primary",
+            "owner": "OpenMontageInc",
+            "url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_url": "https://github.com/OpenMontageInc/OpenMontage",
+            "original_publisher": "OpenMontageInc",
+            "fingerprint": "2ac0820a01eaa0b103ce747dc6b469798dd300adde74233d5f53a8ec372cec0c"
+          }
+        ],
+        "claims": [
+          {
+            "text": "HyperFrames renders HTML, CSS and animation into deterministic MP4 videos.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "HyperFrames is Apache licensed.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC07-P0355",
+              "SRC07-P0357"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage lets a coding agent handle scripting and editing.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0373"
+            ],
+            "requires_independent": false
+          },
+          {
+            "text": "OpenMontage is licensed under AGPL.",
+            "verdict": "supported",
+            "evidence_ids": [
+              "SRC08-P0365"
+            ],
+            "requires_independent": false
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "verdict": "nonfactual",
+        "evidence_ids": [],
+        "reason": "Advice and call to action without a factual claim.",
+        "evidence": [],
+        "claims": []
+      }
+    ],
+    "passed": true
+  }
+]

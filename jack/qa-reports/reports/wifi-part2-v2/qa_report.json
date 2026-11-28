@@ -1,0 +1,183 @@
+{
+ "meta": {
+  "name": "2026-11-27-wifi-part2-v2",
+  "video": "/mnt/project-files/jack-runs/2026-11-27-wifi-part2-v2/wifi-part2-v2.mp4",
+  "composition": "/mnt/project-files/jack-runs/2026-11-27-wifi-part2-v2/composition",
+  "when": "2026-11-27 18:00",
+  "script": "/mnt/project-files/jack-scripts/wifi-never-back-part2-v2.md",
+  "duration": 54.166667,
+  "audio_stats": "Summary:\n\n  Integrated loudness:\n    I:         -14.3 LUFS\n    Threshold: -24.5 LUFS\n\n  Loudness range:\n    LRA:         1.5 LU\n    Threshold: -34.4 LUFS\n    LRA low:   -15.1 LUFS\n    LRA high:  -13.6 LUFS\n\n  True peak:\n    Peak:       -3.4 dBFS"
+ },
+ "status": "PASS",
+ "score": 85,
+ "history": [],
+ "issues": [
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "too_fast",
+   "what": "Speech rate 4.1 words/s (max 3.6)",
+   "t": null,
+   "t_end": null,
+   "detail": "Shorter lines, more pauses.",
+   "fix": {
+    "type": "rewrite"
+   },
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "10-word phrase (≤8 keeps the voice punchy)",
+   "t": 17.909,
+   "t_end": null,
+   "detail": "phone ke andar ek waiting room mein baith jaate hain",
+   "fix": {
+    "type": "rewrite",
+    "line": "q06_outbox"
+   },
+   "box": null,
+   "target": "q06_outbox phone ke an"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "facts_no_links",
+   "what": "Facts section has no source links (fine for common knowledge; add links for numbers/records)",
+   "t": null,
+   "t_end": null,
+   "detail": "",
+   "fix": {},
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read (4× — also at 0:18.0, 0:31.0, 0:40.0)",
+   "t": 0,
+   "t_end": 4.0,
+   "detail": "contrast 2.74:1 — \"NETWORK\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 773,
+    "y": 585,
+    "w": 234,
+    "h": 54
+   },
+   "target": "doorSign"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "character_clipped",
+   "what": "Character partly off-screen",
+   "t": 17.5,
+   "t_end": 18.5,
+   "detail": "47% outside the frame",
+   "fix": {
+    "type": "manual"
+   },
+   "box": {
+    "x": 110,
+    "y": -422,
+    "w": 1508,
+    "h": 2313
+   },
+   "target": "harsh"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 34,
+   "t_end": 36.0,
+   "detail": "contrast 1.64:1 — \"Hum yahin safe hain\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 349,
+    "y": 1237,
+    "w": 383,
+    "h": 46
+   },
+   "target": "checks"
+  },
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "semantic_mismatch",
+   "what": "Station rush now lands on the line (fixed in v2)",
+   "t": 41.1,
+   "t_end": null,
+   "detail": "Pieces stream out to the network door while Bit says 'station aaya'",
+   "fix": {
+    "type": "manual",
+    "hint": "none"
+   },
+   "box": null,
+   "target": "review:41.1semantic_mismatch"
+  },
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "other",
+   "what": "NETWORK sign no longer overlaps the delete banner (fixed in v2)",
+   "t": 37.5,
+   "t_end": null,
+   "detail": "doorSign hidden during the delete warning",
+   "fix": {
+    "type": "manual",
+    "hint": "none"
+   },
+   "box": null,
+   "target": "review:37.5other"
+  },
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "semantic_mismatch",
+   "what": "Metro now has passengers",
+   "t": 12,
+   "t_end": null,
+   "detail": "Library people (person*.png) seated and standing, on phones",
+   "fix": {
+    "type": "manual",
+    "hint": "none"
+   },
+   "box": null,
+   "target": "review:12semantic_mismatch"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "fact",
+   "what": "Retry timing simplified",
+   "t": 23.3,
+   "t_end": null,
+   "detail": "Apps retry with growing gaps; 1s/2s/4s/8s is illustrative",
+   "fix": {
+    "type": "manual",
+    "hint": "fine for an explainer"
+   },
+   "box": null,
+   "target": "review:23.3fact"
+  }
+ ],
+ "sheets": {
+  "key": [
+   "/mnt/project-files/jack-qa/reports/wifi-part2-v2/review_keyframes_1.jpg",
+   "/mnt/project-files/jack-qa/reports/wifi-part2-v2/review_keyframes_2.jpg"
+  ],
+  "flagged": "/mnt/project-files/jack-qa/reports/wifi-part2-v2/qa_flagged_frames.jpg"
+ }
+}

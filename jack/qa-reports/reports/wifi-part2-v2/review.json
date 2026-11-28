@@ -1,0 +1,6 @@
+[
+ {"stage":"visual","severity":"info","code":"semantic_mismatch","t":41.1,"what":"Station rush now lands on the line (fixed in v2)","detail":"Pieces stream out to the network door while Bit says 'station aaya'","fix":{"type":"manual","hint":"none"}},
+ {"stage":"visual","severity":"info","code":"other","t":37.5,"what":"NETWORK sign no longer overlaps the delete banner (fixed in v2)","detail":"doorSign hidden during the delete warning","fix":{"type":"manual","hint":"none"}},
+ {"stage":"visual","severity":"info","code":"semantic_mismatch","t":12,"what":"Metro now has passengers","detail":"Library people (person*.png) seated and standing, on phones","fix":{"type":"manual","hint":"none"}},
+ {"stage":"script","severity":"info","code":"fact","t":23.3,"what":"Retry timing simplified","detail":"Apps retry with growing gaps; 1s/2s/4s/8s is illustrative","fix":{"type":"manual","hint":"fine for an explainer"}}
+]

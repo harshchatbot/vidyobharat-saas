@@ -1,0 +1,2303 @@
+{
+ "observed_at": "2026-11-27T04:36:00.783205+00:00",
+ "geo": "IN",
+ "window_days": 30,
+ "sources": {
+  "youtube": {
+   "source": "youtube",
+   "status": "skipped",
+   "reason": "YOUTUBE_API_KEY not set",
+   "signals": 0
+  },
+  "suggest": {
+   "source": "suggest",
+   "status": "ok",
+   "reason": "",
+   "signals": 24
+  },
+  "wikipedia": {
+   "source": "wikipedia",
+   "status": "ok",
+   "reason": "",
+   "signals": 44
+  },
+  "reddit": {
+   "source": "reddit",
+   "status": "unavailable",
+   "reason": "HTTPStatusError: Client error '403 Blocked' for url 'https://www.reddit.com/r/explainlikeimfive+learnprogramming+computerscience+programm (set REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET; anonymous access is blocked from cloud IPs)",
+   "signals": 0
+  },
+  "hn": {
+   "source": "hn",
+   "status": "ok",
+   "reason": "",
+   "signals": 24
+  },
+  "trends": {
+   "source": "trends",
+   "status": "ok",
+   "reason": "",
+   "signals": 31
+  },
+  "instagram": {
+   "source": "instagram",
+   "status": "skipped",
+   "reason": "IG_ACCESS_TOKEN / IG_USER_ID not set (needs a Business or Creator account)",
+   "signals": 0
+  },
+  "own": {
+   "source": "own",
+   "status": "skipped",
+   "reason": "no --insights CSV yet",
+   "signals": 0
+  },
+  "trending": {
+   "source": "trending",
+   "status": "ok",
+   "reason": "discovery only, not scored",
+   "signals": 10
+  }
+ },
+ "ranking": [
+  {
+   "topic": "How a Nano Banana AI photo is made",
+   "query": "nano banana",
+   "opportunity": 0.73,
+   "components": {
+    "demand": 1.0,
+    "momentum": 0.459
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "hn_points_30d": 286.0,
+    "gt_interest": 91.61363636363636,
+    "gt_growth": 0.6970362857786795
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends"
+   ],
+   "confidence": "medium",
+   "evidence": [
+    "https://hn.algolia.com/?query=nano+banana&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=nano+banana&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=nano+banana"
+   ]
+  },
+  {
+   "topic": "What happens when you ask ChatGPT",
+   "query": "how chatgpt works",
+   "opportunity": 0.649,
+   "components": {
+    "demand": 0.686,
+    "momentum": 0.612
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 1973715.0,
+    "wiki_growth": 0.879759141188301,
+    "hn_points_30d": 275.0,
+    "gt_interest": 5.25,
+    "gt_growth": 4.9184210526315795
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/ChatGPT",
+    "https://hn.algolia.com/?query=how+chatgpt+works&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+chatgpt+works&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+chatgpt+works"
+   ]
+  },
+  {
+   "topic": "What happens when you log in with a passkey",
+   "query": "what is passkey",
+   "opportunity": 0.534,
+   "components": {
+    "demand": 0.483,
+    "momentum": 0.585
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 4070.0,
+    "wiki_growth": 7.307001795332137,
+    "hn_points_30d": 177.0,
+    "gt_interest": 2.8292682926829267,
+    "gt_growth": 0.22646310432569977
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Passkey",
+    "https://hn.algolia.com/?query=what+is+passkey&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=what+is+passkey&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=what+is+passkey"
+   ]
+  },
+  {
+   "topic": "How GPS works",
+   "query": "how gps works",
+   "opportunity": 0.479,
+   "components": {
+    "demand": 0.531,
+    "momentum": 0.426
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 26241.0,
+    "wiki_growth": 0.8574929743154043,
+    "hn_points_30d": 317.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Global_Positioning_System",
+    "https://hn.algolia.com/?query=how+gps+works&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+gps+works&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+gps+works"
+   ]
+  },
+  {
+   "topic": "What happens when you send a WhatsApp message",
+   "query": "how whatsapp works",
+   "opportunity": 0.464,
+   "components": {
+    "demand": 0.656,
+    "momentum": 0.271
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 689982.0,
+    "wiki_growth": 1.1766465380962043,
+    "hn_points_30d": 24.0,
+    "gt_interest": 6.25
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/WhatsApp",
+    "https://hn.algolia.com/?query=how+whatsapp+works&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+whatsapp+works&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+whatsapp+works"
+   ]
+  },
+  {
+   "topic": "What happens when you talk to ChatGPT Voice",
+   "query": "chatgpt voice",
+   "opportunity": 0.464,
+   "components": {
+    "demand": 0.654,
+    "momentum": 0.274
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "hn_points_30d": 19.0,
+    "gt_interest": 28.292682926829265,
+    "gt_growth": 0.7137129109863672
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends"
+   ],
+   "confidence": "medium",
+   "evidence": [
+    "https://hn.algolia.com/?query=chatgpt+voice&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=chatgpt+voice&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=chatgpt+voice"
+   ]
+  },
+  {
+   "topic": "What happens when you press Enter on Google",
+   "query": "how google search works",
+   "opportunity": 0.45,
+   "components": {
+    "demand": 0.515,
+    "momentum": 0.384
+   },
+   "metrics": {
+    "yt_suggestions": 9.0,
+    "wiki_views_30d": 41797.0,
+    "wiki_growth": 0.8771116194153569,
+    "hn_points_30d": 170.0,
+    "gt_interest": 0.75
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Search_engine",
+    "https://hn.algolia.com/?query=how+google+search+works&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+google+search+works&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+google+search+works"
+   ]
+  },
+  {
+   "topic": "How RAG works",
+   "query": "rag explained",
+   "opportunity": 0.449,
+   "components": {
+    "demand": 0.532,
+    "momentum": 0.367
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 26582.0,
+    "wiki_growth": 0.9516683373908063,
+    "hn_points_30d": 123.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+    "https://hn.algolia.com/?query=rag+explained&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=rag+explained&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=rag+explained"
+   ]
+  },
+  {
+   "topic": "What happens when you pay with UPI",
+   "query": "how upi works",
+   "opportunity": 0.443,
+   "components": {
+    "demand": 0.513,
+    "momentum": 0.373
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 12388.0,
+    "wiki_growth": 0.6824216382967002,
+    "hn_points_30d": 179.0,
+    "gt_interest": 1.4457478005865103
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Unified_Payments_Interface",
+    "https://hn.algolia.com/?query=how+upi+works&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+upi+works&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+upi+works"
+   ]
+  },
+  {
+   "topic": "Why fast broadband still feels slow",
+   "query": "internet slow",
+   "opportunity": 0.436,
+   "components": {
+    "demand": 0.526,
+    "momentum": 0.345
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 2454.0,
+    "wiki_growth": 1.0276381909547738,
+    "hn_points_30d": 510.0,
+    "gt_interest": 19.097560975609756,
+    "gt_growth": 0.5461363636363636
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Latency_%28engineering%29",
+    "https://hn.algolia.com/?query=internet+slow&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=internet+slow&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=internet+slow"
+   ]
+  },
+  {
+   "topic": "What happens when your AI chats leak",
+   "query": "ai chat leak",
+   "opportunity": 0.423,
+   "components": {
+    "demand": 0.234,
+    "momentum": 0.611
+   },
+   "metrics": {
+    "yt_suggestions": 2.0,
+    "wiki_views_30d": 9936.0,
+    "wiki_growth": 2.072590738423029,
+    "hn_points_30d": 1221.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Data_breach",
+    "https://hn.algolia.com/?query=ai+chat+leak&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=ai+chat+leak&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=ai+chat+leak"
+   ]
+  },
+  {
+   "topic": "What happens when you ask Gemini",
+   "query": "how gemini works",
+   "opportunity": 0.418,
+   "components": {
+    "demand": 0.563,
+    "momentum": 0.273
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 73336.0,
+    "wiki_growth": 0.8771724179175887,
+    "hn_points_30d": 34.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Google_Gemini",
+    "https://hn.algolia.com/?query=how+gemini+works&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+gemini+works&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+gemini+works"
+   ]
+  },
+  {
+   "topic": "What happens when you check AQI near me",
+   "query": "aqi near me",
+   "opportunity": 0.416,
+   "components": {
+    "demand": 0.465,
+    "momentum": 0.366
+   },
+   "metrics": {
+    "yt_suggestions": 3.0,
+    "wiki_views_30d": 9960.0,
+    "wiki_growth": 1.6605535178392798,
+    "hn_points_30d": 269.0,
+    "gt_interest": 54.37499999999999,
+    "gt_growth": 0.8220443349753694
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Air_quality_index",
+    "https://hn.algolia.com/?query=aqi+near+me&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=aqi+near+me&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=aqi+near+me"
+   ]
+  },
+  {
+   "topic": "How QR codes work",
+   "query": "how qr code works",
+   "opportunity": 0.321,
+   "components": {
+    "demand": 0.514,
+    "momentum": 0.129
+   },
+   "metrics": {
+    "yt_suggestions": 8.0,
+    "wiki_views_30d": 121670.0,
+    "wiki_growth": 0.6177929654773209,
+    "hn_points_30d": 5.0,
+    "gt_interest": 0.25513196480938416
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/QR_code",
+    "https://hn.algolia.com/?query=how+qr+code+works&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+qr+code+works&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+qr+code+works"
+   ]
+  },
+  {
+   "topic": "What happens when Wi-Fi drops mid-save",
+   "query": "wifi keeps disconnecting",
+   "opportunity": 0.287,
+   "components": {
+    "demand": 0.558,
+    "momentum": 0.016
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 53441.0,
+    "wiki_growth": 0.8938266236264196,
+    "hn_points_30d": 0.0,
+    "gt_interest": 1.25,
+    "gt_growth": 0.10615458015267175
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Wi-Fi",
+    "https://hn.algolia.com/?query=wifi+keeps+disconnecting&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=wifi+keeps+disconnecting&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=wifi+keeps+disconnecting"
+   ]
+  },
+  {
+   "topic": "What happens when you log in",
+   "query": "how passwords are stored",
+   "opportunity": 0.285,
+   "components": {
+    "demand": 0.21,
+    "momentum": 0.359
+   },
+   "metrics": {
+    "yt_suggestions": 1.0,
+    "wiki_views_30d": 13283.0,
+    "wiki_growth": 0.6996576244403476,
+    "hn_points_30d": 144.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Password",
+    "https://hn.algolia.com/?query=how+passwords+are+stored&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+passwords+are+stored&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+passwords+are+stored"
+   ]
+  },
+  {
+   "topic": "What incognito mode hides",
+   "query": "is incognito mode private",
+   "opportunity": 0.213,
+   "components": {
+    "demand": 0.173,
+    "momentum": 0.254
+   },
+   "metrics": {
+    "yt_suggestions": 1.0,
+    "wiki_views_30d": 4168.0,
+    "wiki_growth": 0.8650892486508925,
+    "hn_points_30d": 26.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Private_browsing",
+    "https://hn.algolia.com/?query=is+incognito+mode+private&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=is+incognito+mode+private&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=is+incognito+mode+private"
+   ]
+  },
+  {
+   "topic": "How your phone warns you of an earthquake",
+   "query": "earthquake alert",
+   "opportunity": 0.207,
+   "components": {
+    "demand": 0.389,
+    "momentum": 0.026
+   },
+   "metrics": {
+    "yt_suggestions": 10.0,
+    "wiki_views_30d": 176.0,
+    "wiki_growth": 0.9166666666666666,
+    "hn_points_30d": 0.0,
+    "gt_interest": 3.9545454545454546
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Earthquake_warning_system",
+    "https://hn.algolia.com/?query=earthquake+alert&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=earthquake+alert&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=earthquake+alert"
+   ]
+  },
+  {
+   "topic": "What happens when you delete a photo",
+   "query": "deleted files recovery",
+   "opportunity": 0.177,
+   "components": {
+    "demand": 0.225,
+    "momentum": 0.13
+   },
+   "metrics": {
+    "yt_suggestions": 3.0,
+    "wiki_views_30d": 2275.0,
+    "wiki_growth": 0.7988061797752809,
+    "hn_points_30d": 4.0,
+    "gt_interest": 0.9780058651026393
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Data_recovery",
+    "https://hn.algolia.com/?query=deleted+files+recovery&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=deleted+files+recovery&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=deleted+files+recovery"
+   ]
+  },
+  {
+   "topic": "What happens when you type a URL",
+   "query": "what happens when you type a url",
+   "opportunity": 0.158,
+   "components": {
+    "demand": 0.274,
+    "momentum": 0.041
+   },
+   "metrics": {
+    "yt_suggestions": 2.0,
+    "wiki_views_30d": 35811.0,
+    "wiki_growth": 1.1231652239367709,
+    "hn_points_30d": 0.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Domain_Name_System",
+    "https://hn.algolia.com/?query=what+happens+when+you+type+a+url&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=what+happens+when+you+type+a+url&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=what+happens+when+you+type+a+url"
+   ]
+  },
+  {
+   "topic": "What happens when you hum to Google",
+   "query": "hum to search",
+   "opportunity": 0.155,
+   "components": {
+    "demand": 0.31,
+    "momentum": 0.0
+   },
+   "metrics": {
+    "yt_suggestions": 9.0,
+    "wiki_views_30d": 47.0,
+    "wiki_growth": 0.573170731707317,
+    "hn_points_30d": 0.0,
+    "gt_interest": 2.6363636363636362
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Query_by_humming",
+    "https://hn.algolia.com/?query=hum+to+search&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=hum+to+search&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=hum+to+search"
+   ]
+  },
+  {
+   "topic": "How Netflix streams video",
+   "query": "how netflix streaming works",
+   "opportunity": 0.128,
+   "components": {
+    "demand": 0.23,
+    "momentum": 0.026
+   },
+   "metrics": {
+    "yt_suggestions": 2.0,
+    "wiki_views_30d": 8819.0,
+    "wiki_growth": 0.9276322709582413,
+    "hn_points_30d": 0.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Content_delivery_network",
+    "https://hn.algolia.com/?query=how+netflix+streaming+works&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+netflix+streaming+works&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+netflix+streaming+works"
+   ]
+  },
+  {
+   "topic": "How CPU cache works",
+   "query": "cpu cache explained",
+   "opportunity": 0.125,
+   "components": {
+    "demand": 0.222,
+    "momentum": 0.028
+   },
+   "metrics": {
+    "yt_suggestions": 2.0,
+    "wiki_views_30d": 6728.0,
+    "wiki_growth": 0.9486745628877609,
+    "hn_points_30d": 0.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/CPU_cache",
+    "https://hn.algolia.com/?query=cpu+cache+explained&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=cpu+cache+explained&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=cpu+cache+explained"
+   ]
+  },
+  {
+   "topic": "What happens when you tap Save",
+   "query": "how data is saved to server",
+   "opportunity": 0.122,
+   "components": {
+    "demand": 0.143,
+    "momentum": 0.101
+   },
+   "metrics": {
+    "yt_suggestions": 0.0,
+    "wiki_views_30d": 4618.0,
+    "wiki_growth": 0.898443579766537,
+    "hn_points_30d": 2.0,
+    "gt_interest": 0.0
+   },
+   "sources": [
+    "hn",
+    "suggest",
+    "trends",
+    "wikipedia"
+   ],
+   "confidence": "high",
+   "evidence": [
+    "https://en.wikipedia.org/wiki/Client%E2%80%93server_model",
+    "https://hn.algolia.com/?query=how+data+is+saved+to+server&dateRange=pastMonth",
+    "https://trends.google.com/trends/explore?q=how+data+is+saved+to+server&geo=IN&date=today+3-m",
+    "https://www.youtube.com/results?search_query=how+data+is+saved+to+server"
+   ]
+  }
+ ],
+ "discovered_queries": [
+  "what happens when you delete the app store",
+  "what happens when you delete system 32",
+  "what happens when you delete duolingo",
+  "what happens when you delete social media",
+  "what happens when you delete toca boca and you bought stuff",
+  "what happens when you delete your discord account",
+  "what happens when you delete roblox",
+  "what happens when you delete a mii in tomodachi life",
+  "what happens when you delete a minecraft world",
+  "what happens when you delete youtube",
+  "what happens when you send a photo",
+  "what happens when you send a text",
+  "what happens when you send an email",
+  "what happens when you send robux to friends",
+  "what happens when you send salawat on the prophet",
+  "what happens when you send a rose on hinge",
+  "what happens when you send a message to an llm",
+  "what to do when you send money to wrong number",
+  "what to do when you send money to wrong number in phonepe",
+  "what happens when we send love vibrations",
+  "how does wifi work",
+  "how does wifi extender work",
+  "how does wifi work for dummies",
+  "how does wifi calling work",
+  "how does wifi mesh work",
+  "how does wifi 7 work",
+  "how does wifi booster work",
+  "how does wifi router works",
+  "how does wifi repeater work",
+  "how does wifi calling work on iphone",
+  "why is my phone not charging",
+  "why is my phone on sos",
+  "why is my phone so hot",
+  "why is my phone not turning on",
+  "why is my phone so slow",
+  "why is my phone charging slow",
+  "why is my phone overheating",
+  "why is my phone so laggy",
+  "why is my phone dying so fast",
+  "why is my phone on sos mode",
+  "is chatgpt plus worth it",
+  "is chatgpt pro worth it",
+  "is chatgpt safe",
+  "is chatgpt free",
+  "is chatgpt evil",
+  "is chatgpt dangerous",
+  "is chatgpt go worth it",
+  "is chatgpt plus worth it 2026",
+  "is chatgpt bad",
+  "is chatgpt business worth it",
+  "how does ai work",
+  "how does ai use water",
+  "how does air conditioning work",
+  "how does airtags work",
+  "how does air fryer work",
+  "how does ai actually work",
+  "how does airdrop work",
+  "how does air purifier work",
+  "how does air traffic control work",
+  "how does airalo work"
+ ],
+ "trending_now": [
+  {
+   "query": "tata steel share",
+   "approx_traffic": "500+",
+   "tech": false,
+   "news": [
+    "The Tata Steel-APL Apollo deal could be ammo for Noel in his fight against Chandra",
+    "Tata, APL rethink deal after investor backlash over debt and deal financing concerns"
+   ]
+  },
+  {
+   "query": "\u0c0e\u0c30\u0c41\u0c35\u0c41",
+   "approx_traffic": "200+",
+   "tech": false,
+   "news": [
+    "\u0c38\u0c4d\u0c15\u0c3e\u0c28\u0c4d\u200c \u0c1a\u0c47\u0c2f\u0c02\u0c21\u0c3f.. \u0c0e\u0c30\u0c41\u0c35\u0c41\u0c32\u0c41 \u0c05\u0c02\u0c26\u0c41\u0c15\u0c4b\u0c02\u0c21\u0c3f",
+    "\u0c2b\u0c4d\u0c30\u0c47\u0c2e\u0c4d \u0c35\u0c30\u0c4d\u0c15\u0c4d \u0c2b\u0c30\u0c4d\u0c1f\u0c3f\u0c32\u0c48\u0c1c\u0c30\u0c4d \u0c38\u0c47\u0c32\u0c4d \u0c2f\u0c3e\u0c2a\u0c4d \u0c2a\u0c48 \u0c05\u0c35\u0c17\u0c3e\u0c39\u0c28"
+   ]
+  },
+  {
+   "query": "mcx share price",
+   "approx_traffic": "1000+",
+   "tech": false,
+   "news": [
+    "MCX shares surge to record high, set for fourth straight year of positive returns",
+    "Multi Commodity Exchange of India Ltd Sees Sharp Open Interest Surge Amid Strong Market Momentum"
+   ]
+  },
+  {
+   "query": "mahanadi coalfields share price",
+   "approx_traffic": "1000+",
+   "tech": false,
+   "news": [
+    "Coal India unit Mahanadi's IPO fully subscribed on final day, led by institutional investors",
+    "Mahanadi Coalfields IPO Allotment Status: KFinTech, BSE & NSE"
+   ]
+  },
+  {
+   "query": "tech mahindra share price",
+   "approx_traffic": "200+",
+   "tech": false,
+   "news": [
+    "Market Trading Guide: Tech Mahindra, Angel One among 5 stock recommendations for Friday",
+    "Tech Mahindra \u092e\u0947\u0902 \u092c\u094b\u0928\u0938 \u0936\u0947\u092f\u0930 \u092a\u093e\u0928\u0947 \u0915\u093e \u0906\u0916\u093f\u0930\u0940 \u092e\u094c\u0915\u093e, \u092e\u093f\u0932\u0947\u0902\u0917\u0947 1:1 \u0930\u0947\u0936\u093f\u092f\u094b \u092e\u0947\u0902 \u0938\u094d\u091f\u0949\u0915; \u091a\u0947\u0915 \u0915\u0930\u0947\u0902 \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0921\u0947\u091f"
+   ]
+  },
+  {
+   "query": "nse",
+   "approx_traffic": "5000+",
+   "tech": false,
+   "news": [
+    "NSE becomes world's third-largest listed exchange by market cap, overtakes Deutsche Boerse, LSE",
+    "After strong rally, NSE stock seems to fully capture near-term positives"
+   ]
+  },
+  {
+   "query": "nsc",
+   "approx_traffic": "200+",
+   "tech": false,
+   "news": [
+    "Ap\u00f3s 51 feminic\u00eddios em 2026, governo de SC anuncia cria\u00e7\u00e3o da Secretaria da Mulher",
+    "Jorginho Mello anuncia cria\u00e7\u00e3o da Secretaria da Mulher em SC"
+   ]
+  },
+  {
+   "query": "sachana namidass",
+   "approx_traffic": "200+",
+   "tech": false,
+   "news": [
+    "'I Still Can't Get Over That Girl': Tom Hanks Praises Vijay Sethupathi's Maharaja Co-Star",
+    "Tom Hanks applauds Sachana Namidass for her work in Tamil film \u2018Maharaja\u2019"
+   ]
+  },
+  {
+   "query": "\u0d38\u0d4d\u0d35\u0d3e\u0d38\u0d3f\u0d15",
+   "approx_traffic": "200+",
+   "tech": false,
+   "news": [
+    "'\u0d15\u0d41\u0d32\u0d38\u0d4d\u0d24\u0d4d\u0d30\u0d40\u0d2a\u0d1f\u0d4d\u0d1f\u0d24\u0d4d\u0d24\u0d3f\u0d28\u0d4d \u0d0e\u0d28\u0d3f\u0d15\u0d4d\u0d15\u0d4d \u0d05\u0d7c\u0d39\u0d24\u0d2f\u0d3f\u0d32\u0d4d\u0d32'; '\u0d05\u0d19\u0d4d\u0d19\u0d28\u0d46\u0d2f\u0d4a\u0d30\u0d41 \u0d38\u0d3e\u0d39\u0d1a\u0d30\u0d4d\u0d2f\u0d02 \u0d35\u0d28\u0d4d\u0d28\u0d3e\u0d7d \u0d05\u0d2d\u0d3f\u0d28\u0d2f\u0d02 \u0d28\u0d3f\u0d7c\u0d24\u0d4d\u0d24\u0d41\u0d02'",
+    "'\u0d07\u0d35\u0d3f\u0d1f\u0d41\u0d24\u0d4d\u0d24\u0d46 \u0d21\u0d3f\u0d31\u0d15\u0d4d\u0d1f\u0d30\u0d4d\u0d38\u0d3f\u0d28\u0d4d \u0d0e\u0d28\u0d4d\u0d28\u0d46 \u0d35\u0d47\u0d23\u0d4d\u0d1f \u0d05\u0d32\u0d4d\u0d32\u0d46\u0d19\u0d4d\u0d15\u0d3f\u0d7d \u0d2e\u0d32\u0d2f\u0d3e\u0d33 \u0d38\u0d3f\u0d28\u0d3f\u0d2e\u0d15\u0d4d\u0d15\u0d4d \u0d0e\u0d28\u0d4d\u0d28\u0d46 \u0d35\u0d47\u0d23\u0d4d\u0d1f\u0d3e\u0d2f\u0d3f\u0d30\u0d3f\u0d15\u0d4d\u0d15\u0d41\u0d02'; \u0d24\u0d41\u0d31\u0d28\u0d4d\u0d28\u0d41\u0d2a\u0d31\u0d1e\u0d4d\u0d1e\u0d4d \u0d38\u0d4d\u0d35\u0d3e\u0d38\u0d3f\u0d15"
+   ]
+  },
+  {
+   "query": "bhogi movie review",
+   "approx_traffic": "100+",
+   "tech": false,
+   "news": [
+    "Director Sampath Nandi explains violence in Sharwanand\u2019s \u2018Bhogi\u2019; says, \u2018It is not forced violence, it co",
+    "Sharwanand: Sampath Nandi has reintroduced me as an actor with Bhogi"
+   ]
+  }
+ ],
+ "signals": [
+  {
+   "source": "suggest",
+   "topic": "What happens when you tap Save",
+   "metric": "yt_suggestions",
+   "value": 0.0,
+   "url": "https://www.youtube.com/results?search_query=how+data+is+saved+to+server",
+   "detail": {
+    "suggestions": []
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when Wi-Fi drops mid-save",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=wifi+keeps+disconnecting",
+   "detail": {
+    "suggestions": [
+     "wifi keeps disconnecting windows 11",
+     "wifi keeps disconnecting",
+     "wifi keeps disconnecting iphone",
+     "wifi keeps disconnecting windows 10",
+     "wifi keeps disconnecting ps5",
+     "wifi keeps disconnecting and reconnecting",
+     "wifi keeps disconnecting macbook",
+     "wifi keeps disconnecting pc",
+     "wifi keeps disconnecting on laptop",
+     "wifi keeps disconnecting android"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you press Enter on Google",
+   "metric": "yt_suggestions",
+   "value": 9.0,
+   "url": "https://www.youtube.com/results?search_query=how+google+search+works",
+   "detail": {
+    "suggestions": [
+     "how google search works",
+     "how google search works 2026",
+     "how google search works matt cutts",
+     "how google search works in hindi",
+     "how google search works crawling indexing ranking",
+     "how google search console works",
+     "how google ai search works",
+     "how google image search works",
+     "how google search engine works telugu",
+     "how google find hub works"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you send a WhatsApp message",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=how+whatsapp+works",
+   "detail": {
+    "suggestions": [
+     "how whatsapp works",
+     "how whatsapp works system design",
+     "how whatsapp works technically",
+     "how whatsapp works in china",
+     "how whatsapp broadcast works",
+     "how whatsapp username works",
+     "how whatsapp api works",
+     "how whatsapp channel works",
+     "how business whatsapp works",
+     "how whatsapp backup works"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you pay with UPI",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=how+upi+works",
+   "detail": {
+    "suggestions": [
+     "how upi works",
+     "how upi works in india",
+     "how upi works in telugu",
+     "how upi works technically",
+     "how upi works system design",
+     "how upi works in hindi",
+     "how upi works in singapore",
+     "how upi works tamil",
+     "how upi works in nokia 105",
+     "how upi work in foreign countries"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you type a URL",
+   "metric": "yt_suggestions",
+   "value": 2.0,
+   "url": "https://www.youtube.com/results?search_query=what+happens+when+you+type+a+url",
+   "detail": {
+    "suggestions": [
+     "what happens when you type a url in web browser",
+     "what happens when you type a url in a browser"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you ask ChatGPT",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=how+chatgpt+works",
+   "detail": {
+    "suggestions": [
+     "how chatgpt works",
+     "how chatgpt works technically",
+     "how chatgpt works explained",
+     "how chatgpt works when you don't have premium",
+     "how chatgpt works for beginners",
+     "how chatgpt works 3blue1brown",
+     "how chatgpt works animation",
+     "how chatgpt works hindi",
+     "how chatgpt works meme",
+     "how chatgpt works in telugu"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "How CPU cache works",
+   "metric": "yt_suggestions",
+   "value": 2.0,
+   "url": "https://www.youtube.com/results?search_query=cpu+cache+explained",
+   "detail": {
+    "suggestions": [
+     "cpu cache explained",
+     "cpu cache explained - what is cache memory",
+     "processor cache explained"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you log in",
+   "metric": "yt_suggestions",
+   "value": 1.0,
+   "url": "https://www.youtube.com/results?search_query=how+passwords+are+stored",
+   "detail": {
+    "suggestions": [
+     "how passwords are stored"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you delete a photo",
+   "metric": "yt_suggestions",
+   "value": 3.0,
+   "url": "https://www.youtube.com/results?search_query=deleted+files+recovery",
+   "detail": {
+    "suggestions": [
+     "deleted files recovery",
+     "deleted files recovery iphone",
+     "deleted files recovery windows 10",
+     "deleted file recovery windows 11",
+     "deleted file recovery app",
+     "deleted file recovery from android phone malayalam",
+     "deleted file recovery from memory card",
+     "deleted file recovery from laptop",
+     "deleted file recovery from pc",
+     "deleted file recovery from pen drive"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "How Netflix streams video",
+   "metric": "yt_suggestions",
+   "value": 2.0,
+   "url": "https://www.youtube.com/results?search_query=how+netflix+streaming+works",
+   "detail": {
+    "suggestions": [
+     "how netflix streaming works",
+     "how does netflix streaming work"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "How RAG works",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=rag+explained",
+   "detail": {
+    "suggestions": [
+     "rag explained",
+     "rag explained simply",
+     "rag explained in depth",
+     "rag explained telugu",
+     "rag explained in detail",
+     "rag explained ai",
+     "rag explained in tamil",
+     "rag explained in 20 minutes",
+     "rag explained visually",
+     "rag explained in hindi"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "How QR codes work",
+   "metric": "yt_suggestions",
+   "value": 8.0,
+   "url": "https://www.youtube.com/results?search_query=how+qr+code+works",
+   "detail": {
+    "suggestions": [
+     "how qr code works",
+     "how qr code works animation",
+     "how qr code works in hindi",
+     "how qr code works tamil",
+     "how qr code works in payments",
+     "how barcode works",
+     "how qr scanner works",
+     "how qr codes work telugu",
+     "how qr codes work veritasium",
+     "how qr codes work in malayalam"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "How GPS works",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=how+gps+works",
+   "detail": {
+    "suggestions": [
+     "how gps works",
+     "how gps works aviation",
+     "how gps works today",
+     "how gps works veritasium",
+     "how gps works in car",
+     "how gps works trilateration explained",
+     "how gps works without internet",
+     "how gps works animation",
+     "how gps works explained",
+     "how gps works in aircraft"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What incognito mode hides",
+   "metric": "yt_suggestions",
+   "value": 1.0,
+   "url": "https://www.youtube.com/results?search_query=is+incognito+mode+private",
+   "detail": {
+    "suggestions": [
+     "is incognito mode private",
+     "is it safe to use incognito mode",
+     "is incognito browsing safe",
+     "is using incognito safe",
+     "incognito mode is safe",
+     "is incognito mode really incognito"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you ask Gemini",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=how+gemini+works",
+   "detail": {
+    "suggestions": [
+     "how gemini works",
+     "how gemini works in gmail",
+     "how gemini works in google sheets",
+     "how gemini works on iphone",
+     "how gemini works malayalam",
+     "how gemini works for fisherman",
+     "how gemini works in samsung",
+     "how google gemini works",
+     "how gemini spark works",
+     "how gemini notebook work"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you check AQI near me",
+   "metric": "yt_suggestions",
+   "value": 3.0,
+   "url": "https://www.youtube.com/results?search_query=aqi+near+me",
+   "detail": {
+    "suggestions": [
+     "aqi roy",
+     "aqi today",
+     "aqi aqi"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "How your phone warns you of an earthquake",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=earthquake+alert",
+   "detail": {
+    "suggestions": [
+     "earthquake alert",
+     "earthquake alert sound",
+     "earthquake alert japan",
+     "earthquake alert iphone",
+     "earthquake alert sound iphone",
+     "earthquake alert california",
+     "earthquake alert phone",
+     "earthquake alert sound japan",
+     "earthquake alert android",
+     "earthquake alert sound effect"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you hum to Google",
+   "metric": "yt_suggestions",
+   "value": 9.0,
+   "url": "https://www.youtube.com/results?search_query=hum+to+search",
+   "detail": {
+    "suggestions": [
+     "hum to search",
+     "hum to search song",
+     "hum to search google",
+     "hum to search iphone",
+     "hum to search now on youtube",
+     "hum to search youtube iphone",
+     "hum to search song iphone",
+     "hum to search pc",
+     "hum to search musica"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "How a Nano Banana AI photo is made",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=nano+banana",
+   "detail": {
+    "suggestions": [
+     "nano banana",
+     "nano banana pro",
+     "nano banana ai",
+     "nano banana 2",
+     "nano banana tutorial",
+     "nano banana 2.1",
+     "nano banana architecture",
+     "nano banana pro tutorial",
+     "nano banana video",
+     "nano banana interior design"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when your AI chats leak",
+   "metric": "yt_suggestions",
+   "value": 2.0,
+   "url": "https://www.youtube.com/results?search_query=ai+chat+leak",
+   "detail": {
+    "suggestions": [
+     "ai chat leak",
+     "character ai chats leaked",
+     "ai chat gone wrong"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you log in with a passkey",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=what+is+passkey",
+   "detail": {
+    "suggestions": [
+     "what is passkey",
+     "what is passkey and how does it work",
+     "what is passkey on iphone",
+     "what is passkey in google",
+     "what is passkey in roblox",
+     "what is passkey in tiktok",
+     "what is passkey authentication",
+     "what is passkey in gmail",
+     "what is passkey in microsoft",
+     "what is passkey in facebook"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "What happens when you talk to ChatGPT Voice",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=chatgpt+voice",
+   "detail": {
+    "suggestions": [
+     "chatgpt voice",
+     "chatgpt voice mode",
+     "chatgpt voice commercial",
+     "chatgpt voice breaking",
+     "chatgpt voice ad",
+     "chatgpt voice update",
+     "chatgpt voice chat",
+     "chatgpt voice glitch",
+     "chatgpt voice grandmas",
+     "chatgpt voice funny"
+    ]
+   }
+  },
+  {
+   "source": "suggest",
+   "topic": "Why fast broadband still feels slow",
+   "metric": "yt_suggestions",
+   "value": 10.0,
+   "url": "https://www.youtube.com/results?search_query=internet+slow",
+   "detail": {
+    "suggestions": [
+     "internet slow",
+     "internet slow problem",
+     "internet slow on pc",
+     "internet slow on ps5",
+     "internet slow on windows 11",
+     "internet slow on iphone",
+     "internet slow on pc but fast on other devices",
+     "internet slow down",
+     "internet slow on laptop",
+     "internet slow fix"
+    ]
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you tap Save",
+   "metric": "wiki_views_30d",
+   "value": 4618.0,
+   "url": "https://en.wikipedia.org/wiki/Client%E2%80%93server_model",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you tap Save",
+   "metric": "wiki_growth",
+   "value": 0.898443579766537,
+   "url": "https://en.wikipedia.org/wiki/Client%E2%80%93server_model",
+   "detail": {
+    "prior_30d": 5140.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when Wi-Fi drops mid-save",
+   "metric": "wiki_views_30d",
+   "value": 53441.0,
+   "url": "https://en.wikipedia.org/wiki/Wi-Fi",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when Wi-Fi drops mid-save",
+   "metric": "wiki_growth",
+   "value": 0.8938266236264196,
+   "url": "https://en.wikipedia.org/wiki/Wi-Fi",
+   "detail": {
+    "prior_30d": 59789.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you press Enter on Google",
+   "metric": "wiki_views_30d",
+   "value": 41797.0,
+   "url": "https://en.wikipedia.org/wiki/Search_engine",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you press Enter on Google",
+   "metric": "wiki_growth",
+   "value": 0.8771116194153569,
+   "url": "https://en.wikipedia.org/wiki/Search_engine",
+   "detail": {
+    "prior_30d": 47653.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you send a WhatsApp message",
+   "metric": "wiki_views_30d",
+   "value": 689982.0,
+   "url": "https://en.wikipedia.org/wiki/WhatsApp",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you send a WhatsApp message",
+   "metric": "wiki_growth",
+   "value": 1.1766465380962043,
+   "url": "https://en.wikipedia.org/wiki/WhatsApp",
+   "detail": {
+    "prior_30d": 586397.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you pay with UPI",
+   "metric": "wiki_views_30d",
+   "value": 12388.0,
+   "url": "https://en.wikipedia.org/wiki/Unified_Payments_Interface",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you pay with UPI",
+   "metric": "wiki_growth",
+   "value": 0.6824216382967002,
+   "url": "https://en.wikipedia.org/wiki/Unified_Payments_Interface",
+   "detail": {
+    "prior_30d": 18153.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you type a URL",
+   "metric": "wiki_views_30d",
+   "value": 35811.0,
+   "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you type a URL",
+   "metric": "wiki_growth",
+   "value": 1.1231652239367709,
+   "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+   "detail": {
+    "prior_30d": 31884.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you ask ChatGPT",
+   "metric": "wiki_views_30d",
+   "value": 1973715.0,
+   "url": "https://en.wikipedia.org/wiki/ChatGPT",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you ask ChatGPT",
+   "metric": "wiki_growth",
+   "value": 0.879759141188301,
+   "url": "https://en.wikipedia.org/wiki/ChatGPT",
+   "detail": {
+    "prior_30d": 2243472.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How CPU cache works",
+   "metric": "wiki_views_30d",
+   "value": 6728.0,
+   "url": "https://en.wikipedia.org/wiki/CPU_cache",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How CPU cache works",
+   "metric": "wiki_growth",
+   "value": 0.9486745628877609,
+   "url": "https://en.wikipedia.org/wiki/CPU_cache",
+   "detail": {
+    "prior_30d": 7092.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you log in",
+   "metric": "wiki_views_30d",
+   "value": 13283.0,
+   "url": "https://en.wikipedia.org/wiki/Password",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you log in",
+   "metric": "wiki_growth",
+   "value": 0.6996576244403476,
+   "url": "https://en.wikipedia.org/wiki/Password",
+   "detail": {
+    "prior_30d": 18985.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you delete a photo",
+   "metric": "wiki_views_30d",
+   "value": 2275.0,
+   "url": "https://en.wikipedia.org/wiki/Data_recovery",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you delete a photo",
+   "metric": "wiki_growth",
+   "value": 0.7988061797752809,
+   "url": "https://en.wikipedia.org/wiki/Data_recovery",
+   "detail": {
+    "prior_30d": 2848.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How Netflix streams video",
+   "metric": "wiki_views_30d",
+   "value": 8819.0,
+   "url": "https://en.wikipedia.org/wiki/Content_delivery_network",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How Netflix streams video",
+   "metric": "wiki_growth",
+   "value": 0.9276322709582413,
+   "url": "https://en.wikipedia.org/wiki/Content_delivery_network",
+   "detail": {
+    "prior_30d": 9507.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How RAG works",
+   "metric": "wiki_views_30d",
+   "value": 26582.0,
+   "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How RAG works",
+   "metric": "wiki_growth",
+   "value": 0.9516683373908063,
+   "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+   "detail": {
+    "prior_30d": 27932.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How QR codes work",
+   "metric": "wiki_views_30d",
+   "value": 121670.0,
+   "url": "https://en.wikipedia.org/wiki/QR_code",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How QR codes work",
+   "metric": "wiki_growth",
+   "value": 0.6177929654773209,
+   "url": "https://en.wikipedia.org/wiki/QR_code",
+   "detail": {
+    "prior_30d": 196943.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How GPS works",
+   "metric": "wiki_views_30d",
+   "value": 26241.0,
+   "url": "https://en.wikipedia.org/wiki/Global_Positioning_System",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How GPS works",
+   "metric": "wiki_growth",
+   "value": 0.8574929743154043,
+   "url": "https://en.wikipedia.org/wiki/Global_Positioning_System",
+   "detail": {
+    "prior_30d": 30602.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What incognito mode hides",
+   "metric": "wiki_views_30d",
+   "value": 4168.0,
+   "url": "https://en.wikipedia.org/wiki/Private_browsing",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What incognito mode hides",
+   "metric": "wiki_growth",
+   "value": 0.8650892486508925,
+   "url": "https://en.wikipedia.org/wiki/Private_browsing",
+   "detail": {
+    "prior_30d": 4818.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you ask Gemini",
+   "metric": "wiki_views_30d",
+   "value": 73336.0,
+   "url": "https://en.wikipedia.org/wiki/Google_Gemini",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you ask Gemini",
+   "metric": "wiki_growth",
+   "value": 0.8771724179175887,
+   "url": "https://en.wikipedia.org/wiki/Google_Gemini",
+   "detail": {
+    "prior_30d": 83605.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you check AQI near me",
+   "metric": "wiki_views_30d",
+   "value": 9960.0,
+   "url": "https://en.wikipedia.org/wiki/Air_quality_index",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you check AQI near me",
+   "metric": "wiki_growth",
+   "value": 1.6605535178392798,
+   "url": "https://en.wikipedia.org/wiki/Air_quality_index",
+   "detail": {
+    "prior_30d": 5998.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How your phone warns you of an earthquake",
+   "metric": "wiki_views_30d",
+   "value": 176.0,
+   "url": "https://en.wikipedia.org/wiki/Earthquake_warning_system",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "How your phone warns you of an earthquake",
+   "metric": "wiki_growth",
+   "value": 0.9166666666666666,
+   "url": "https://en.wikipedia.org/wiki/Earthquake_warning_system",
+   "detail": {
+    "prior_30d": 192.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you hum to Google",
+   "metric": "wiki_views_30d",
+   "value": 47.0,
+   "url": "https://en.wikipedia.org/wiki/Query_by_humming",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you hum to Google",
+   "metric": "wiki_growth",
+   "value": 0.573170731707317,
+   "url": "https://en.wikipedia.org/wiki/Query_by_humming",
+   "detail": {
+    "prior_30d": 82.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when your AI chats leak",
+   "metric": "wiki_views_30d",
+   "value": 9936.0,
+   "url": "https://en.wikipedia.org/wiki/Data_breach",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when your AI chats leak",
+   "metric": "wiki_growth",
+   "value": 2.072590738423029,
+   "url": "https://en.wikipedia.org/wiki/Data_breach",
+   "detail": {
+    "prior_30d": 4794.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you log in with a passkey",
+   "metric": "wiki_views_30d",
+   "value": 4070.0,
+   "url": "https://en.wikipedia.org/wiki/Passkey",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "What happens when you log in with a passkey",
+   "metric": "wiki_growth",
+   "value": 7.307001795332137,
+   "url": "https://en.wikipedia.org/wiki/Passkey",
+   "detail": {
+    "prior_30d": 557.0
+   }
+  },
+  {
+   "source": "wikipedia",
+   "topic": "Why fast broadband still feels slow",
+   "metric": "wiki_views_30d",
+   "value": 2454.0,
+   "url": "https://en.wikipedia.org/wiki/Latency_%28engineering%29",
+   "detail": {}
+  },
+  {
+   "source": "wikipedia",
+   "topic": "Why fast broadband still feels slow",
+   "metric": "wiki_growth",
+   "value": 1.0276381909547738,
+   "url": "https://en.wikipedia.org/wiki/Latency_%28engineering%29",
+   "detail": {
+    "prior_30d": 2388.0
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you tap Save",
+   "metric": "hn_points_30d",
+   "value": 2.0,
+   "url": "https://hn.algolia.com/?query=how+data+is+saved+to+server&dateRange=pastMonth",
+   "detail": {
+    "stories": 2
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when Wi-Fi drops mid-save",
+   "metric": "hn_points_30d",
+   "value": 0.0,
+   "url": "https://hn.algolia.com/?query=wifi+keeps+disconnecting&dateRange=pastMonth",
+   "detail": {
+    "stories": 0
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you press Enter on Google",
+   "metric": "hn_points_30d",
+   "value": 170.0,
+   "url": "https://hn.algolia.com/?query=how+google+search+works&dateRange=pastMonth",
+   "detail": {
+    "stories": 10
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you send a WhatsApp message",
+   "metric": "hn_points_30d",
+   "value": 24.0,
+   "url": "https://hn.algolia.com/?query=how+whatsapp+works&dateRange=pastMonth",
+   "detail": {
+    "stories": 3
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you pay with UPI",
+   "metric": "hn_points_30d",
+   "value": 179.0,
+   "url": "https://hn.algolia.com/?query=how+upi+works&dateRange=pastMonth",
+   "detail": {
+    "stories": 20
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you type a URL",
+   "metric": "hn_points_30d",
+   "value": 0.0,
+   "url": "https://hn.algolia.com/?query=what+happens+when+you+type+a+url&dateRange=pastMonth",
+   "detail": {
+    "stories": 0
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you ask ChatGPT",
+   "metric": "hn_points_30d",
+   "value": 275.0,
+   "url": "https://hn.algolia.com/?query=how+chatgpt+works&dateRange=pastMonth",
+   "detail": {
+    "stories": 15
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "How CPU cache works",
+   "metric": "hn_points_30d",
+   "value": 0.0,
+   "url": "https://hn.algolia.com/?query=cpu+cache+explained&dateRange=pastMonth",
+   "detail": {
+    "stories": 0
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you log in",
+   "metric": "hn_points_30d",
+   "value": 144.0,
+   "url": "https://hn.algolia.com/?query=how+passwords+are+stored&dateRange=pastMonth",
+   "detail": {
+    "stories": 3
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you delete a photo",
+   "metric": "hn_points_30d",
+   "value": 4.0,
+   "url": "https://hn.algolia.com/?query=deleted+files+recovery&dateRange=pastMonth",
+   "detail": {
+    "stories": 1
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "How Netflix streams video",
+   "metric": "hn_points_30d",
+   "value": 0.0,
+   "url": "https://hn.algolia.com/?query=how+netflix+streaming+works&dateRange=pastMonth",
+   "detail": {
+    "stories": 0
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "How RAG works",
+   "metric": "hn_points_30d",
+   "value": 123.0,
+   "url": "https://hn.algolia.com/?query=rag+explained&dateRange=pastMonth",
+   "detail": {
+    "stories": 1
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "How QR codes work",
+   "metric": "hn_points_30d",
+   "value": 5.0,
+   "url": "https://hn.algolia.com/?query=how+qr+code+works&dateRange=pastMonth",
+   "detail": {
+    "stories": 3
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "How GPS works",
+   "metric": "hn_points_30d",
+   "value": 317.0,
+   "url": "https://hn.algolia.com/?query=how+gps+works&dateRange=pastMonth",
+   "detail": {
+    "stories": 16
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What incognito mode hides",
+   "metric": "hn_points_30d",
+   "value": 26.0,
+   "url": "https://hn.algolia.com/?query=is+incognito+mode+private&dateRange=pastMonth",
+   "detail": {
+    "stories": 1
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you ask Gemini",
+   "metric": "hn_points_30d",
+   "value": 34.0,
+   "url": "https://hn.algolia.com/?query=how+gemini+works&dateRange=pastMonth",
+   "detail": {
+    "stories": 14
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you check AQI near me",
+   "metric": "hn_points_30d",
+   "value": 269.0,
+   "url": "https://hn.algolia.com/?query=aqi+near+me&dateRange=pastMonth",
+   "detail": {
+    "stories": 15
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "How your phone warns you of an earthquake",
+   "metric": "hn_points_30d",
+   "value": 0.0,
+   "url": "https://hn.algolia.com/?query=earthquake+alert&dateRange=pastMonth",
+   "detail": {
+    "stories": 0
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you hum to Google",
+   "metric": "hn_points_30d",
+   "value": 0.0,
+   "url": "https://hn.algolia.com/?query=hum+to+search&dateRange=pastMonth",
+   "detail": {
+    "stories": 0
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "How a Nano Banana AI photo is made",
+   "metric": "hn_points_30d",
+   "value": 286.0,
+   "url": "https://hn.algolia.com/?query=nano+banana&dateRange=pastMonth",
+   "detail": {
+    "stories": 4
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when your AI chats leak",
+   "metric": "hn_points_30d",
+   "value": 1221.0,
+   "url": "https://hn.algolia.com/?query=ai+chat+leak&dateRange=pastMonth",
+   "detail": {
+    "stories": 20
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you log in with a passkey",
+   "metric": "hn_points_30d",
+   "value": 177.0,
+   "url": "https://hn.algolia.com/?query=what+is+passkey&dateRange=pastMonth",
+   "detail": {
+    "stories": 13
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "What happens when you talk to ChatGPT Voice",
+   "metric": "hn_points_30d",
+   "value": 19.0,
+   "url": "https://hn.algolia.com/?query=chatgpt+voice&dateRange=pastMonth",
+   "detail": {
+    "stories": 9
+   }
+  },
+  {
+   "source": "hn",
+   "topic": "Why fast broadband still feels slow",
+   "metric": "hn_points_30d",
+   "value": 510.0,
+   "url": "https://hn.algolia.com/?query=internet+slow&dateRange=pastMonth",
+   "detail": {
+    "stories": 14
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you tap Save",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=how+data+is+saved+to+server&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when Wi-Fi drops mid-save",
+   "metric": "gt_interest",
+   "value": 1.25,
+   "url": "https://trends.google.com/trends/explore?q=wifi+keeps+disconnecting&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when Wi-Fi drops mid-save",
+   "metric": "gt_growth",
+   "value": 0.10615458015267175,
+   "url": "https://trends.google.com/trends/explore?q=wifi+keeps+disconnecting&geo=IN&date=today+3-m",
+   "detail": {
+    "prior": 11.78
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you press Enter on Google",
+   "metric": "gt_interest",
+   "value": 0.75,
+   "url": "https://trends.google.com/trends/explore?q=how+google+search+works&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you send a WhatsApp message",
+   "metric": "gt_interest",
+   "value": 6.25,
+   "url": "https://trends.google.com/trends/explore?q=how+whatsapp+works&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you ask ChatGPT",
+   "metric": "gt_interest",
+   "value": 5.25,
+   "url": "https://trends.google.com/trends/explore?q=how+chatgpt+works&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you ask ChatGPT",
+   "metric": "gt_growth",
+   "value": 4.9184210526315795,
+   "url": "https://trends.google.com/trends/explore?q=how+chatgpt+works&geo=IN&date=today+3-m",
+   "detail": {
+    "prior": 1.07
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you pay with UPI",
+   "metric": "gt_interest",
+   "value": 1.4457478005865103,
+   "url": "https://trends.google.com/trends/explore?q=how+upi+works&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you type a URL",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=what+happens+when+you+type+a+url&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "How CPU cache works",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=cpu+cache+explained&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you log in",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=how+passwords+are+stored&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you delete a photo",
+   "metric": "gt_interest",
+   "value": 0.9780058651026393,
+   "url": "https://trends.google.com/trends/explore?q=deleted+files+recovery&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "How Netflix streams video",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=how+netflix+streaming+works&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "How RAG works",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=rag+explained&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "How QR codes work",
+   "metric": "gt_interest",
+   "value": 0.25513196480938416,
+   "url": "https://trends.google.com/trends/explore?q=how+qr+code+works&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "How GPS works",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=how+gps+works&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What incognito mode hides",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=is+incognito+mode+private&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you ask Gemini",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=how+gemini+works&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you check AQI near me",
+   "metric": "gt_interest",
+   "value": 54.37499999999999,
+   "url": "https://trends.google.com/trends/explore?q=aqi+near+me&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you check AQI near me",
+   "metric": "gt_growth",
+   "value": 0.8220443349753694,
+   "url": "https://trends.google.com/trends/explore?q=aqi+near+me&geo=IN&date=today+3-m",
+   "detail": {
+    "prior": 66.15
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "How your phone warns you of an earthquake",
+   "metric": "gt_interest",
+   "value": 3.9545454545454546,
+   "url": "https://trends.google.com/trends/explore?q=earthquake+alert&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you hum to Google",
+   "metric": "gt_interest",
+   "value": 2.6363636363636362,
+   "url": "https://trends.google.com/trends/explore?q=hum+to+search&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "How a Nano Banana AI photo is made",
+   "metric": "gt_interest",
+   "value": 91.61363636363636,
+   "url": "https://trends.google.com/trends/explore?q=nano+banana&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "How a Nano Banana AI photo is made",
+   "metric": "gt_growth",
+   "value": 0.6970362857786795,
+   "url": "https://trends.google.com/trends/explore?q=nano+banana&geo=IN&date=today+3-m",
+   "detail": {
+    "prior": 131.43
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when your AI chats leak",
+   "metric": "gt_interest",
+   "value": 0.0,
+   "url": "https://trends.google.com/trends/explore?q=ai+chat+leak&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you log in with a passkey",
+   "metric": "gt_interest",
+   "value": 2.8292682926829267,
+   "url": "https://trends.google.com/trends/explore?q=what+is+passkey&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you log in with a passkey",
+   "metric": "gt_growth",
+   "value": 0.22646310432569977,
+   "url": "https://trends.google.com/trends/explore?q=what+is+passkey&geo=IN&date=today+3-m",
+   "detail": {
+    "prior": 12.49
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you talk to ChatGPT Voice",
+   "metric": "gt_interest",
+   "value": 28.292682926829265,
+   "url": "https://trends.google.com/trends/explore?q=chatgpt+voice&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "What happens when you talk to ChatGPT Voice",
+   "metric": "gt_growth",
+   "value": 0.7137129109863672,
+   "url": "https://trends.google.com/trends/explore?q=chatgpt+voice&geo=IN&date=today+3-m",
+   "detail": {
+    "prior": 39.64
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "Why fast broadband still feels slow",
+   "metric": "gt_interest",
+   "value": 19.097560975609756,
+   "url": "https://trends.google.com/trends/explore?q=internet+slow&geo=IN&date=today+3-m",
+   "detail": {
+    "anchor": "how chatgpt works"
+   }
+  },
+  {
+   "source": "trends",
+   "topic": "Why fast broadband still feels slow",
+   "metric": "gt_growth",
+   "value": 0.5461363636363636,
+   "url": "https://trends.google.com/trends/explore?q=internet+slow&geo=IN&date=today+3-m",
+   "detail": {
+    "prior": 34.97
+   }
+  }
+ ],
+ "limitations": "Signals are observed proxies for audience interest, not view predictions. Sources marked skipped/unavailable contributed nothing; nothing is estimated in their place. "
+}

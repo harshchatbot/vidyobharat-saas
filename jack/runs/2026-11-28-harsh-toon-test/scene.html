@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}
+#frame{position:relative;width:540px;height:960px;overflow:hidden;background:#5a4d3f}
+.layer{position:absolute;inset:0;will-change:transform}
+#char{position:absolute;left:77px;top:205px;width:386px;height:900px;transform-origin:193px 330px}
+#char .host{transform:scale(.62);transform-origin:0 0}
+#topbar{position:absolute;left:0;right:0;top:0;height:132px;background:#24272c;z-index:20}
+#cap{position:absolute;left:12px;right:12px;top:80px;background:#fff;border:3px solid #111;padding:7px 11px;font:700 20px Arial,sans-serif;color:#111;white-space:nowrap;z-index:21}
+#cap b{color:#d6262b}
+#brand{position:absolute;left:14px;top:22px;color:#fff;font:700 17px Arial;z-index:21;opacity:.9}
+#wifi{position:absolute;left:385px;top:215px;width:130px;height:130px;z-index:15;transform-origin:65px 120px}
+</style></head><body>
+<div id="frame">
+ <svg class="layer" id="bg" viewBox="0 0 600 1066" preserveAspectRatio="xMidYMid slice" style="inset:-30px">
+  <defs><filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="6"/></filter>
+   <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b99f7c"/><stop offset=".7" stop-color="#8d7659"/><stop offset="1" stop-color="#6e5b45"/></linearGradient>
+   <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3ad" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3ad" stop-opacity="0"/></linearGradient>
+   <radialGradient id="lamp" cx=".78" cy=".28" r=".5"><stop offset="0" stop-color="#ffd48a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd48a" stop-opacity="0"/></radialGradient></defs>
+  <g filter="url(#bl)">
+   <rect width="600" height="1066" fill="url(#wall)"/>
+   <rect x="0" y="0" width="120" height="1066" fill="#5b4532"/><rect x="14" y="60" width="92" height="800" fill="#6d543d"/><rect x="24" y="80" width="72" height="330" fill="#7c6148"/><rect x="24" y="430" width="72" height="330" fill="#7c6148"/><circle cx="88" cy="420" r="5" fill="#d9b25c"/>
+   <rect x="360" y="150" width="130" height="100" fill="#4a3a2b"/><rect x="370" y="160" width="110" height="80" fill="#9aa78f"/>
+   <rect x="210" y="170" width="84" height="110" fill="#4a3a2b"/><rect x="218" y="178" width="68" height="94" fill="#c0a27a"/>
+   <rect x="440" y="560" width="160" height="506" fill="#5c4836"/><rect x="452" y="580" width="62" height="200" fill="#6d5540"/><rect x="522" y="580" width="62" height="200" fill="#6d5540"/>
+   <ellipse cx="470" cy="470" rx="48" ry="72" fill="#55743f"/><ellipse cx="440" cy="500" rx="30" ry="40" fill="#476531"/><rect x="448" y="510" width="44" height="56" fill="#9a6440"/>
+   <path d="M110 0 L320 0 L190 1066 L-60 1066Z" fill="url(#sun)"/><rect width="600" height="1066" fill="url(#lamp)"/>
+   <rect x="0" y="900" width="600" height="166" fill="#7a6650"/><path d="M0 900 H600" stroke="#5b4a38" stroke-width="6"/>
+  </g>
+ </svg>
+ <div id="char"><div class="host"></div></div>
+ <svg class="layer" id="fg" viewBox="0 0 540 960" style="z-index:12">
+  <defs><filter id="fb"><feGaussianBlur stdDeviation="9"/></filter></defs>
+  <g filter="url(#fb)" opacity=".95"><ellipse cx="-10" cy="900" rx="120" ry="160" fill="#3f5a2f"/><ellipse cx="40" cy="960" rx="90" ry="90" fill="#2f4523"/>
+   <rect x="380" y="860" width="200" height="120" rx="20" fill="#6a4a33"/></g>
+ </svg>
+ <svg id="wifi" viewBox="0 0 130 130"><circle cx="65" cy="58" r="54" fill="#fff" stroke="#111" stroke-width="5"/>
+  <path d="M30 52 q35 -30 70 0 M40 64 q25 -20 50 0 M51 76 q14 -10 28 0" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="65" cy="88" r="6" fill="#111"/>
+  <path d="M38 30 L92 92 M92 30 L38 92" stroke="#e0302a" stroke-width="11" stroke-linecap="round"/><path d="M55 108 L65 126 L75 108Z" fill="#fff" stroke="#111" stroke-width="4"/></svg>
+ <div id="topbar"></div><div id="brand">The Technology Fiction</div><div id="cap"></div>
+</div>
+<script type="module">
+import { mountHarshToon2 as mountHarshToon, poseHarshToon2 as poseHarshToon } from '/jack-library/characters/harsh-toon/harsh_toon_rig_v2.mjs';
+const talk = await (await fetch('audio/talk.json')).json();
+const h = mountHarshToon(document.querySelector('#char .host'), '/jack-library/characters/harsh-toon/parts_v2/');
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+window.render = (t) => {
+  const f = Math.min(talk.length - 1, Math.round(t * 30)), tk = talk[f] || 0;
+  let mood = 'smile', arms = 'down', shake = 0, k = tk;
+  if (t >= 0.25 && t < 3.75) { mood = 'smile'; arms = 'present'; }
+  else if (t >= 3.75 && t < 3.85) mood = 'neutral';
+  else if (t >= 3.85 && t < 5.1) { mood = 'shocked'; shake = t < 4.4 ? 0.8 : 0; }
+  else if (t >= 5.1 && t < 6.55) { mood = 'worried'; }
+  else if (t >= 6.55) { mood = 'strain'; arms = 'hands_up'; shake = 1; }
+  poseHarshToon(h, t, { mood, talk: k, shake, bounce: mood === 'strain' ? 0 : 1 });
+  // camera: slow push-in, punch zoom on the Wi-Fi drop, closer on the strain
+  const punch = t >= 3.85 ? Math.exp(-(t - 3.85) * 5) * 0.12 : 0;
+  const zoom = 1 + 0.06 * ease(t / 3.8) + (t > 3.85 ? 0.05 : 0) + punch + (t > 6.55 ? 0.03 * ease((t - 6.55) / 0.4) : 0);
+  const cx = Math.sin(t * 0.7) * 6;
+  document.getElementById('char').style.transform = `translate(${cx}px,0) scale(${zoom})`;
+  document.getElementById('bg').style.transform = `translate(${cx * 0.35}px,0) scale(${1 + (zoom - 1) * 0.45})`;
+  document.getElementById('fg').style.transform = `translate(${cx * 1.8}px,0) scale(${1 + (zoom - 1) * 1.6})`;
+  const w = document.getElementById('wifi'); const wt = t - 3.85;
+  w.style.display = wt > 0 && t < 6.6 ? 'block' : 'none';
+  w.style.transform = `scale(${wt < 0.25 ? ease(wt / 0.25) * 1.15 : 1 + Math.sin(wt * 10) * 0.03}) rotate(${Math.sin(wt * 14) * 4}deg)`;
+  document.getElementById('cap').innerHTML = t < 3.8 ? 'POV: Bas ek <b>reel</b> aur, phir padhai...' : 'POV: Exam se ek raat pehle <b>Wi-Fi</b> chala jaaye';
+};
+const imgs = [...document.images]; await Promise.all(imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r })));
+window.render(0); await new Promise(r => setTimeout(r, 300));
+window.READY = true;
+</script></body></html>

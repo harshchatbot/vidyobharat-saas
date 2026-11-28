@@ -1,0 +1,176 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#000}
+#frame{position:relative;width:540px;height:960px;overflow:hidden;background:#5a4d3f;font-family:Arial,Helvetica,sans-serif}
+.layer{position:absolute;inset:0;will-change:transform}
+#stage{position:absolute;inset:0;transform-origin:270px 600px}
+.ch{position:absolute;transform-origin:50% 100%}
+.ch img{position:absolute;left:0;top:0;width:100%;display:none}
+.shadow{position:absolute;height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.38),rgba(0,0,0,0) 70%)}
+#topbar{position:absolute;left:0;right:0;top:0;height:132px;background:#24272c;z-index:20}
+#cap{position:absolute;left:12px;right:12px;top:80px;background:#fff;border:3px solid #111;padding:7px 11px;font:700 19px Arial;color:#111;white-space:nowrap;z-index:21}
+#cap b{color:#d6262b}
+#brand{position:absolute;left:14px;top:22px;color:#fff;font:700 17px Arial;z-index:21;opacity:.9}
+#sub{position:absolute;left:26px;right:26px;top:748px;z-index:22;text-align:center}
+#sub .who{display:inline-block;font:800 15px Arial;color:#111;padding:3px 10px;border:2.5px solid #111;border-radius:8px;margin-bottom:6px}
+#sub .txt{font:800 22px/1.25 Arial;color:#fff;-webkit-text-stroke:5px #111;paint-order:stroke fill;text-shadow:0 3px 0 #111}
+#roll{position:absolute;inset:0;display:none;z-index:5}
+#rollbg{position:absolute;inset:0}
+#tag{position:absolute;left:24px;top:110px;z-index:21;transform-origin:0 50%}
+#tag .n{display:inline-block;background:#fff;border:4px solid #111;border-radius:12px;padding:6px 16px;font:900 34px Arial;color:#111;box-shadow:6px 6px 0 #111}
+#tag .c{display:block;margin-top:10px;margin-left:6px;font:800 18px Arial;color:#fff;-webkit-text-stroke:4px #111;paint-order:stroke fill}
+#end{position:absolute;inset:0;display:none;z-index:6;background:linear-gradient(#ffcf5a,#ff9f43)}
+#endt{position:absolute;left:0;right:0;top:190px;text-align:center;font:900 44px Arial;color:#fff;-webkit-text-stroke:7px #111;paint-order:stroke fill}
+#ends{position:absolute;left:0;right:0;top:250px;text-align:center;font:800 19px Arial;color:#111}
+</style></head><body>
+<div id="frame">
+ <div id="stage">
+ <svg class="layer" id="bg" viewBox="0 0 600 1066" preserveAspectRatio="xMidYMid slice" style="inset:-30px">
+  <defs><filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="6"/></filter>
+   <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b99f7c"/><stop offset=".7" stop-color="#8d7659"/><stop offset="1" stop-color="#6e5b45"/></linearGradient>
+   <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3ad" stop-opacity=".55"/><stop offset="1" stop-color="#ffe3ad" stop-opacity="0"/></linearGradient>
+   <radialGradient id="lamp" cx=".78" cy=".28" r=".5"><stop offset="0" stop-color="#ffd48a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd48a" stop-opacity="0"/></radialGradient></defs>
+  <g filter="url(#bl)">
+   <rect width="600" height="1066" fill="url(#wall)"/>
+   <rect x="0" y="0" width="120" height="1066" fill="#5b4532"/><rect x="14" y="60" width="92" height="800" fill="#6d543d"/><rect x="24" y="80" width="72" height="330" fill="#7c6148"/><rect x="24" y="430" width="72" height="330" fill="#7c6148"/><circle cx="88" cy="420" r="5" fill="#d9b25c"/>
+   <rect x="360" y="150" width="130" height="100" fill="#4a3a2b"/><rect x="370" y="160" width="110" height="80" fill="#9aa78f"/>
+   <rect x="210" y="170" width="84" height="110" fill="#4a3a2b"/><rect x="218" y="178" width="68" height="94" fill="#c0a27a"/>
+   <rect x="440" y="560" width="160" height="506" fill="#5c4836"/><rect x="452" y="580" width="62" height="200" fill="#6d5540"/><rect x="522" y="580" width="62" height="200" fill="#6d5540"/>
+   <ellipse cx="470" cy="470" rx="48" ry="72" fill="#55743f"/><ellipse cx="440" cy="500" rx="30" ry="40" fill="#476531"/><rect x="448" y="510" width="44" height="56" fill="#9a6440"/>
+   <path d="M110 0 L320 0 L190 1066 L-60 1066Z" fill="url(#sun)"/><rect width="600" height="1066" fill="url(#lamp)"/>
+   <rect x="0" y="900" width="600" height="166" fill="#7a6650"/><path d="M0 900 H600" stroke="#5b4a38" stroke-width="6"/>
+  </g>
+ </svg>
+
+  <div id="actors"></div>
+ </div>
+ <div id="roll"><div id="rollbg"></div><div id="ractors"></div></div>
+ <div id="end"><div id="endt">Meet the gang!</div><div id="ends">The Technology Fiction</div><div id="eactors"></div></div>
+ <div id="tag"></div>
+ <div id="topbar"></div><div id="brand">The Technology Fiction</div><div id="cap"></div>
+ <div id="sub"></div>
+</div>
+<script type="module">
+const TL = await (await fetch('timeline.json')).json();
+const BASE = '/jack-library/characters/toon-cast/';
+const C = {
+ harsh: {h:480, poses:['neutral','laugh','shocked','angry_point','wink_wave','phone','panic'], name:'Harsh', col:'#4aa3ff'},
+ anu:   {h:462, poses:['neutral','laugh','shocked','angry','point','wave','phone','panic'], name:'Anu', col:'#2ec4b6'},
+ riya:  {h:458, poses:['neutral','laugh','shocked','angry','point','wave','phone','panic'], name:'Riya', col:'#e0a92b'},
+ sallu: {h:492, poses:['neutral','laugh','shocked','angry_point','wave','phone','panic'], name:'Sallu', col:'#e2453c', city:'Hyderabad'},
+ pandit:{h:470, poses:['neutral','laugh','shocked','angry','wave_point','phone','panic'], name:'Pandit ji', col:'#ff8c1a', city:'Pushkar, Rajasthan'},
+ patel: {h:452, poses:['neutral','laugh','shocked','angry_point','wave','phone','panic'], name:'Patel Sir', col:'#7fb2ff', city:'Ahmedabad, Gujarat'},
+ moudi: {h:458, poses:['neutral','laugh','shocked','angry','point','phone','panic'], name:'Mou di', col:'#e74c5c', city:'Kolkata, West Bengal'},
+ neelu: {h:448, poses:['neutral','laugh','shocked','angry','point','wave','phone','panic'], name:'Neelu', col:'#ff5fa2', city:'Shimla, Himachal'},
+ aditi: {h:446, poses:['neutral','laugh','shocked','angry','point','wave','phone','panic'], name:'Aditi', col:'#9b59b6', city:'Pune'},
+};
+const meta = {};
+await Promise.all(Object.keys(C).map(async k => meta[k] = await (await fetch(BASE + k + '/poses/poses.json')).json()));
+function make(id, parent, scaleMul = 1) {
+  const c = C[id], m = meta[id], figH = Math.max(...Object.values(m.poses).map(p => p.size[1]));
+  const s = c.h / figH * scaleMul, [cw, ch] = m.canvas;
+  const sh = document.createElement('div'); sh.className = 'shadow'; parent.appendChild(sh);
+  const el = document.createElement('div'); el.className = 'ch'; el.style.width = cw * s + 'px'; el.style.height = ch * s + 'px';
+  const imgs = {};
+  for (const p of c.poses) { const i = new Image(); i.src = BASE + id + '/poses/' + p + '.png'; el.appendChild(i); imgs[p] = i; }
+  parent.appendChild(el);
+  return { id, el, sh, imgs, s, cw, ch, pose: null, poseT: 0 };
+}
+function place(a, cx, baseY, t, o = {}) {
+  const { pose = 'neutral', talk = 0, shake = 0, flip = false, alpha = 1, z = 1 } = o;
+  if (pose !== a.pose) { if (a.pose) a.imgs[a.pose].style.display = 'none'; a.imgs[pose].style.display = 'block'; a.pose = pose; a.poseT = t; }
+  const w = a.cw * a.s, h = a.ch * a.s, feet = h - 20 * a.s;
+  const pop = Math.max(0, 1 - (t - a.poseT) / 0.16);
+  const breathe = Math.sin(t * 2.4 + cx) * 0.008;
+  const bob = -7 * talk, sq = 1 + 0.018 * talk + breathe + 0.05 * pop * pop, sx = 1 - 0.02 * pop * pop;
+  const shx = shake ? Math.sin(t * 70) * 4 * shake : 0;
+  a.el.style.left = (cx - w / 2 + shx) + 'px'; a.el.style.top = (baseY - feet + bob) + 'px';
+  a.el.style.transform = `scale(${(flip ? -1 : 1) * sx}, ${sq})`; a.el.style.opacity = alpha; a.el.style.zIndex = z;
+  a.el.style.transformOrigin = `50% ${feet / h * 100}%`;
+  a.sh.style.left = (cx - w * 0.33) + 'px'; a.sh.style.width = (w * 0.66) + 'px'; a.sh.style.top = (baseY - 11) + 'px'; a.sh.style.opacity = alpha * (1 - talk * 0.15); a.sh.style.zIndex = z - 1;
+}
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const L = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const talkAt = (t, who) => { const l = TL.lines.find(l => l.who === who && t >= l.start && t <= l.end); if (!l) return 0; return TL.talk[Math.min(TL.talk.length - 1, Math.round(t * 30))] || 0; };
+const speaking = t => TL.lines.find(l => t >= l.start - 0.05 && t <= l.end + 0.15);
+const act = document.getElementById('actors');
+const A = { anu: make('anu', act, 0.9), harsh: make('harsh', act, 0.9), sallu: make('sallu', act, 0.9) };
+const R = Object.fromEntries(['pandit', 'patel', 'moudi', 'neelu'].map(k => [k, make(k, document.getElementById('ractors'), 1.2)]));
+const E = Object.fromEntries(['riya', 'anu', 'harsh', 'sallu', 'aditi', 'pandit', 'patel', 'moudi', 'neelu'].map(k => [k, make(k, document.getElementById('eactors'), 0.52)]));
+const ROLL0 = L.l5.start - 0.35, END0 = L.l8.end + 0.35;
+const ROLLBG = { pandit: ['#ffb347', '#ff7e3a'], patel: ['#9ad0ff', '#4a8fe0'], moudi: ['#ff9aa8', '#d9475c'], neelu: ['#ffc1dc', '#e85a9b'] };
+const POSES = {
+  pandit: t => 'wave_point',
+  patel: t => t < L.l6.start + 2.3 ? 'angry_point' : 'phone',
+  moudi: t => t < L.l7.start + 1.6 ? 'point' : 'angry',
+  neelu: t => t < L.l8.start + 1.3 ? 'wave' : 'phone',
+};
+window.__draw = (t) => {
+  const sp = speaking(t);
+  // ---- scene A: room ----
+  const inA = t < ROLL0;
+  document.getElementById('stage').style.display = inA ? 'block' : 'none';
+  if (inA) {
+    const hp = t < L.l1.start + 1.0 ? 'phone' : t < L.l2.start ? 'panic' : t < L.l3.start ? 'angry_point' : t < L.l4.start ? 'shocked' : 'wink_wave';
+    const spPose = t < L.l2.start ? 'phone' : t < L.l3.start ? 'laugh' : t < L.l4.start ? 'neutral' : 'wave';
+    const ap = t < L.l3.start + 0.1 ? 'wave' : t < L.l4.start ? 'point' : 'laugh';
+    const anuIn = ease((t - (L.l3.start - 0.5)) / 0.45);
+    place(A.harsh, 268, 730, t, { pose: hp, talk: talkAt(t, 'harsh'), shake: (t > L.l1.start + 1.0 && t < L.l1.start + 1.6) ? 1 : 0, z: 3 });
+    place(A.sallu, 430, 716, t, { pose: spPose, talk: talkAt(t, 'sallu'), z: 2 });
+    place(A.anu, -140 + 238 * anuIn, 718, t, { pose: ap, talk: talkAt(t, 'anu'), alpha: anuIn > 0 ? 1 : 0, z: 2 });
+    // camera: drift toward the speaker, punch on the Storage-full moment
+    const focus = !sp ? 285 : sp.who === 'sallu' ? 380 : sp.who === 'anu' ? 170 : 270;
+    window._fx = window._fx ?? 285; window._fx += (focus - window._fx) * 0.08;
+    const punch = t > L.l1.start + 1.0 ? Math.exp(-(t - L.l1.start - 1.0) * 6) * 0.1 : 0;
+    const zoom = 1.04 + 0.03 * Math.sin(t * 0.25) + punch;
+    document.getElementById('stage').style.transform = `translate(${(270 - window._fx) * 0.35}px,0) scale(${zoom})`;
+    document.getElementById('bg').style.transform = `translate(${(270 - window._fx) * -0.1}px,0)`;
+  }
+  // ---- scene B: cast roll ----
+  const inB = t >= ROLL0 && t < END0;
+  document.getElementById('roll').style.display = inB ? 'block' : 'none';
+  const tag = document.getElementById('tag');
+  tag.style.display = 'none';
+  if (inB) {
+    const seq = [['pandit', 'l5'], ['patel', 'l6'], ['moudi', 'l7'], ['neelu', 'l8']];
+    for (const [k, lid] of seq) {
+      const l = L[lid], a = l.start - 0.35, b = l.end + 0.2, on = t >= a && t < b;
+      const inn = ease((t - a) / 0.3), out = ease((t - (b - 0.22)) / 0.22);
+      const cx = 270 + (1 - inn) * 420 - out * 420;
+      R[k].el.style.display = R[k].sh.style.display = on ? 'block' : 'none';
+      if (on) {
+        place(R[k], cx, 735, t, { pose: POSES[k](t), talk: talkAt(t, k), z: 2 });
+        const [c1, c2] = ROLLBG[k];
+        if (t >= a + 0.12) document.getElementById('rollbg').style.background = `radial-gradient(circle at 50% 45%, ${c1}, ${c2})`;
+        tag.style.display = 'block';
+        tag.innerHTML = `<span class="n">${C[k].name}</span><span class="c">${C[k].city}</span>`;
+        const tp = ease((t - a - 0.1) / 0.25); tag.style.transform = `scale(${0.6 + 0.4 * tp}) rotate(${-4 + 2 * tp}deg)`; tag.style.opacity = tp * (1 - out);
+      }
+    }
+  }
+  // ---- end card ----
+  const inE = t >= END0;
+  document.getElementById('end').style.display = inE ? 'block' : 'none';
+  if (inE) {
+    const order = ['riya', 'anu', 'harsh', 'sallu', 'aditi', 'pandit', 'patel', 'moudi', 'neelu'];
+    const EP = { riya: 'laugh', anu: 'wave', harsh: 'wink_wave', sallu: 'laugh', aditi: 'wave', pandit: 'laugh', patel: 'laugh', moudi: 'laugh', neelu: 'wave' };
+    order.forEach((k, i) => {
+      const row = i < 4 ? 0 : 1, col = row ? i - 4 : i, n = row ? 5 : 4;
+      const cx = 270 + (col - (n - 1) / 2) * (row ? 104 : 120), by = row ? 860 : 600;
+      const pop = ease((t - END0 - i * 0.07) / 0.25);
+      place(E[k], cx, by + (1 - pop) * 60, t, { pose: EP[k], alpha: pop, z: row ? 3 : 2 });
+    });
+  }
+  // ---- captions ----
+  const cap = document.getElementById('cap');
+  cap.style.display = inA ? 'block' : 'none'; document.getElementById('topbar').style.display = inA ? 'block' : 'none';
+  cap.innerHTML = 'POV: Phone bole <b>"Storage full"</b>, exam se pehle';
+  const sub = document.getElementById('sub');
+  if (sp && !inE) {
+    const c = C[sp.who];
+    sub.innerHTML = `<div class="who" style="background:${c.col}">${c.name}</div><div class="txt">${sp.cap}</div>`;
+    sub.style.display = 'block';
+  } else sub.style.display = 'none';
+};
+await Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r })));
+window.__draw(0); await new Promise(r => setTimeout(r, 300)); window.READY = true;
+</script></body></html>

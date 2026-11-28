@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif}
+.scene{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+#bedWorld{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#wall{inset:0}
+#window{left:110px;top:250px;width:470px;height:560px;border-radius:30px 30px 18px 18px;overflow:hidden;border:22px solid #fdf3e7;box-shadow:0 18px 0 #e9d8c8, 0 30px 60px #0003}
+#sky{inset:0}
+#sun{width:120px;height:120px;border-radius:50%}
+#moon{width:96px;height:96px;border-radius:50%;background:#fff6d6;box-shadow:0 0 50px #fff3b0}
+#moonCut{width:96px;height:96px;border-radius:50%}
+.star{width:6px;height:6px;border-radius:50%;background:#fff}
+.cloud{height:46px;border-radius:30px;background:#fff;opacity:.9}
+#winBar1{left:50%;top:0;bottom:0;width:16px;margin-left:-8px;background:#fdf3e7}
+#winBar2{top:48%;left:0;right:0;height:16px;background:#fdf3e7}
+#curtL,#curtR{top:220px;width:150px;height:640px;border-radius:0 0 60px 60px;background:repeating-linear-gradient(90deg,#f7b8c9 0 26px,#f2a5bb 26px 50px)}
+#curtL{left:40px}#curtR{left:500px}
+#clock{left:780px;top:250px;width:220px;height:220px;border-radius:50%;background:#fff8ef;border:14px solid #b8a4e3;box-shadow:0 14px 30px #0002}
+.hand{left:50%;bottom:50%;transform-origin:50% 100%;border-radius:8px;background:#5b4a86}
+#clockLbl{left:750px;top:490px;width:280px;text-align:center;font:900 46px/1 Inter;color:#5b4a86;background:#fff8ef;border-radius:24px;padding:12px 0}
+#poster{left:800px;top:640px;width:190px;height:240px;border-radius:16px;background:linear-gradient(160deg,#caffbf,#9bf6ff);box-shadow:0 12px 24px #0002;transform:rotate(4deg)}
+#lights{left:0;top:150px;width:1080px;height:120px}
+#lampGlow{left:-200px;top:300px;width:1500px;height:1500px;border-radius:50%;background:radial-gradient(circle,#ffd9a0aa 0,#ffd9a000 60%)}
+#headboard{left:90px;top:960px;width:900px;height:420px;border-radius:120px 120px 0 0;background:#a8e6cf;box-shadow:inset 0 -30px 0 #8fd6bd}
+#pillow{left:170px;top:1150px;width:300px;height:150px;border-radius:70px;background:#fff6fb;box-shadow:inset 0 -14px 0 #f4dbe8}
+#pillow2{left:610px;top:1150px;width:300px;height:150px;border-radius:70px;background:#fff6fb;box-shadow:inset 0 -14px 0 #f4dbe8}
+#mattress{left:40px;top:1290px;width:1000px;height:700px;border-radius:50px;background:#fdfbff}
+#blanket{left:20px;top:1390px;width:1040px;height:600px;border-radius:80px 80px 0 0;background:radial-gradient(circle at 20px 20px,#ffffff66 8px,transparent 9px) 0 0/80px 80px, linear-gradient(#ffc6d9,#f7a8c4);box-shadow:inset 0 22px 0 #ffd9e6}
+#harsh{left:210px;top:640px;width:300px;height:460px;transform-origin:0 0}
+#phone{width:120px;height:220px;border-radius:24px;background:#3b3355;padding:8px;box-shadow:0 10px 24px #0004}
+#phoneScr{width:100%;height:100%;border-radius:18px;background:linear-gradient(#fdfbff,#efe9ff);overflow:hidden;position:relative}
+#bit,#bit2{width:200px;height:220px;transform-origin:100px 110px}
+#flash{inset:0;background:#fff;opacity:0}
+/* inside */
+#inside{background:radial-gradient(circle at 50% 40%,#f3efff,#d9d0ff)}
+#grid{inset:0;background:linear-gradient(#b9adf522 2px,transparent 2px) 0 0/90px 90px,linear-gradient(90deg,#b9adf522 2px,transparent 2px) 0 0/90px 90px}
+#bubble{left:140px;top:300px;width:800px;height:220px;border-radius:50px 50px 50px 10px;background:#fff;box-shadow:0 20px 40px #8a7bd333;font:800 54px/1.25 Inter;color:#5b4a86;padding:36px 46px}
+.tile{width:110px;height:110px;border-radius:26px;box-shadow:0 10px 20px #0001;font:800 30px/110px 'JetBrains Mono',monospace;text-align:center;color:#5b4a86}
+#envelope{width:380px;height:270px}
+#router{left:700px;top:1150px;width:300px;height:220px}
+#wifiIcon{left:780px;top:990px;width:150px;height:130px}
+#redwash{inset:0;background:#ff5d73;opacity:0;mix-blend-mode:multiply}
+#noNet{left:240px;top:720px;width:600px;text-align:center;font:900 60px/1 Inter;color:#fff;background:#ff6b81;border-radius:30px;padding:24px 0;opacity:0}
+#memChip{left:120px;top:1150px;width:330px;height:230px;border-radius:36px;background:#caffbf;border:8px solid #8fd694;font:900 44px/1 Inter;color:#3e7c45;text-align:center;padding-top:150px}
+#ghost{left:185px;top:1110px;width:200px;height:220px;transform-origin:0 0}
+/* tunnel */
+#tunnel{background:#1e1838}
+#tcv{inset:0}
+#earth{left:680px;top:230px;width:340px;height:340px}
+#counter{left:620px;top:590px;width:440px;text-align:center;font:900 92px/1 Inter;color:#fff;text-shadow:0 6px 0 #8a7bd3}
+#counterSub{left:620px;top:690px;width:440px;text-align:center;font:800 40px/1 Inter;color:#ffe9a8}
+/* datacentre */
+#dc{background:linear-gradient(#ffd6c9,#ffe9d6 55%,#f6d6ff)}
+.bldg{width:330px;height:760px;border-radius:30px 30px 0 0;bottom:0}
+.win{width:56px;height:40px;border-radius:10px;background:#ffffff88}
+#scan{left:0;width:1080px;height:26px;background:linear-gradient(90deg,transparent,#9bf6ff,transparent);box-shadow:0 0 40px #9bf6ff}
+#okChip{left:290px;top:560px;width:500px;text-align:center;font:900 50px/1 Inter;color:#2f7a52;background:#caffbf;border-radius:30px;padding:22px 0;opacity:0}
+/* captions + end */
+#cap{left:50px;right:50px;top:1480px;text-align:center;font:900 66px/1.2 Inter;color:#fff;letter-spacing:-.01em;-webkit-text-stroke:0;text-shadow:0 4px 0 #2e2252;paint-order:stroke}
+#cap span{display:inline-block;margin:0 10px;transform-origin:50% 80%}
+#who{left:0;right:0;top:1405px;text-align:center;font:800 34px/1 Inter;letter-spacing:.18em;opacity:.95}
+#endcard{inset:0;opacity:0;background:linear-gradient(#bde0fe,#ffd6e8)}
+#endT{left:0;right:0;top:640px;text-align:center;font:900 170px/1 Inter;color:#5b4a86;letter-spacing:-.04em}
+#endS{left:0;right:0;top:830px;text-align:center;font:800 54px/1.3 Inter;color:#7a64b8}
+#endH{left:0;right:0;top:1000px;text-align:center;font:800 42px/1 Inter;color:#fff;}
+#endH b{background:#8a7bd3;border-radius:40px;padding:20px 40px;display:inline-block}
+#notif{left:90px;top:90px;width:900px;height:170px;border-radius:40px;background:#fffffff0;box-shadow:0 20px 50px #0003;opacity:0;padding:30px 40px;font:700 40px/1.3 Inter;color:#3b3355}
+#notif small{display:block;font:800 30px/1 Inter;color:#8a7bd3;margin-bottom:12px;letter-spacing:.06em}
+</style></head>
+<body><div id="stage">
+
+<!-- ================= BEDROOM ================= -->
+<div class="scene" id="bed"><div id="bedWorld">
+  <div class="abs" id="wall"></div>
+  <div class="abs" id="lampGlow"></div>
+  <svg class="abs" id="lights" viewBox="0 0 1080 120"></svg>
+  <div class="abs" id="curtL"></div>
+  <div class="abs" id="window">
+    <div class="abs" id="sky"></div>
+    <div class="abs" id="stars"></div>
+    <div class="abs" id="sun"></div>
+    <div class="abs" id="moon"><div class="abs" id="moonCut"></div></div>
+    <div class="abs cloud" id="cl1" style="width:170px"></div>
+    <div class="abs cloud" id="cl2" style="width:120px"></div>
+    <svg class="abs" id="skyline" viewBox="0 0 430 140" style="left:0;bottom:0;width:430px;height:140px"></svg>
+    <div class="abs" id="winBar1"></div><div class="abs" id="winBar2"></div>
+  </div>
+  <div class="abs" id="curtR"></div>
+  <div class="abs" id="clock"><div class="abs hand" id="hH" style="width:14px;height:58px;margin-left:-7px"></div><div class="abs hand" id="hM" style="width:10px;height:82px;margin-left:-5px"></div><div class="abs" style="left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#5b4a86"></div></div>
+  <div class="abs" id="clockLbl">2:00 PM</div>
+  <div class="abs" id="poster"><svg viewBox="0 0 190 240" width="190" height="240"><text x="95" y="120" text-anchor="middle" font-family="Inter" font-weight="900" font-size="64" fill="#5b4a86">TF</text><text x="95" y="170" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" fill="#5b4a86">REAL TECH</text><text x="95" y="196" text-anchor="middle" font-family="Inter" font-weight="800" font-size="20" fill="#5b4a86">TOLD AS STORIES</text></svg></div>
+  <div class="abs" id="headboard"></div>
+  <div class="abs" id="pillow"></div><div class="abs" id="pillow2"></div>
+  <div class="abs" id="mattress"></div>
+  <div class="abs" id="harsh"></div>
+  <div class="abs" id="blanket"></div>
+  <div class="abs" id="phone"><div id="phoneScr">
+    <div class="abs" id="chatTop" style="left:0;right:0;top:0;height:34px;background:#b8a4e3"></div>
+    <div class="abs" id="chatB1" style="left:8px;top:46px;width:80px;height:18px;border-radius:9px;background:#e4dcff"></div>
+    <div class="abs" id="chatB2" style="left:8px;top:72px;width:88px;height:56px;border-radius:12px;background:#ffc6d9"></div>
+    <div class="abs" id="chatB3" style="left:8px;top:136px;width:60px;height:18px;border-radius:9px;background:#ffc6d9"></div>
+    <div class="abs" id="saveBtn" style="left:14px;right:14px;bottom:12px;height:30px;border-radius:15px;background:#8a7bd3;color:#fff;font:800 15px/30px Inter;text-align:center">SAVE</div>
+    <svg class="abs" id="tick" viewBox="0 0 100 100" style="left:20px;top:40px;width:80px;height:80px;opacity:0"><circle cx="50" cy="50" r="46" fill="#7bd88f"/><path d="M28 52 l15 15 l30 -32" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="abs" id="scrGlow" style="inset:0;background:#fff;opacity:0"></div>
+  </div></div>
+  <div class="abs" id="bit"></div>
+</div></div>
+
+<!-- ================= INSIDE THE PHONE ================= -->
+<div class="scene" id="inside" style="opacity:0">
+  <div class="abs" id="grid"></div>
+  <svg class="abs" id="paths" viewBox="0 0 1080 1920" style="inset:0;width:1080px;height:1920px"></svg>
+  <div class="abs" id="bubble">Happy Birthday Riya! Tu sabse best dost hai...</div>
+  <div id="tiles"></div>
+  <svg class="abs" id="router" viewBox="0 0 300 220"><rect x="20" y="90" width="260" height="110" rx="34" fill="#a0c4ff"/><rect x="20" y="90" width="260" height="30" rx="15" fill="#bcd5ff"/><circle cx="70" cy="150" r="10" fill="#7bd88f"/><circle cx="110" cy="150" r="10" fill="#7bd88f"/><circle cx="150" cy="150" r="10" fill="#fdffb6"/><rect x="60" y="20" width="16" height="80" rx="8" fill="#8fb3f2"/><rect x="224" y="20" width="16" height="80" rx="8" fill="#8fb3f2"/><text x="150" y="190" text-anchor="middle" font-family="Inter" font-weight="900" font-size="22" fill="#4a5f99">ROUTER</text></svg>
+  <svg class="abs" id="wifiIcon" viewBox="0 0 150 130"><g id="wArcs" fill="none" stroke-linecap="round" stroke-width="16"><path id="w3" d="M15 50 a85 85 0 0 1 120 0"/><path id="w2" d="M38 74 a52 52 0 0 1 74 0"/><path id="w1" d="M60 98 a22 22 0 0 1 30 0"/></g><circle id="w0" cx="75" cy="116" r="10"/><line id="wSlash" x1="20" y1="10" x2="130" y2="125" stroke="#ff6b81" stroke-width="16" stroke-linecap="round" opacity="0"/></svg>
+  <div class="abs" id="memChip">COPY</div>
+  <div class="abs" id="ghost"></div>
+  <svg class="abs" id="envelope" viewBox="0 0 380 270" style="opacity:0"><rect x="10" y="10" width="360" height="250" rx="34" fill="#fdffb6" stroke="#e8d97a" stroke-width="8"/><path d="M14 22 L190 150 L366 22" fill="none" stroke="#e8d97a" stroke-width="10" stroke-linejoin="round"/></svg>
+  <div class="abs" id="bitIn" style="width:200px;height:220px;transform-origin:100px 110px"></div>
+  <div class="abs" id="noNet">NO INTERNET</div>
+  <div class="abs" id="redwash"></div>
+</div>
+
+<!-- ================= LIGHT TUNNEL ================= -->
+<div class="scene" id="tunnel" style="opacity:0">
+  <canvas class="abs" id="tcv" width="1080" height="1920"></canvas>
+  <svg class="abs" id="earth" viewBox="0 0 360 360"><defs><clipPath id="ec"><circle cx="180" cy="180" r="120"/></clipPath></defs>
+    <circle cx="180" cy="180" r="120" fill="#9bd7ff"/>
+    <g clip-path="url(#ec)" id="land" fill="#b5ead7"><path d="M60 120 q40 -40 90 -10 q20 30 -10 60 q-40 20 -60 -10z"/><path d="M180 200 q50 -30 90 10 q10 40 -30 60 q-50 10 -60 -30z"/><path d="M200 90 q30 -20 50 0 q0 20 -30 25z"/></g>
+    <circle cx="180" cy="180" r="160" fill="none" stroke="#ffffff55" stroke-width="4" stroke-dasharray="10 12"/>
+    <circle id="orbDot" cx="180" cy="20" r="14" fill="#fff6c2"/></svg>
+  <div class="abs" id="counter">×0</div>
+  <div class="abs" id="counterSub">in 1 second</div>
+  <div class="abs" id="bitT" style="width:200px;height:220px;transform-origin:100px 110px"></div>
+</div>
+
+<!-- ================= DATA CENTRE ================= -->
+<div class="scene" id="dc" style="opacity:0">
+  <div class="abs bldg" id="bA" style="left:60px;background:linear-gradient(#bdb2ff,#a99cf2)"></div>
+  <div class="abs bldg" id="bB" style="left:690px;background:linear-gradient(#9bf6ff,#80dfe8)"></div>
+  <svg class="abs" viewBox="0 0 1080 300" style="left:0;bottom:0;width:1080px;height:300px"><path d="M0 120 q270 -60 540 0 t540 0 v180 h-1080z" fill="#caffbf"/></svg>
+  <svg class="abs" id="shield" viewBox="0 0 200 230" style="left:440px;top:300px;width:200px;height:230px;opacity:0"><path d="M100 10 L185 45 V110 Q185 185 100 220 Q15 185 15 110 V45 Z" fill="#a0c4ff" stroke="#7aa0e6" stroke-width="8"/><path d="M62 115 l28 28 l50 -56" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="abs" id="okChip">Yeh tum hi ho ✓</div>
+  <div class="abs" id="scan"></div>
+  <div class="abs" id="bitD" style="width:200px;height:220px;transform-origin:100px 110px"></div>
+  <div class="abs" id="bitD2" style="width:200px;height:220px;transform-origin:100px 110px"></div>
+</div>
+
+<div class="abs" id="flash"></div>
+<div class="abs" id="notif"><small>MESSAGES · now</small>Riya: Thank you yaar!! Best wish ever <span style="color:#ff6b81">&#9829;</span></div>
+<div class="abs" id="endcard"><div class="abs" id="endT">PART 2</div><div class="abs" id="endS">Agar Wi-Fi kabhi<br>lauta hi nahi, toh?</div><div class="abs" id="endH"><b>Follow @thetechnologyfiction</b></div></div>
+<div class="abs" id="who"></div>
+<div class="abs" id="cap"></div>
+</div>
+
+<script type="module">
+import { mountHarsh, poseHarsh } from './harsh.mjs';
+import { mountBit, poseBit } from './bit.mjs';
+const TL = await (await fetch('timeline.json')).json();
+const FPS = TL.fps, D = TL.duration;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2; };
+const outBack = x => { x = clamp(x); const c = 1.7; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
+const seg = (t,a,b) => clamp((t-a)/(b-a));
+const lerp = (a,b,u) => a + (b-a)*u;
+const mix = (c1,c2,u) => { const p = c => [1,3,5].map(i => parseInt(c.slice(i,i+2),16)); const A=p(c1),B=p(c2);
+  return '#' + A.map((v,i)=>Math.round(lerp(v,B[i],u)).toString(16).padStart(2,'0')).join(''); };
+function track(keys, t) {
+  if (t <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 0; i < keys.length-1; i++) { const a = keys[i], b = keys[i+1];
+    if (t <= b[0]) { const u = ease((t-a[0])/(b[0]-a[0])); return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u); } }
+  return keys.at(-1).slice(1);
+}
+const L = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const S = id => L[id].start, E = id => L[id].end;
+const talk = (who, t) => { const a = TL.env[who], i = Math.floor(t*FPS); return a[i] ?? 0; };
+const H = mountHarsh($('harsh')), B = mountBit($('bit')), BI = mountBit($('bitIn')), BT = mountBit($('bitT')),
+      BD = mountBit($('bitD')), BD2 = mountBit($('bitD2')), GH = mountBit($('ghost'));
+$('harsh').style.transform = 'scale(2.2)';
+$('ghost').style.transform = 'scale(.9)'; $('ghost').style.opacity = .55;
+
+// ---------- static decoration ----------
+const lightsSvg = $('lights'); const LC = ['#ffadad','#ffd6a5','#fdffb6','#caffbf','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff'];
+let lh = '<path d="M0 30 Q270 110 540 40 T1080 40" stroke="#6d5f8f" stroke-width="3" fill="none"/>';
+for (let i = 0; i < 22; i++) { const x = 25 + i*49, y = 30 + Math.sin(i/21*Math.PI*2)*-28 + 40*Math.sin(i/21*Math.PI); lh += `<circle class="bulb" cx="${x}" cy="${y+12}" r="12" fill="${LC[i%8]}"/>`; }
+lightsSvg.innerHTML = lh; const bulbs = [...lightsSvg.querySelectorAll('.bulb')];
+let st = ''; for (let i = 0; i < 26; i++) st += `<div class="abs star" style="left:${(i*137)%420}px;top:${(i*71)%260}px"></div>`; $('stars').innerHTML = st;
+let sk = ''; [[0,60,70],[60,30,60],[95,80,50],[150,45,70],[225,70,60],[290,20,55],[350,55,80]].forEach(([x,h,w]) => { sk += `<rect class="bl" x="${x}" y="${140-h-40}" width="${w-6}" height="${h+40}" rx="6"/>`;
+  for (let k = 0; k < 4; k++) sk += `<rect class="lw" x="${x+10+(k%2)*22}" y="${140-h-25+Math.floor(k/2)*24}" width="12" height="12" rx="3"/>`; });
+$('skyline').innerHTML = sk; const bls = [...document.querySelectorAll('.bl')], lws = [...document.querySelectorAll('.lw')];
+// message tiles
+const TT = ['Ha','pp','y ','Bi','rt','hd','ay','!!'];
+$('tiles').innerHTML = TT.map((s,i) => `<div class="abs tile" id="tile${i}" style="background:${LC[i]}">${s}</div>`).join('');
+const tiles = TT.map((_,i) => $('tile'+i));
+// path from phone centre to router
+$('paths').innerHTML = '<path id="pth" d="M540 1020 C 700 1020, 760 1150, 850 1220" stroke="#b9adf5" stroke-width="10" stroke-dasharray="4 26" stroke-linecap="round" fill="none"/>';
+
+// ---------- time of day: 0 afternoon, 1 evening, 2 night, 3 morning ----------
+const TOD = [
+  { sky:['#8fd3ff','#fff1c1'], wall:'#fbeedd', light:0, sun:[300,90], moon:-1, stars:0, win:0, lamp:0, clock:[14,0] },
+  { sky:['#ffb7a8','#c7a4e0'], wall:'#f3d6e3', light:.3, sun:[330,330], moon:-1, stars:.2, win:.5, lamp:.4, clock:[19,0] },
+  { sky:['#2e2a66','#6b5b95'], wall:'#9d97d6', light:1, sun:[330,600], moon:1, stars:1, win:1, lamp:1, clock:[26,0] },
+  { sky:['#ffe0b8','#bde0fe'], wall:'#fff1e4', light:0, sun:[80,170], moon:-1, stars:0, win:0, lamp:0, clock:[31,30] }];
+function todAt(t) {
+  const K = TL.tod; // [[time, todValue]...]
+  return track(K.map(k => [k[0], k[1]]), t)[0];
+}
+function applyTod(v, t) {
+  const i = Math.min(2, Math.floor(v)), u = v - i, a = TOD[i], b = TOD[i+1];
+  $('sky').style.background = `linear-gradient(${mix(a.sky[0],b.sky[0],u)}, ${mix(a.sky[1],b.sky[1],u)})`;
+  $('wall').style.background = `linear-gradient(${mix(a.wall,b.wall,u)}, ${mix(mix(a.wall,'#7d77b8',.18),mix(b.wall,'#7d77b8',.18),u)})`;
+  const sx = lerp(a.sun[0],b.sun[0],u), sy = lerp(a.sun[1],b.sun[1],u);
+  Object.assign($('sun').style, { left: sx-60+'px', top: sy-60+'px', background: mix('#fff3a8','#ffb38a', clamp(sy/400)), boxShadow: `0 0 60px ${mix('#fff3a8','#ffb38a',clamp(sy/400))}` });
+  const night = v <= 2 ? clamp(v-1) : clamp(3-v)*1; const moonUp = v > 1.4 && v < 2.7;
+  Object.assign($('moon').style, { left: '250px', top: lerp(420, 70, clamp((v-1.3)/.7)) + (v>2? (v-2)*500 : 0) + 'px', opacity: moonUp ? 1 : 0 });
+  $('moonCut').style.cssText = `left:26px;top:-10px;background:${mix(a.sky[0],b.sky[0],u)}`;
+  $('stars').style.opacity = night; $('stars').querySelectorAll('.star').forEach((s,k) => s.style.opacity = .4 + .6*Math.abs(Math.sin(t*2 + k)));
+  const cl = 1 - night; $('cl1').style.cssText += `;left:${(40 + t*14)%520 - 80}px;top:110px;opacity:${cl*.9}`; $('cl2').style.cssText += `;left:${(260 + t*9)%520 - 80}px;top:200px;opacity:${cl*.8}`;
+  bls.forEach(e => e.setAttribute('fill', mix('#c9c3f0','#4b4385', night)));
+  lws.forEach((e,k) => e.setAttribute('fill', night > .3 && (k*7)%5 ? '#ffe9a8' : mix('#e9e4ff','#5c5499',night)));
+  $('lampGlow').style.opacity = night*.9;
+  bulbs.forEach((bb,k) => { bb.setAttribute('opacity', .35 + .65*night*(.6+.4*Math.sin(t*5+k*1.7))); bb.style.filter = night > .3 ? `drop-shadow(0 0 ${10*night}px ${LC[k%8]})` : ''; });
+  // clock: hours from the tod table
+  const hrs = lerp(a.clock[0]+a.clock[1]/60, b.clock[0]+b.clock[1]/60, u);
+  $('hH').style.transform = `rotate(${(hrs%12)*30}deg)`; $('hM').style.transform = `rotate(${(hrs%1)*360}deg)`;
+  const h24 = Math.floor(hrs)%24, mm = Math.floor((hrs%1)*60/5)*5, ap = h24 >= 12 ? 'PM' : 'AM', h12 = (h24%12)||12;
+  $('clockLbl').textContent = `${h12}:${String(mm).padStart(2,'0')} ${ap}`;
+  $('headboard').style.filter = $('blanket').style.filter = $('mattress').style.filter = $('pillow').style.filter = $('pillow2').style.filter = $('harsh').style.filter = `brightness(${1 - .16*night}) saturate(${1-.1*night})`;
+}
+
+// ---------- captions ----------
+const capEl = $('cap'), whoEl = $('who');
+function caption(t) {
+  const l = TL.lines.find(l => t >= l.start - .05 && t <= l.end + .25);
+  if (!l) { capEl.innerHTML = ''; whoEl.textContent = ''; return; }
+  // group words into chunks of <= 4 words; reveal the active chunk, highlight the current word
+  const words = l.caption.split(' '), w = words.map(x => x.length + 2), tot = w.reduce((a,b)=>a+b,0);
+  let acc = 0; const times = w.map(x => { const s = l.start + (l.end-l.start)*acc/tot; acc += x; return s; });
+  let k = times.findLastIndex(s => s <= t); if (k < 0) k = 0;
+  const gStart = Math.floor(k/3)*3, grp = words.slice(gStart, gStart+3);
+  capEl.innerHTML = '<div style="display:inline-block;background:#4b3a7acc;border-radius:34px;padding:14px 26px 20px">' + grp.map((x,j) => { const idx = gStart+j, on = idx === k, past = idx < k, age = t - times[idx];
+    const sc = on ? 1 + .12*Math.exp(-age*8) : 1; const col = on ? (l.who === 'bit' ? '#fdffb6' : '#ffc6d9') : past ? '#fff' : '#ffffff88';
+    return `<span style="color:${col};transform:scale(${sc})">${x}</span>`; }).join(' ') + '</div>';
+  whoEl.textContent = l.who === 'bit' ? 'BIT' : 'HARSH'; whoEl.style.color = l.who === 'bit' ? '#ffe08a' : '#ffc6d9';
+  whoEl.style.textShadow = '0 3px 0 #4b3a7a';
+}
+
+// ---------- scene timing ----------
+const T0 = { dive: [E('b05_show'), E('b05_show') + .9] };
+const inInside = t => (t >= T0.dive[1] - .25 && t < S('s07_worried') - .05) || (t >= S('b08_copy') - .15 && t < S('b09_light') - .35);
+const inTunnel = t => t >= S('b09_light') - .35 && t < S('b10_server') - .3;
+const inDC = t => t >= S('b10_server') - .3 && t < S('b11_tick') - .3;
+
+function bedroom(t) {
+  applyTod(todAt(t), t);
+  // camera: [t, x, y, scale] world point shown at screen centre-ish
+  const cam = track([
+    [0, 540, 960, 1.0], [S('s01_happy') - .2, 540, 1000, 1.08], [E('s01_happy'), 500, 1050, 1.2],
+    [S('s02_doubt'), 500, 1020, 1.55], [E('s02_doubt'), 500, 1000, 1.65],
+    [S('b03_meet'), 620, 960, 1.1], [E('s04_curious'), 620, 960, 1.15], [S('b05_show'), 600, 980, 1.2],
+    [T0.dive[0], 450, 1200, 1.5], [T0.dive[1], 395, 1335, 9],
+    [T0.dive[1] + .01, 520, 1000, 1.5], [S('s07_worried'), 520, 1000, 1.5], [E('s07_worried')+.1, 520, 990, 1.75],
+    [S('b11_tick') - .3, 450, 1250, 1.8], [S('b11_tick') + .6, 600, 1000, 1.12], [E('b13_tease'), 580, 980, 1.1],
+    [S('s13_cta'), 520, 1000, 1.35], [E('s13_cta') + .3, 540, 960, 1.0], [D, 540, 960, 1.04]], t);
+  const [cx, cy, sc] = cam;
+  $('bedWorld').style.transform = `translate(${540 - cx*sc}px, ${960 - cy*sc}px) scale(${sc})`;
+  // Harsh
+  const h = { mood: 'smile', glasses: 0, look: [0,0], talk: talk('harsh', t), bounce: 1 };
+  if (t < S('s01_happy')) { h.mood = 'neutral'; h.look = [-10, 12]; }
+  else if (t < E('s01_happy') + .2) { h.mood = 'grin'; h.look = [-10, 10]; }
+  else if (t < S('b03_meet')) { h.mood = 'worried'; h.look = [-10, 12]; }
+  else if (t < S('s04_curious')) { h.mood = 'shocked'; h.look = [16, -6]; }
+  else if (t < S('b05_show')) { h.mood = 'neutral'; h.look = [14, -6]; }
+  else if (t < S('s07_worried') - .3) { h.mood = 'shocked'; h.look = [14, 4]; }
+  else if (t < S('b11_tick')) { h.mood = 'worried'; h.look = [8, 10]; }
+  else if (t < S('s12_amazed')) { h.mood = 'smile'; h.look = [8, 10]; }
+  else if (t < E('s12_amazed') + .2) { h.mood = 'shocked'; h.look = [0, 0]; }
+  else if (t < S('s13_cta')) { h.mood = 'laugh'; }
+  else if (t < E('s13_cta') + .4) { h.mood = 'wink'; h.point = true; }
+  else { h.mood = 'smile'; h.look = [6, 10]; }
+  poseHarsh(H, t, h);
+  // phone in Harsh's left hand (screen-left), lifts when he looks at it
+  const lift = h.mood === 'shocked' && t > S('s12_amazed') ? 0 : 1;
+  Object.assign($('phone').style, { left: '330px', top: (1225 + 4*Math.sin(t*1.3)) + 'px', transform: `rotate(${-10 + 2*Math.sin(t*1.1)}deg)` });
+  const tap = seg(t, E('s01_happy') - .45, E('s01_happy') - .25) * (1 - seg(t, E('s01_happy') - .25, E('s01_happy')));
+  $('saveBtn').style.background = mix('#8a7bd3', '#ffd6a5', tap); $('saveBtn').style.transform = `scale(${1 - .12*tap})`;
+  const tk = seg(t, S('b11_tick') + .2, S('b11_tick') + .5);
+  $('tick').style.opacity = tk; $('tick').style.transform = `scale(${outBack(tk)})`;
+  $('scrGlow').style.opacity = .9*seg(t, S('b03_meet') - .5, S('b03_meet')) * (1 - seg(t, S('b03_meet'), S('b03_meet') + .5)) + .9*seg(t, T0.dive[0] + .3, T0.dive[1])*(t < T0.dive[1] + .05 ? 1 : 0);
+  // Bit in the bedroom: pops out of the phone at b03, hides at the dive, back at b11
+  let bv = 0, bx = 390, by = 1300, bs = .2, mood = 'grin', wave = false, rot = 0;
+  const pop = seg(t, S('b03_meet') - .35, S('b03_meet') + .1);
+  if (t >= S('b03_meet') - .35 && t < T0.dive[1]) {
+    bv = 1; const u = outBack(pop); bx = lerp(390, 830, u); by = lerp(1300, 700, u); bs = lerp(.2, 1.15, u); rot = (1-u)*-30;
+    mood = t < S('s04_curious') ? 'grin' : t < S('b05_show') ? 'wink' : 'determined'; wave = t < S('b03_meet') + 1.2;
+    if (t > T0.dive[0]) { const d = ease(seg(t, T0.dive[0], T0.dive[0] + .5)); bx = lerp(830, 390, d); by = lerp(700, 1320, d); bs = lerp(1.15, .3, d); }
+    by += 14*Math.sin(t*3);
+  } else if (t >= S('b11_tick') - .2) {
+    bv = 1; const u = outBack(seg(t, S('b11_tick') - .2, S('b11_tick') + .3)); bx = lerp(390, 830, u); by = lerp(1320, 700, u) + 14*Math.sin(t*3); bs = lerp(.3, 1.1, u);
+    mood = t < S('s12_amazed') ? 'proud' : t < S('b13_tease') ? 'grin' : t < S('s13_cta') ? 'wink' : 'smile';
+    wave = t > E('s13_cta');
+  }
+  $('bit').style.cssText = `position:absolute;width:200px;height:220px;transform-origin:100px 110px;left:${bx-100}px;top:${by-110}px;opacity:${bv};transform:scale(${bs}) rotate(${rot}deg);filter:drop-shadow(0 0 30px #ffe08a)`;
+  poseBit(B, t, { mood, wave, talk: talk('bit', t), look: [-8, 4] });
+}
+
+function inside(t) {
+  // two visits: (1) b06 + b07, (2) b08
+  const v2 = t >= S('b08_copy') - .2;
+  const enter = seg(t, T0.dive[1] - .25, T0.dive[1] + .5);
+  $('inside').style.transform = v2 ? '' : `scale(${lerp(.6, 1, ease(enter))})`;
+  // message bubble splits into tiles at b06 start
+  const split = seg(t, S('b06_inside') + .1, S('b06_inside') + 1.2);
+  $('bubble').style.opacity = v2 ? 0 : 1 - seg(t, S('b06_inside') + .1, S('b06_inside') + .5);
+  tiles.forEach((el, i) => {
+    const gx = 160 + (i%4)*200, gy = 360 + Math.floor(i/4)*150, fx = 90 + (i%4)*250, fy = 120 + Math.floor(i/4)*140 + (i%2)*40;
+    let x = lerp(gx, fx, ease(split)), y = lerp(gy, fy, ease(split)) + Math.sin(t*2+i)*8;
+    if (i === 3) { x = lerp(gx, 440, ease(split)); y = lerp(gy, 800, ease(split)); }
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.opacity = v2 ? .5 : split > 0 ? 1 : 0;
+    el.style.transform = `rotate(${(i-3.5)*6*ease(split)}deg) scale(${i===3 ? 1 - seg(t, S('b06_inside')+1.2, S('b06_inside')+1.5) : 1})`;
+  });
+  // Bit appears where tile 3 went ("unmein se ek main hoon")
+  const me = seg(t, S('b06_inside') + 1.2, S('b06_inside') + 1.6);
+  const seal = seg(t, S('b06_inside') + (E('b06_inside') - S('b06_inside'))*.5, S('b06_inside') + (E('b06_inside') - S('b06_inside'))*.62);
+  const fly = seg(t, E('b06_inside') - 1.4, E('b06_inside') + .1);
+  let bx = 540, by = 860, bs = outBack(me)*1.5, mood = 'grin', lock = seal;
+  bx = lerp(540, 760, ease(fly)); by = lerp(860, 1130, ease(fly)); bs *= lerp(1, .75, ease(fly));
+  const drop = seg(t, S('b07_drop') + .25, S('b07_drop') + .35);
+  if (t >= S('b07_drop')) { mood = 'scared'; bx = 760 + (drop > 0 ? 6*Math.sin(t*60)*(1-seg(t,S('b07_drop')+.35,S('b07_drop')+1)) : 0); by = 1130; bs = 1.15; }
+  if (v2) { // b08: relieved, copy glows, wifi returns, Bit zooms off to the router
+    const go = seg(t, E('b08_copy') - .6, E('b08_copy') + .1);
+    mood = t < S('b08_copy') + .8 ? 'relieved' : 'grin'; bx = lerp(720, 1300, ease(go)); by = lerp(1000, 600, ease(go)); bs = 1.2; lock = 1;
+  }
+  const envOn = (lock > 0 && t < S('b07_drop')) || v2;
+  $('envelope').style.cssText = `position:absolute;width:380px;height:270px;left:${bx-190}px;top:${by-80}px;opacity:${envOn ? Math.max(lock, v2?1:0) : t>=S('b07_drop') ? 1 : 0};transform:scale(${bs})`;
+  $('bitIn').style.cssText = `position:absolute;width:200px;height:220px;transform-origin:100px 110px;left:${bx-100}px;top:${by-110 + 10*Math.sin(t*3)}px;transform:scale(${bs})`;
+  poseBit(BI, t, { mood, lock, talk: talk('bit', t), label: '0101' });
+  // wifi state
+  const off = t >= S('b07_drop') + .3 && !v2, back = v2 ? seg(t, S('b08_copy') + 1.4, S('b08_copy') + 2.4) : 0;
+  const arcs = ['w1','w2','w3'];
+  arcs.forEach((id,k) => $(id).setAttribute('stroke', off ? '#d6cde8' : v2 ? (back > (k+1)/3.2 ? '#7bd88f' : '#d6cde8') : '#8a7bd3'));
+  $('w0').setAttribute('fill', off ? '#d6cde8' : v2 && back < .1 ? '#d6cde8' : v2 ? '#7bd88f' : '#8a7bd3');
+  $('wSlash').setAttribute('opacity', off ? 1 : 0);
+  const fl = off ? (seg(t, S('b07_drop') + .3, S('b07_drop') + .4) * (.6 + .4*Math.sin(t*40)*Math.exp(-(t - S('b07_drop'))*1.5))) : 0;
+  $('redwash').style.opacity = off ? Math.max(.35, fl) : 0;
+  $('noNet').style.opacity = off ? 1 : 0; $('noNet').style.transform = `scale(${off ? outBack(seg(t, S('b07_drop')+.3, S('b07_drop')+.6)) : 0})`;
+  // phone memory copy (visit 2)
+  const cp = v2 ? seg(t, S('b08_copy') + .4, S('b08_copy') + .9) : 0;
+  $('memChip').style.opacity = cp; $('memChip').style.transform = `scale(${outBack(cp)})`;
+  $('memChip').style.boxShadow = `0 0 ${40 + 30*Math.sin(t*6)}px #b9f5b0`;
+  $('ghost').style.opacity = .55*cp; poseBit(GH, t, { mood: 'smile', lock: 1 });
+  $('router').style.transform = `translateY(${4*Math.sin(t*2)}px)`;
+  $('pth').setAttribute('stroke-dashoffset', -t*60);
+  $('inside').style.filter = '';
+}
+
+const tcv = $('tcv'), tc = tcv.getContext('2d');
+function tunnel(t) {
+  const t0 = S('b09_light') - .35, lt = t - t0;
+  tc.fillStyle = '#1e1838'; tc.fillRect(0,0,1080,1920);
+  const cx = 540 + 60*Math.sin(lt*1.3), cy = 760 + 40*Math.cos(lt*1.1);
+  for (let i = 0; i < 26; i++) { // rings rushing toward the camera
+    const z = ((i/26) + lt*.9) % 1, r = 30 + Math.pow(z, 2.6)*1500;
+    tc.strokeStyle = LC[i%8]; tc.globalAlpha = Math.min(1, z*1.8)*.85; tc.lineWidth = 3 + z*26;
+    tc.beginPath(); tc.ellipse(cx, cy, r, r*.92, 0, 0, Math.PI*2); tc.stroke();
+  }
+  for (let i = 0; i < 70; i++) { // light streaks
+    const a = i*2.399, z = ((i*.137) + lt*1.8) % 1, r0 = 40 + Math.pow(z,2.2)*1300, r1 = r0 + 40 + z*220;
+    tc.strokeStyle = i%3 ? '#fff6c2' : '#9bf6ff'; tc.globalAlpha = z; tc.lineWidth = 2 + z*5;
+    tc.beginPath(); tc.moveTo(cx + Math.cos(a)*r0, cy + Math.sin(a)*r0); tc.lineTo(cx + Math.cos(a)*r1, cy + Math.sin(a)*r1); tc.stroke();
+  }
+  tc.globalAlpha = 1;
+  const g = tc.createRadialGradient(cx, cy, 0, cx, cy, 220); g.addColorStop(0,'#fff6c2ee'); g.addColorStop(1,'#fff6c200'); tc.fillStyle = g; tc.fillRect(cx-220, cy-220, 440, 440);
+  $('bitT').style.cssText = `position:absolute;width:200px;height:220px;transform-origin:100px 110px;left:${cx-100}px;top:${cy-110}px;transform:scale(${1.1 + .05*Math.sin(t*20)}) rotate(${4*Math.sin(t*3)}deg);filter:drop-shadow(0 0 40px #fff6c2)`;
+  poseBit(BT, t, { mood: t < S('b09_light') + 1.5 ? 'determined' : 'grin', talk: talk('bit', t) });
+  // earth + 5 laps during the "dharti ke paanch chakkar" half of the line
+  const lapA = S('b09_light') + (E('b09_light') - S('b09_light'))*.45, lapB = E('b09_light') - .1, lp = seg(t, lapA, lapB);
+  const ev = seg(t, lapA - .6, lapA - .2);
+  $('earth').style.opacity = ev; $('earth').style.transform = `scale(${outBack(ev)})`;
+  $('counter').style.opacity = ev; $('counterSub').style.opacity = ev;
+  const ang = lp*5*Math.PI*2; $('orbDot').setAttribute('cx', 180 + 160*Math.sin(ang)); $('orbDot').setAttribute('cy', 180 - 160*Math.cos(ang));
+  $('land').setAttribute('transform', `translate(${(t*20)%60 - 30} 0)`);
+  $('counter').textContent = '×' + Math.min(5, Math.floor(lp*5 + (lp>=1?0:0)) + (lp > 0 ? 1 : 0) - (lp >= 1 ? 1 : 0) + (lp>=1?1:0));
+}
+
+function dc(t) {
+  const t0 = S('b10_server'), len = E('b10_server') - t0;
+  const enter = seg(t, t0 - .3, t0 + .5), scanU = seg(t, t0 + .2, t0 + len*.35);
+  $('scan').style.top = lerp(250, 1100, scanU) + 'px'; $('scan').style.opacity = scanU > 0 && scanU < 1 ? 1 : 0;
+  const ok = seg(t, t0 + len*.35, t0 + len*.42);
+  $('okChip').style.opacity = ok; $('okChip').style.transform = `scale(${outBack(ok)})`;
+  $('shield').style.opacity = ok; $('shield').style.transform = `scale(${outBack(ok)})`;
+  const split = seg(t, t0 + len*.5, t0 + len*.72);
+  const bx = 540, by = lerp(1300, 820, ease(enter));
+  const ax = lerp(bx, 225, ease(split)), ay = lerp(by, 1250, ease(split)), cx2 = lerp(bx, 855, ease(split));
+  $('bitD').style.cssText = `position:absolute;width:200px;height:220px;transform-origin:100px 110px;left:${ax-100}px;top:${ay-110+10*Math.sin(t*3)}px;transform:scale(${lerp(1, .8, split)})`;
+  $('bitD2').style.cssText = `position:absolute;width:200px;height:220px;transform-origin:100px 110px;left:${cx2-100}px;top:${ay-110+10*Math.sin(t*3+1)}px;transform:scale(${lerp(1, .8, split)});opacity:${split > 0 ? 1 : 0}`;
+  const md = t < t0 + len*.42 ? 'think' : split < 1 ? 'grin' : 'proud';
+  poseBit(BD, t, { mood: md, talk: talk('bit', t) }); poseBit(BD2, t, { mood: md, talk: talk('bit', t)*.8 });
+  // windows light up once the copies land
+  const land = seg(t, t0 + len*.72, t0 + len*.85);
+  for (const id of ['bA','bB']) { const b = $(id); if (!b.dataset.w) { let w = ''; for (let r = 0; r < 9; r++) for (let c = 0; c < 4; c++) w += `<div class="abs win" style="left:${30+c*72}px;top:${60+r*72}px"></div>`; b.innerHTML = w; b.dataset.w = 1; }
+    b.querySelectorAll('.win').forEach((w,k) => { const on = land > ((k*37)%36)/36; w.style.background = on ? '#fdffb6' : '#ffffff88'; w.style.boxShadow = on ? '0 0 16px #fdffb6' : ''; }); }
+  $('dc').style.transform = `scale(${lerp(1.1, 1, ease(enter))})`;
+}
+
+function draw(t) {
+  const ins = inInside(t), tun = inTunnel(t), d = inDC(t), bed = !ins && !tun && !d;
+  // short crossfades at cuts
+  $('bed').style.opacity = 1;
+  $('inside').style.opacity = ins ? 1 : 0; $('tunnel').style.opacity = tun ? 1 : 0; $('dc').style.opacity = d ? 1 : 0;
+  if (bed || t < T0.dive[1]) bedroom(t);
+  if (ins) inside(t);
+  if (tun) tunnel(t);
+  if (d) dc(t);
+  // white flash at each cut
+  const cuts = [T0.dive[1] - .25, S('s07_worried') - .05, S('b08_copy') - .15, S('b09_light') - .35, S('b10_server') - .3, S('b11_tick') - .3];
+  let f = 0; for (const c of cuts) f = Math.max(f, 1 - Math.abs(t - c)/.18);
+  $('flash').style.opacity = clamp(f)*.85; $('flash').style.background = '#fff6fb';
+  // outro: morning, friend's reply, Part 2 card
+  const nf = seg(t, TL.outro + 1.0, TL.outro + 1.4) * (1 - seg(t, TL.outro + 3.2, TL.outro + 3.5));
+  $('notif').style.opacity = nf; $('notif').style.transform = `translateY(${(1-outBack(nf))*-120}px)`;
+  const ec = seg(t, TL.outro + 3.3, TL.outro + 3.8);
+  $('endcard').style.opacity = ec; $('endT').style.transform = `scale(${outBack(ec)})`;
+  caption(t);
+}
+window.__draw = draw; window.__D = D; window.__FPS = FPS;
+draw(0); window.__ready = true;
+</script>
+</body></html>

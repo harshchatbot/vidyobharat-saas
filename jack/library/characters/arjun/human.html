@@ -1,0 +1,161 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+body{margin:0;background:#000}#wrap{position:relative;width:1080px;height:1920px;overflow:hidden}
+canvas{display:block}
+.hl{position:absolute;left:0;right:0;top:250px;text-align:center;font:900 112px/1.02 Inter;color:#fff;letter-spacing:-.02em;
+ -webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:0 10px 30px #0008}
+.hl em{font-style:normal;color:#ffd23f}
+.cap{position:absolute;left:0;right:0;top:1380px;text-align:center;font:900 76px/1 Inter;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill}
+.cap b{color:#ffd23f}
+.tag{position:absolute;font:800 34px/1 Inter;color:#fff;background:#000c;padding:12px 18px;border-radius:14px}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="wrap"></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+// 3D "what happens inside" look: real lighting, glossy materials, bloom; Bit as a physical object.
+const SCENE = new URLSearchParams(location.search).get('scene') || 'meet';
+const W = 1080, H = 1920, wrap = document.getElementById('wrap');
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setSize(W, H); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .85;
+wrap.append(R.domElement);
+const S = new THREE.Scene(), pm = new THREE.PMREMGenerator(R);
+S.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+const cam = new THREE.PerspectiveCamera(46, W/H, .1, 200);
+const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const mat = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .35, metalness: 0, clearcoat: .6, clearcoatRoughness: .2, ...o });
+const add = (geo, m, pos = [0,0,0], rot = [0,0,0], parent = S) => { const x = new THREE.Mesh(geo, m); x.position.set(...pos); x.rotation.set(...rot); x.castShadow = x.receiveShadow = true; parent.add(x); return x; };
+// ---------- Bit ----------
+function face(mood) { return tex(512, 400, (g, w, h) => {
+  g.fillStyle = '#0c0f14'; g.fillRect(0, 0, w, h); g.fillStyle = g.strokeStyle = '#7ff7e4'; g.shadowColor = '#7ff7e4'; g.shadowBlur = 30; g.lineCap = 'round'; g.lineWidth = 22;
+  const ey = mood === 'scared' ? .7 : mood === 'shocked' ? 1.25 : 1;
+  for (const x of [170, 342]) { g.beginPath(); g.ellipse(x, 175, 44, 62*ey, 0, 0, 7); g.fill(); }
+  g.beginPath();
+  if (mood === 'grin') { g.moveTo(170, 270); g.quadraticCurveTo(256, 380, 342, 270); g.closePath(); g.fill(); }
+  else if (mood === 'scared') { g.moveTo(180, 315); for (let i = 0; i < 6; i++) g.quadraticCurveTo(195 + i*26, 290 + (i%2)*50, 210 + i*26, 315); g.stroke();
+    g.lineWidth = 16; g.beginPath(); g.moveTo(110, 100); g.quadraticCurveTo(150, 60, 220, 85); g.moveTo(292, 85); g.quadraticCurveTo(362, 60, 402, 100); g.stroke(); }
+  else { g.ellipse(256, 320, 34, 44, 0, 0, 7); g.fill(); g.lineWidth = 16; g.beginPath(); g.moveTo(110, 80); g.quadraticCurveTo(160, 40, 220, 70); g.moveTo(292, 70); g.quadraticCurveTo(352, 40, 402, 80); g.stroke(); }
+}); }
+function makeBit(mood, armsUp) {
+  const b = new THREE.Group();
+  add(new RoundedBoxGeometry(1.6, 1.5, 1.2, 8, .42), mat('#ec8516', { roughness: .28, clearcoat: 1, sheen: .4, sheenColor: new THREE.Color('#ffd28a') }), [0,0,0], [0,0,0], b);
+  const visor = add(new RoundedBoxGeometry(1.25, .95, .12, 6, .22), mat('#0c0f14', { roughness: .08, clearcoat: 1, metalness: .3 }), [0, .02, .58], [0,0,0], b);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.12, .86), new THREE.MeshBasicMaterial({ map: face(mood), toneMapped: false })); scr.position.set(0, .02, .645); b.add(scr);
+  add(new THREE.CylinderGeometry(.04, .04, .45), mat('#d98a1c'), [0, .95, 0], [0,0,0], b);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.12, 24, 16), new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: mood === 'scared' ? '#553300' : '#ffcc55', emissiveIntensity: 3 })); bulb.position.y = 1.22; b.add(bulb);
+  for (const s of [-1, 1]) { const up = armsUp[s < 0 ? 0 : 1];
+    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(s*.78, .05, 0), new THREE.Vector3(s*1.15, up ? .35 : -.05, .1), new THREE.Vector3(s*1.2, up ? .85 : -.55, .15));
+    add(new THREE.TubeGeometry(curve, 20, .085, 12), mat('#e0901f'), [0,0,0], [0,0,0], b);
+    const hand = add(new THREE.SphereGeometry(.13, 20, 14), mat('#e0901f'), [s*1.2, up ? .85 : -.55, .15], [0,0,0], b); }
+  for (const s of [-1, 1]) add(new THREE.SphereGeometry(.07, 12, 8), new THREE.MeshStandardMaterial({ color: '#ff7a6a', transparent: true, opacity: .6 }), [s*.62, -.38, .6], [0,0,0], b);
+  return b;
+}
+function phone(saved) {
+  const p = new THREE.Group();
+  add(new RoundedBoxGeometry(1.9, 3.8, .2, 8, .22), mat('#1b1f24', { metalness: .6, roughness: .25 }), [0,0,0], [0,0,0], p);
+  const screen = tex(600, 1200, (g, w, h) => { g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; g.font = '800 64px Inter'; g.fillText('Assignment', 46, 150);
+    g.font = '600 34px Inter'; g.fillStyle = '#c2701a'; g.fillText('⏱ 2:00:00', 380, 150); g.fillStyle = '#d9d0bf'; for (let i = 0; i < 10; i++) g.fillRect(46, 230 + i*62, (w-92)*(.55 + .45*((i*37)%10)/10), 22);
+    g.fillStyle = saved ? '#2fb37a' : '#f0a63a'; g.beginPath(); g.roundRect(46, 980, w-92, 140, 50); g.fill(); g.fillStyle = '#1b1306'; g.font = '800 64px Inter'; g.textAlign = 'center'; g.fillText(saved ? 'Saved ✓' : 'Save', w/2, 1072); });
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 3.6), new THREE.MeshStandardMaterial({ map: screen, emissive: '#ffffff', emissiveMap: screen, emissiveIntensity: .18, roughness: .15 })); s.position.z = .105; p.add(s);
+  return p;
+}
+function router() {
+  const r = new THREE.Group();
+  add(new RoundedBoxGeometry(2.2, .5, 1.3, 6, .15), mat('#aeb7c2', { roughness: .5 }), [0,0,0], [0,0,0], r);
+  for (const x of [-.8, .8]) add(new RoundedBoxGeometry(.12, 1.3, .12, 4, .05), mat('#2a2f36'), [x, .8, -.4], [0, 0, x*.15], r);
+  [ '#3cff9a', '#ffcc33', '#ff4a4a' ].forEach((c, i) => { const l = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 8), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 4 })); l.position.set(-.4 + i*.35, .05, .66); r.add(l); });
+  return r;
+}
+function wifiArcs(from, to, color, broken) {
+  const dir = new THREE.Vector3().subVectors(to, from), g = new THREE.Group();
+  for (let k = 1; k <= 5; k++) { if (broken && k > 2) continue;
+    const m = new THREE.Mesh(new THREE.TorusGeometry(.45 + k*.07, .08, 12, 40, Math.PI*.7), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: broken ? 6 : 4, transparent: true, opacity: 1 - k*.08 }));
+    m.position.copy(from).addScaledVector(dir, k/6); m.lookAt(to); m.rotateY(Math.PI/2); m.rotateX(Math.PI/2); m.rotateZ(-Math.PI*.35); g.add(m); }
+  S.add(g); return g;
+}
+// ---------- the human friend: original, anime-inspired Indian college student ----------
+const SKIN = '#b97b52', HAIR = '#1c1410', HOODIE = '#1d7a70', JEANS = '#2f3e5c';
+const smat = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .55, sheen: .5, sheenColor: new THREE.Color('#ffcfae'), clearcoat: .05 });
+const cmat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .85 });
+function tube(pts, r, m, parent) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); return add(new THREE.TubeGeometry(c, 24, r, 10), m, [0,0,0], [0,0,0], parent); }
+function irisTex() { return tex(256, 256, (g, w) => { const gr = g.createRadialGradient(128, 150, 10, 128, 128, 128); gr.addColorStop(0, '#6b3a1a'); gr.addColorStop(.55, '#3b1f0e'); gr.addColorStop(1, '#120804');
+  g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.fillStyle = '#050302'; g.beginPath(); g.arc(128, 132, 52, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.ellipse(88, 82, 34, 28, -.5, 0, 7); g.fill(); g.beginPath(); g.arc(170, 178, 14, 0, 7); g.fill(); }); }
+const IRIS = irisTex();
+function makeHuman(expr = 'happy', pose = 'stand') {
+  const h = new THREE.Group(), head = new THREE.Group(); head.position.y = 3.05; h.add(head);
+  // head: slightly wide, small chin
+  const skull = add(new THREE.SphereGeometry(.78, 48, 36), smat(SKIN), [0, 0, 0], [0,0,0], head); skull.scale.set(1, 1.04, .96);
+  const jaw = add(new THREE.SphereGeometry(.55, 40, 30), smat(SKIN), [0, -.32, .12], [0,0,0], head); jaw.scale.set(1.05, .85, .95);
+  for (const s of [-1, 1]) add(new THREE.SphereGeometry(.16, 20, 14), smat(SKIN), [s*.78, -.05, 0], [0,0,0], head).scale.set(.6, 1, .8);
+  add(new THREE.SphereGeometry(.07, 16, 12), smat('#a86a44'), [0, -.18, .74], [0,0,0], head);              // nose
+  // big anime eyes
+  const eyeY = expr === 'amazed' ? .02 : 0, open = expr === 'worried' ? .85 : expr === 'amazed' ? 1.15 : 1;
+  for (const s of [-1, 1]) {
+    const scl = add(new THREE.SphereGeometry(.2, 32, 24), new THREE.MeshPhysicalMaterial({ color: '#fbf8f2', roughness: .2, clearcoat: 1 }), [s*.3, eyeY, .64], [0,0,0], head); scl.scale.set(.95, 1.2*open, .45);
+    const ir = new THREE.Mesh(new THREE.CircleGeometry(.15*Math.min(1.1, open), 40), new THREE.MeshPhysicalMaterial({ map: IRIS, roughness: .05, clearcoat: 1, emissive: '#ffffff', emissiveMap: IRIS, emissiveIntensity: .12 }));
+    ir.position.set(s*.29, eyeY - .02, .735); ir.rotation.y = s*.18; ir.scale.y = 1.12; head.add(ir);
+    tube([[s*.15, eyeY + .2*open, .73], [s*.3, eyeY + .26*open, .74], [s*.46, eyeY + .19*open, .67]], .026, cmat('#120c08'), head);         // upper lash line
+    const by = eyeY + .4 + (expr === 'amazed' ? .08 : 0), inner = expr === 'worried' ? .08 : 0;
+    tube([[s*.14, by + inner, .73], [s*.3, by + .04, .74], [s*.46, by - .02 - inner*.4, .66]], .032, cmat(HAIR), head);                    // brows
+  }
+  // mouth
+  const mm = cmat('#6b2a22');
+  if (expr === 'happy') { const m = add(new THREE.SphereGeometry(.16, 24, 16, 0, Math.PI*2, Math.PI/2, Math.PI/2), mm, [0, -.38, .64], [-.25, 0, 0], head); m.scale.set(1.1, .7, .5);
+    add(new THREE.BoxGeometry(.26, .04, .05), cmat('#fffaf2'), [0, -.4, .7], [0,0,0], head); }
+  else if (expr === 'worried') tube([[-.13, -.42, .66], [-.05, -.39, .69], [.05, -.43, .69], [.13, -.4, .66]], .022, mm, head);
+  else { const m = add(new THREE.SphereGeometry(.1, 24, 16), mm, [0, -.42, .66], [0,0,0], head); m.scale.set(.9, 1.2, .5); }
+  for (const s of [-1, 1]) add(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshStandardMaterial({ color: '#e07a6a', transparent: true, opacity: .35 }), [s*.45, -.2, .6], [0,0,0], head);
+  // hair: cap + swept fringe spikes (original design)
+  const cap = add(new THREE.SphereGeometry(.84, 40, 30, 0, Math.PI*2, 0, Math.PI*.5), cmat(HAIR), [0, .1, -.08], [-.5, 0, 0], head); cap.scale.set(1.02, 1.0, 1.04);
+  const tuft = (x, y, z, rx, rz, len, r) => { const c = add(new THREE.ConeGeometry(r, len, 16), cmat(HAIR), [x, y, z], [rx, 0, rz], head); };
+  [ // fringe falling forward over the forehead
+   [-.45, .5, .55, 2.5, .5, .55, .17], [-.18, .55, .66, 2.6, .2, .6, .18], [.1, .55, .67, 2.6, -.15, .6, .18], [.38, .52, .58, 2.5, -.45, .55, .17],
+   // sides
+   [-.74, .2, .25, 2.9, .3, .55, .17], [.74, .2, .25, 2.9, -.3, .55, .17],
+   // top, swept back
+   [0, .82, .25, -1.1, 0, .6, .22], [.32, .76, .15, -1.2, -.4, .6, .2], [-.32, .76, .15, -1.2, .4, .6, .2], [0, .72, -.4, -1.9, 0, .55, .22]]
+    .forEach(a => tuft(...a));
+  // neck, hoodie, arms, legs
+  add(new THREE.CylinderGeometry(.2, .24, .5, 20), smat(SKIN), [0, 2.3, 0], [0,0,0], h);
+  const torso = add(new THREE.CapsuleGeometry(.62, .9, 12, 24), cmat(HOODIE), [0, 1.45, 0], [0,0,0], h); torso.scale.set(1, 1, .7);
+  add(new THREE.TorusGeometry(.38, .12, 12, 30), cmat(shade3(HOODIE)), [0, 2.12, -.12], [Math.PI/2.3, 0, 0], h);                       // hood ring
+  for (const s of [-1, 1]) tube([[s*.18, 1.95, .44], [s*.2, 1.6, .47]], .022, cmat('#f2efe8'), h);                                          // drawstrings
+  add(new THREE.BoxGeometry(.7, .28, .05), cmat(shade3(HOODIE)), [0, 1.05, .44], [0,0,0], h);                                               // pocket
+  const armL = pose === 'phone' ? [[-.62, 2.0, 0], [-.85, 1.4, .25], [-.45, 1.25, .75]] : [[-.62, 2.0, 0], [-.85, 1.35, .05], [-.8, .8, .15]];
+  const armR = pose === 'wave' ? [[.62, 2.0, 0], [1.05, 2.3, .1], [1.15, 2.9, .2]] : pose === 'phone' ? [[.62, 2.0, 0], [.85, 1.4, .25], [.4, 1.25, .75]] : [[.62, 2.0, 0], [.85, 1.35, .05], [.8, .8, .15]];
+  for (const a of [armL, armR]) { tube(a, .19, cmat(HOODIE), h); add(new THREE.SphereGeometry(.17, 20, 14), smat(SKIN), a[2], [0,0,0], h); }
+  if (pose === 'phone') { const p = phone(false); p.scale.setScalar(.22); p.position.set(0, 1.42, .86); p.rotation.set(-.5, 0, 0); h.add(p); }
+  for (const s of [-1, 1]) { tube([[s*.28, .75, 0], [s*.3, .0, .05], [s*.3, -.75, 0]], .24, cmat(JEANS), h);
+    add(new RoundedBoxGeometry(.42, .26, .72, 4, .1), mat('#f4f1ea', { roughness: .6 }), [s*.3, -.98, .12], [0,0,0], h);
+    add(new THREE.BoxGeometry(.43, .06, .73), cmat('#d94f3d'), [s*.3, -1.06, .12], [0,0,0], h); }
+  h.userData.head = head; return h;
+}
+function shade3(hex) { const c = new THREE.Color(hex); c.multiplyScalar(.75); return c; }
+// ---------- scenes ----------
+const MODE = new URLSearchParams(location.search).get('mode') || 'full';
+S.background = tex(16, 512, (g, w, hh) => { const gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, '#f3e3cc'); gr.addColorStop(1, '#d9b48e'); g.fillStyle = gr; g.fillRect(0, 0, w, hh); });
+add(new THREE.CircleGeometry(8, 64), new THREE.MeshStandardMaterial({ color: '#e7cfae', roughness: .9 }), [0, -1.12, 0], [-Math.PI/2, 0, 0]);
+const key = new THREE.DirectionalLight('#fff3e0', 2.6); key.position.set(-4, 7, 6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6;
+Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); S.add(key);
+S.add(new THREE.HemisphereLight('#fff4e6', '#8a6a4a', .9)); const rim = new THREE.DirectionalLight('#9fe8ff', 1.6); rim.position.set(5, 4, -5); S.add(rim);
+let title = '';
+if (MODE === 'full') { const hu = makeHuman('happy', 'wave'); hu.rotation.y = -.15; S.add(hu);
+  const b = makeBit('grin', [false, true]); b.scale.setScalar(.45); b.position.set(-1.35, 3.5, .4); b.rotation.y = .3; S.add(b);
+  cam.position.set(0, 1.7, 8.2); cam.lookAt(0, 1.5, 0); title = 'ARJUN <em>+ BIT</em>'; }
+else if (MODE === 'duo') { const hu = makeHuman('amazed', 'phone'); hu.rotation.y = .25; S.add(hu);
+  const b = makeBit('grin', [true, false]); b.scale.setScalar(.5); b.position.set(1.15, 2.05, 1.2); b.rotation.y = -.5; S.add(b);
+  cam.position.set(.6, 2.6, 6.2); cam.lookAt(.3, 2.3, 0); title = '"WAIT… WHERE DID<br>MY FILE <em>GO?</em>"'; }
+else { const hu = makeHuman(MODE, 'stand'); S.add(hu); cam.position.set(0, 3.0, 4.6); cam.lookAt(0, 2.8, 0); cam.fov = 40; cam.updateProjectionMatrix();
+  title = { happy: 'HAPPY', worried: 'WORRIED', amazed: 'AMAZED' }[MODE]; }
+const comp = new EffectComposer(R); comp.addPass(new RenderPass(S, cam)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), .25, .4, .95)); comp.addPass(new OutputPass());
+comp.render();
+wrap.insertAdjacentHTML('beforeend', `<div class="hl" style="top:150px">${title}</div>`);
+window.__done = true;
+</script></body></html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1214}
+#main{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#f1eee8;
+ background:radial-gradient(ellipse at 50% 46%,#1f4446 0%,#122224 45%,#0a1112 80%)}
+#bgtex{position:absolute;inset:0;background:url(assets/background.png) center/cover;opacity:.35;mix-blend-mode:screen}
+#grid{position:absolute;inset:900px -800px -600px;background-image:linear-gradient(#61938a3a 2px,transparent 2px),linear-gradient(90deg,#61938a3a 2px,transparent 2px);background-size:110px 110px;transform:perspective(800px) rotateX(62deg);transform-origin:center 20%;-webkit-mask-image:linear-gradient(transparent,black 30%,transparent 95%)}
+#glow{position:absolute;left:540px;top:1000px;width:1400px;height:1400px;margin:-700px;border-radius:50%;background:radial-gradient(circle,#e8a85a33,transparent 60%);}
+.dust{position:absolute;width:6px;height:6px;border-radius:50%;background:#e8c68e;opacity:.35;filter:blur(1px)}
+#world{position:absolute;inset:0}
+.obj{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
+.obj:has(>img){mix-blend-mode:screen}
+.obj img{width:100%;display:block;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+.tag{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 26px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:#e8c68e;background:#0d1a1bcc;border:1.5px solid #e8c68e66;padding:10px 16px;border-radius:10px}
+/* phone */
+#phone .body{width:560px;height:1100px;border-radius:78px;background:linear-gradient(160deg,#2a3436,#0f1516);padding:22px;box-shadow:0 0 0 3px #4b5a5c,0 40px 120px #000a,0 0 80px #4fd1c522}
+#phone .screen{position:relative;width:100%;height:100%;border-radius:58px;overflow:hidden;background:linear-gradient(180deg,#f5f1e8,#e9e2d3);color:#1b2223}
+#phone .notch{position:absolute;top:18px;left:50%;width:150px;height:36px;margin-left:-75px;border-radius:20px;background:#0f1516}
+#phone .app{position:absolute;top:96px;left:44px;right:44px;font:800 54px/1 Inter}
+#phone .note{position:absolute;top:200px;left:44px;right:44px;font:500 40px/1.35 Inter;color:#38403f}
+#phone .line{height:14px;border-radius:7px;background:#d8d0c0;margin:26px 0}
+#phone .save{position:absolute;left:44px;right:44px;bottom:70px;height:130px;border-radius:36px;background:linear-gradient(180deg,#f0b860,#d98f2f);color:#1b1306;font:800 54px/130px Inter;text-align:center;box-shadow:0 14px 40px #d98f2f66}
+#phone .ripple{position:absolute;left:50%;bottom:135px;width:40px;height:40px;margin-left:-20px;border-radius:50%;border:6px solid #d98f2f;opacity:0}
+#phone .toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:380px;padding:34px 0;border-radius:40px;background:#1b2223;color:#f5f1e8;font:800 56px/1 Inter;text-align:center;box-shadow:0 30px 80px #0006;opacity:0}
+#phone .toast b{display:inline-block;width:78px;height:78px;line-height:78px;border-radius:50%;background:#3fbf8f;color:#08130e;margin-right:18px;vertical-align:middle;font-size:46px}
+/* json card */
+.card{width:470px;border-radius:30px;background:#101b1ce6;border:2px solid #e8c68e88;box-shadow:0 0 60px #e8c68e33,0 30px 80px #0008;padding:30px 34px;font:600 30px/1.55 'JetBrains Mono',monospace;color:#cfe8e3}
+.card .k{color:#e8c68e}.card .s{color:#9fe0c9}
+.card .hd{font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.14em;color:#8fb3ae;margin-bottom:16px}
+.lock{position:absolute;right:-34px;top:-34px;width:92px;height:92px;border-radius:50%;background:#3fbf8f;color:#06120c;font:900 26px/92px Inter;text-align:center;box-shadow:0 0 40px #3fbf8faa}
+#checks{width:640px}
+.row{display:flex;align-items:center;gap:22px;margin:18px 0;padding:24px 28px;border-radius:24px;background:#101b1ce6;border:2px solid #61938a66;font:650 36px/1.2 Inter}
+.row .ic{width:62px;height:62px;border-radius:50%;flex:none;border:3px solid #61938a;font:900 36px/56px Inter;text-align:center;color:#06120c}
+.row.ok .ic{background:#3fbf8f;border-color:#3fbf8f}
+.row .sub{display:block;font:500 26px/1.3 'JetBrains Mono',monospace;color:#8fb3ae;margin-top:6px}
+#hero200{font:900 300px/1 Inter;letter-spacing:-.04em;color:#ffd27a;text-shadow:0 0 30px #ffb547,0 0 90px #ff9d2e99,0 0 180px #ff9d2e55;white-space:nowrap}
+#hero200 small{display:block;text-align:center;font:800 64px/1 'JetBrains Mono',monospace;letter-spacing:.3em;color:#f1eee8;text-shadow:0 0 30px #ffb54788;margin-top:10px}
+svg{position:absolute;inset:0;pointer-events:none}
+/* hud */
+#stepper{position:absolute;top:96px;left:60px;right:60px;display:flex;gap:12px;justify-content:center}
+.st{font:700 21px/1 'JetBrains Mono',monospace;letter-spacing:.06em;padding:13px 15px;border-radius:30px;border:1.5px solid #61938a66;color:#8fb3ae;background:#0d1a1b99;white-space:nowrap}
+.st.on{border-color:#e8c68e;color:#1b1306;background:#e8c68e;box-shadow:0 0 30px #e8c68e66}
+.st.done{color:#e8c68e;border-color:#e8c68e88}
+#kicker{position:absolute;top:210px;left:70px;font:700 26px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#e8c68e}
+#title{position:absolute;top:252px;left:66px;width:950px;font:850 104px/1.02 Inter;letter-spacing:-.03em;color:#f1eee8}
+#title em{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;color:#e8c68e;letter-spacing:0}
+#caption{position:absolute;bottom:250px;left:60px;right:60px;text-align:center;font:800 62px/1.2 Inter;color:#f1eee8;text-shadow:0 4px 24px #000}
+#caption span{display:inline-block;margin:0 9px;transition:none}
+#caption span.on{color:#1b1306;background:#e8c68e;border-radius:12px;padding:0 12px}
+#bar{position:absolute;bottom:150px;left:70px;right:70px;height:6px;border-radius:3px;background:#ffffff1a}
+#bar i{display:block;height:100%;border-radius:3px;background:#e8c68e}
+#veil{position:absolute;inset:0;background:#0a1112;opacity:0;pointer-events:none}
+</style></head>
+<body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="25" data-width="1080" data-height="1920">
+ <div id="bgtex"></div><div id="glow"></div><div id="grid"></div><div id="dust"></div>
+ <div id="world">
+  <div class="obj" id="network"><img src="assets/network.png"><div class="tag" style="top:96%">THE INTERNET</div></div>
+  <div class="obj" id="servers"><img src="assets/servers.png"><div class="tag" id="serversTag" style="top:96%">API SERVER</div></div>
+  <div class="obj" id="backup"><img src="assets/servers.png"><div class="tag" style="top:96%">BACKUP COPY</div></div>
+  <div class="obj" id="disk"><img src="assets/disk.png"><div class="tag" id="diskTag" style="top:94%">DATABASE · DISK</div></div>
+  <div class="obj" id="cpu"><img src="assets/cpu.png"><div class="tag" style="top:94%">AUTH + VALIDATION</div></div>
+  <div class="obj" id="documents"><img src="assets/documents.png"></div>
+  <div class="obj" id="phone"><div class="body"><div class="screen"><div class="notch"></div>
+    <div class="app">Notes</div>
+    <div class="note">Buy milk and eggs<br>Call Priya at 6
+      <div class="line" style="width:90%"></div><div class="line" style="width:70%"></div><div class="line" style="width:80%"></div></div>
+    <div class="ripple"></div><div class="save">Save</div>
+    <div class="toast"><b>✓</b>Saved</div></div></div></div>
+  <div class="obj" id="json"><div class="card"><div class="hd">REQUEST · JSON</div>
+    <div class="ln">{</div>
+    <div class="ln">&nbsp;&nbsp;<span class="k">"note"</span>: <span class="s">"Buy milk…"</span>,</div>
+    <div class="ln">&nbsp;&nbsp;<span class="k">"user"</span>: <span class="s">"u_4821"</span>,</div>
+    <div class="ln">&nbsp;&nbsp;<span class="k">"saved_at"</span>: <span class="s">"18:02"</span></div>
+    <div class="ln">}</div></div><div class="lock">TLS</div></div>
+  <div class="obj" id="checks">
+    <div class="row" id="r1"><div class="ic">✓</div><div>Who are you?<span class="sub">auth token → user u_4821</span></div></div>
+    <div class="row" id="r2"><div class="ic">✓</div><div>Is the data valid?<span class="sub">fields, size, format</span></div></div>
+  </div>
+  <div class="obj" id="hero200">200<small>OK</small></div>
+ </div>
+ <svg width="1080" height="1920"><defs><filter id="gl"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  <path id="route" fill="none" stroke="#e8c68e" stroke-width="5" stroke-dasharray="14 14" opacity="0"/>
+  <g id="pk" opacity="0"><circle r="34" fill="#e8c68e" filter="url(#gl)"/><rect x="-62" y="-30" width="124" height="60" rx="16" fill="#e8c68e"/><text id="pkt" text-anchor="middle" y="11" font-family="JetBrains Mono,monospace" font-weight="800" font-size="28" fill="#1b1306">JSON</text></g>
+ </svg>
+ <div id="stepper"></div><div id="kicker"></div><div id="title"></div>
+ <div id="caption"></div><div id="bar"><i></i></div><div id="veil"></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script type="module" src="render.mjs"></script>
+</body></html>
