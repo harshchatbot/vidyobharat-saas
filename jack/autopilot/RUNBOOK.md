@@ -45,6 +45,9 @@ python3 jack/autopilot/autopilot.py produce $RUN                                
 
 After the QA loop, do the vision review it asks for: read `qa/review_prompt.md` and the `qa/review_keyframes_*.jpg`
 sheets, write `qa/review.json`, re-run `jack_qa.py check --run $RUN --script $RUN/script.md --review $RUN/qa/review.json`.
+Then write the sign-off `qa/signoff.json` (queue refuses without it; the QA score can't see a missing head or an empty
+stage): `{"checks": {"faces_whole": true, "speaker_on_screen": true, "staging_makes_sense": true, "voice_clear": true,
+"captions_readable": true, "new_toon_cast": true}, "notes": "..."}`. Any false means fix and re-render, never post.
 If the score is under `qa_min` (75): fix the episode (shorter lines, layout, missing beats) and run `produce` again,
 max `max_produce_rounds` (3). Still under 75: record `--status draft`, send the user the draft + `qa_report.md`, stop.
 Never post under 75.

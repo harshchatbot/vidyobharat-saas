@@ -46,9 +46,9 @@ OUTRO = 2.4
 LOCKED = {"harsh": {"speaker": "rehan", "target_language_code": "hi-IN", "pace": 1.05, "temperature": 0.7},
           "bit": {"speaker": "aayan", "target_language_code": "hi-IN", "pace": 1.1, "temperature": 0.7},
           "anu": {"speaker": "pooja", "target_language_code": "hi-IN", "pace": 1.05, "temperature": 0.7}}
-TOON_DIR = {"panditji": "pandit", "patelsir": "patel", "moudi": "moudi", "sallu": "sallu", "aditi": "aditi", "neelu": "neelu"}
+TOON_DIR = {"harsh": "harsh", "anu": "anu", "riya": "riya", "panditji": "pandit", "patelsir": "patel", "moudi": "moudi", "sallu": "sallu", "aditi": "aditi", "neelu": "neelu"}
 RIG_CHARS = {"harsh", "anu", "riya", "bit"}
-SCENE_MOOD = {"street": "tense", "room": "tense", "phone": "tense", "machine": "wonder", "number": "wonder",
+SCENE_MOOD = {"set": "play", "street": "tense", "room": "tense", "phone": "tense", "machine": "wonder", "number": "wonder",
               "title": "wonder", "steps": "play", "versus": "play", "tip": "win", "endcard": "win"}
 
 
@@ -243,6 +243,32 @@ def trim(a: Any) -> Any:
     return a[max(0, nz[0] - 240): nz[-1] + 480] if len(nz) else a
 
 
+def tighten(a: Any, sr: int, max_pause: float = .22, window_ms: float = 20, threshold: float = .018) -> Any:
+    """Shorten pauses inside a line to at most `max_pause` s. Same energy method as the studio's Auto Edit
+    (apps/web/src/app/editor/silenceDetection.ts: 20 ms RMS windows, threshold .018, speech padding kept)."""
+    import numpy as np
+    w = max(1, int(sr*window_ms/1000))
+    n = len(a)//w
+    if n < 3:
+        return a
+    rms = np.sqrt(np.mean(a[:n*w].reshape(n, w)**2, axis=1))
+    quiet = rms < threshold*max(1.0, float(np.percentile(rms, 95))/.25)
+    keep = np.ones(len(a), bool)
+    i = 0
+    while i < n:
+        if quiet[i]:
+            j = i
+            while j < n and quiet[j]:
+                j += 1
+            if 0 < i and j < n and (j - i)*w > max_pause*sr:
+                pad = int(max_pause*sr/2)
+                keep[i*w + pad: j*w - pad] = False
+            i = j
+        else:
+            i += 1
+    return a[keep]
+
+
 def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
     import io
 
@@ -253,49 +279,53 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
     takes = int(ep.get("voice_takes", 2))
     scorer = Scorer() if takes > 1 and not dummy else None
     for ln in ep["lines"]:
-        out = vdir / f"{ln['id']}.wav"
-        if out.exists():
-            continue
+        out, meta = vdir / f"{ln['id']}.wav", vdir / f"{ln['id']}.json"
+        key = {"voice": ln["voice"], "who": ln["who"], "dummy": dummy}
+        if out.exists() and meta.exists() and json.loads(meta.read_text()) == key:
+            continue                     # same line, same speaker, same kind: reuse (never reuse a placeholder)
         if dummy:
             sf.write(out, np.zeros(int(SR*max(.6, len(ln["caption"].split())*.32)), np.float32), SR)
+            meta.write_text(json.dumps(key, ensure_ascii=False))
             continue
         v = voice_for(ln["who"])
-        energy = ep.get("voice_energy", 1.04)  # user feedback 28 Nov: a bit more excited
-        segs: list[Any] = []
-        for ph in split_phrases(ln["voice"]):
-            best: tuple[float, Any] | None = None
-            for k, temp in enumerate([v.get("temperature", .7), .9][:takes]):
-                try:
-                    raw = sarvam_tts(ph, v, temp, v.get("pace", 1.0)*energy*(1 - .03*k))
-                    a, sr = sf.read(io.BytesIO(raw), dtype="float32")
-                except KitError:
-                    tmp = vdir / f".{ln['id']}_fallback.wav"
-                    if not edge_tts(ph, ln["who"], tmp):
-                        raise
-                    a, sr = sf.read(tmp, dtype="float32")
-                    tmp.unlink()
-                a = a.mean(1) if a.ndim > 1 else a
-                a = trim(a)
-                s = scorer.score(a, ph) if scorer else 0.0
-                if best is None or s > best[0]:
-                    best = (s, a)
-                if scorer is None or s >= .92:
-                    break
-            assert best is not None
-            segs += [best[1], np.zeros(int(pause_after(ph)*SR), np.float32)]
+        energy = ep.get("voice_energy", 1.06)  # user feedback 28 Nov: more excited
+        # Whole-line takes (Sarvam is clearer on full lines than on short phrases); "..." becomes a comma so the
+        # model does not leave dead air, then long pauses inside the line are tightened like the studio's Auto Edit.
+        text = re.sub(r"\s*\.\.\.\s*", ", ", ln["voice"]).strip(", ")
+        best: tuple[float, Any] | None = None
+        for k, temp in enumerate([.9, .75, 1.0][:takes]):
+            try:
+                raw = sarvam_tts(text, v, temp, v.get("pace", 1.0)*energy*(1 - .02*k))
+                a, sr = sf.read(io.BytesIO(raw), dtype="float32")
+            except KitError:
+                tmp = vdir / f".{ln['id']}_fallback.wav"
+                if not edge_tts(text, ln["who"], tmp):
+                    raise
+                a, sr = sf.read(tmp, dtype="float32")
+                tmp.unlink()
+            a = a.mean(1) if a.ndim > 1 else a
+            a = tighten(trim(a), SR)
+            s = scorer.score(a, text) if scorer else 0.0
+            if best is None or s > best[0]:
+                best = (s, a)
+            if scorer is None or s >= .93:
+                break
+        assert best is not None
+        segs = [best[1], np.zeros(1, np.float32)]
         sf.write(out, np.concatenate(segs[:-1]), SR)
+        meta.write_text(json.dumps(key, ensure_ascii=False))
         print("voiced", ln["id"], flush=True)
 
 
 # ------------------------------------------------------------------ timeline
 def default_gap(prev: dict[str, Any] | None, ln: dict[str, Any]) -> float:
     if prev is None:
-        return .3
-    g = .55 if prev["who"] != ln["who"] else .35
+        return .25
+    g = .3 if prev["who"] != ln["who"] else .2   # snappy dialogue, no dead air
     if prev["caption"].rstrip().endswith("?"):
-        g += .15
-    if ln.get("beat") in ("reveal", "aha", "concept", "twist"):
-        g += .5
+        g += .1
+    if ln.get("beat") in ("reveal", "aha", "twist", "scene_change"):
+        g += .35
     return g
 
 
@@ -442,16 +472,20 @@ def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
         x *= np.minimum(1, np.minimum(tt, (b0 - a0) - tt)/.3)
         mus[i0:i1] += x
     bb, ba = butter(2, 4000/(msr/2), "low")
-    mus = lfilter(bb, ba, mus)*float(ep.get("music_level", .07))
+    mus = lfilter(bb, ba, mus)*float(ep.get("music_level", .05))
     mus *= np.clip((D - np.arange(N)/msr)/1.5, 0, 1)
-    nar, sr = sf.read(comp / "narration.wav", dtype="float32")
+    # voice chain: clean low end, gentle compression, 3.5 kHz presence for clarity (voice energy learnings)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(comp / "narration.wav"), "-af",
+                    "highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,"
+                    "equalizer=f=3500:t=q:w=1.2:g=3", str(comp / "narration_fx.wav")], check=True)
+    nar, sr = sf.read(comp / "narration_fx.wav", dtype="float32")
     nar = resample_poly(nar, msr, sr)
     # duck music under voice
     envv = np.convolve(np.abs(nar[:N]), np.ones(int(.25*msr))/int(.25*msr), "same")
     mus[:len(envv)] *= 1 - .45*np.clip(envv*12, 0, 1)
     out = np.zeros(N)
-    out[:min(N, len(nar))] += nar[:N]*1.1
-    out += mus + fx[:N]*.6 + rng.standard_normal(N)*1e-5
+    out[:min(N, len(nar))] += nar[:N]*1.4  # voice ~3 dB up vs bed/SFX (user: slightly louder)
+    out += mus + fx[:N]*.5 + rng.standard_normal(N)*1e-5
     sf.write(comp / "mix_raw.wav", out.astype(np.float32), msr)
     loudnorm(comp / "mix_raw.wav", run / "mix.wav")
 
@@ -487,7 +521,7 @@ def cast_ids(ep: dict[str, Any]) -> set[str]:
 def stage_compose(run: Path, ep: dict[str, Any]) -> None:
     comp = run / "composition"
     comp.mkdir(parents=True, exist_ok=True)
-    for f in ("index.html", "kit.css", "engine.mjs"):
+    for f in ("index.html", "kit.css", "engine.mjs", "util.mjs"):
         shutil.copy(KIT / "engine" / f, comp / f)
     shutil.copytree(KIT / "engine/scenes", comp / "scenes", dirs_exist_ok=True)
     (comp / "chars").mkdir(exist_ok=True)

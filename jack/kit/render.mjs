@@ -19,6 +19,9 @@ try {
   p.on('pageerror', e => { console.log('pageerror:', e.message); code = 3; });
   await p.goto(`http://127.0.0.1:${PORT}/index.html`);
   await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
+  await p.waitForFunction(() => [...document.images].every(i => i.complete), null, { timeout: 60000 });
+  const bad = await p.evaluate(() => window.__check ? window.__check() : []);
+  if (bad.length) { console.log('integrity: ' + bad.join(' | ')); code = 4; }   // broken character: fail the render
   const D = await p.evaluate(() => window.__D), FPS = await p.evaluate(() => window.__FPS);
   const N = Math.floor(D*FPS);
   const jobs = list ? list.split(',').map(t => [Number(t), `t${Number(t).toFixed(2)}`])

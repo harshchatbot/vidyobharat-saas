@@ -25,3 +25,4 @@ img.s{position:absolute;display:block}
 .lbl{position:absolute;font:800 34px/1.1 Inter;color:#fff;background:#0d2a3acc;border:3px solid #5ff2d8;border-radius:16px;padding:8px 14px;white-space:nowrap;transform:translateX(-50%)}
 .bubble{position:absolute;padding:14px 26px;border-radius:30px;background:#fff;border:6px solid #222;font:900 52px/1 Inter;color:#e53935;white-space:nowrap;opacity:0;transform-origin:50% 100%}
 .card{position:absolute;border-radius:40px;background:#fffdf6;box-shadow:0 30px 60px #0006;padding:40px}
+.shadow{position:absolute;height:28px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.38),rgba(0,0,0,0) 70%)}

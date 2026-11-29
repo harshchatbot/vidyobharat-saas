@@ -93,6 +93,22 @@ def qa_result(run: Path) -> dict[str, Any]:
     return json.loads(p.read_text()) if p.exists() else {}
 
 
+REVIEW_CHECKS = ("faces_whole", "speaker_on_screen", "staging_makes_sense", "voice_clear", "captions_readable",
+                 "new_toon_cast")
+
+
+def review_result(run: Path) -> dict[str, Any]:
+    """The vision review the session writes after watching the frames: {checks: {name: bool}, notes, ok}.
+    QA scores audio/text/layout; it can't tell a missing head or an empty stage, so this gate is required."""
+    p = run / "qa/signoff.json"
+    if not p.exists():
+        return {"ok": False, "missing": True}
+    rv = json.loads(p.read_text())
+    checks = rv.get("checks", {})
+    rv["ok"] = all(checks.get(k) is True for k in REVIEW_CHECKS)
+    return rv
+
+
 def cmd_produce(a: argparse.Namespace) -> int:
     run = Path(a.run).resolve()
     cmd = [sys.executable, str(REPO / "jack/kit/make.py"), str(run)]
@@ -122,6 +138,11 @@ def cmd_queue(a: argparse.Namespace) -> int:
     if not ap.get("pass") and not a.force:
         print("QA gate not passed; not queueing (use --force only with the user's OK)", file=sys.stderr)
         return 4
+    rv = review_result(run)
+    if not rv.get("ok") and not a.force:
+        print("vision sign-off missing or failed (qa/signoff.json); watch the frames, fill the checklist, then queue",
+              file=sys.stderr)
+        return 5
     sys.path.insert(0, str(API))
     from app.services.jack_publish import post_pack  # noqa: E402
     pack = post_pack.parse((run / "post-pack.md").read_text(encoding="utf-8"))

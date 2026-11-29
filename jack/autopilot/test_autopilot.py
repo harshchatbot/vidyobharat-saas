@@ -48,3 +48,15 @@ def test_brief(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.C
     b = json.loads(capsys.readouterr().out)
     assert b["pillar"] == "system design with Bit" and b["cta"] == "Comment PDF" and b["slot_ist"] == "2026-12-03 19:00"
     assert b["avoid_topics_last_30_days"] == ["UPI"]
+
+
+def test_signoff_gate(tmp_path: Path) -> None:
+    import autopilot as ap
+    (tmp_path / "qa").mkdir()
+    assert ap.review_result(tmp_path)["ok"] is False
+    checks = {k: True for k in ap.REVIEW_CHECKS}
+    (tmp_path / "qa/signoff.json").write_text(json.dumps({"checks": checks}))
+    assert ap.review_result(tmp_path)["ok"] is True
+    checks["faces_whole"] = False
+    (tmp_path / "qa/signoff.json").write_text(json.dumps({"checks": checks}))
+    assert ap.review_result(tmp_path)["ok"] is False
