@@ -1,0 +1,10 @@
+{
+ "gate": "auto",
+ "gate_options": "ask = user OK on every video | ok_then_auto = user OK until auto_from, then auto-post at auto_min+ | auto = auto-post at auto_min+",
+ "auto_from": null,
+ "qa_min": 75,
+ "auto_min": 75,
+ "platforms": "instagram,facebook,youtube",
+ "max_produce_rounds": 3,
+ "decided": "user chose \"Fully automatic now\" on 29 Nov 2026: post daily at QA 75+ without asking"
+}

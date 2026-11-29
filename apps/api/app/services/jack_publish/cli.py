@@ -3,11 +3,12 @@
 In a video thread (after QA and the post pack):
   queue RUN_DIR [--slot "2026-12-01 19:00"] [--caption A|B]   upload + show the review summary
   approve ID --by NAME                                         only after the human says OK
-  status [ID] | cancel ID | retry ID [--platform instagram|youtube]
+  status [ID] | cancel ID | retry ID [--platform instagram|facebook|youtube]
   block 2026-11-28 2026-11-29 --note "scheduled by hand"       never queue onto these dates
 
 On the prod server (one-time setup, secrets typed there, never in chat):
   instagram-token        paste the long-lived IG token (hidden input), verified and saved
+  meta-token             paste a Meta System User token: derives the FB Page token, checks IG, saves both
   youtube-auth           sign in to the channel's Google account with a device code
   check                  show what is configured and the IG publishing quota
 
@@ -29,6 +30,7 @@ from typing import Any
 
 import httpx
 
+from . import facebook as fb_mod
 from . import instagram as ig_mod
 from . import post_pack
 from . import youtube as yt_mod
@@ -56,8 +58,11 @@ def probe(video: Path) -> dict[str, Any]:
             "vcodec": v.get("codec_name"), "acodec": a.get("codec_name")}
 
 
-def validate_video(info: dict[str, Any]) -> list[str]:
+def validate_video(info: dict[str, Any], platforms: set[str] | None = None) -> list[str]:
     problems = []
+    if platforms and "facebook" in platforms and info["duration"] > fb_mod.FB_REEL_MAX_S:
+        problems.append(f"duration {info['duration']:.1f}s is over Facebook's {fb_mod.FB_REEL_MAX_S}s Reel limit "
+                        "(queue with --platforms instagram,youtube)")
     if not IG_MIN_S <= info["duration"] <= IG_MAX_S:
         problems.append(f"duration {info['duration']:.1f}s outside Instagram's {IG_MIN_S}-{IG_MAX_S}s")
     if info["duration"] > YT_SHORT_MAX_S:
@@ -82,11 +87,12 @@ def _find(run_dir: Path, pattern: str, explicit: str | None) -> Path:
 
 def summary(item: QueueItem) -> str:
     slot = item.slot_dt.astimezone(IST).strftime("%a %d %b %Y, %I:%M %p IST")
-    platforms = [p for p, st in (("Instagram Reel", item.instagram), ("YouTube Short", item.youtube))
+    platforms = [p for p, st in (("Instagram Reel", item.instagram), ("Facebook Reel", item.facebook),
+                                 ("YouTube Short", item.youtube))
                  if st.state != PlatformState.SKIPPED]
     lines = [f"# Ready for approval: {item.id}", "", f"**When:** {slot}", f"**Where:** {', '.join(platforms)}",
              f"**Video:** {item.duration_s:.1f}s  ·  sha {item.video_sha256[:12]}", "",
-             "## Instagram caption", item.ig_caption, "", "## YouTube title", item.yt_title, "",
+             "## Instagram / Facebook caption", item.ig_caption, "", "## YouTube title", item.yt_title, "",
              "## YouTube description", item.yt_description]
     if item.first_comment:
         lines += ["", "## First comment (pin it by hand)", item.first_comment]
@@ -99,7 +105,11 @@ async def cmd_queue(a: argparse.Namespace, store: Store) -> None:
     pack = post_pack.parse((run_dir / "post-pack.md").read_text(encoding="utf-8"))
     video, cover = _find(run_dir, "*.mp4", a.video), _find(run_dir, "cover.jpg", a.cover)
     info = probe(video)
-    problems = validate_video(info)
+    platforms = set(a.platforms.split(","))
+    unknown = platforms - {"instagram", "facebook", "youtube"}
+    if unknown:
+        raise CliError(f"unknown platform(s): {', '.join(sorted(unknown))}")
+    problems = validate_video(info, platforms)
     if problems:
         raise CliError("video not publishable: " + "; ".join(problems))
     if cover.stat().st_size > 2 * 1024 * 1024:
@@ -123,9 +133,10 @@ async def cmd_queue(a: argparse.Namespace, store: Store) -> None:
         yt_tags=pack.yt_tags(), first_comment="" if a.no_comment else pack.pinned_comment,
         video_sha256=sha256_file(video), cover_sha256=sha256_file(cover), duration_s=info["duration"],
         created_at=now.isoformat())
-    platforms = set(a.platforms.split(","))
     if "instagram" not in platforms:
         item.instagram.state = PlatformState.SKIPPED
+    if "facebook" not in platforms:
+        item.facebook.state = PlatformState.SKIPPED
     if "youtube" not in platforms:
         item.youtube.state = PlatformState.SKIPPED
     if await load_item(store, item.id):
@@ -165,16 +176,20 @@ async def cmd_status(a: argparse.Namespace, store: Store) -> None:
         if a.id:
             print(summary(item))
             print("\nLog:\n" + "\n".join(item.log))
-            print(json.dumps({"instagram": item.instagram.__dict__, "youtube": item.youtube.__dict__}, indent=1))
+            print(json.dumps({"instagram": item.instagram.__dict__, "facebook": item.facebook.__dict__,
+                              "youtube": item.youtube.__dict__}, indent=1))
         else:
             when = item.slot_dt.astimezone(IST).strftime("%d %b %H:%M")
-            print(f"{item.id:44} {when} IST  {item.status:18} ig={item.instagram.state:10} yt={item.youtube.state}")
+            print(f"{item.id:44} {when} IST  {item.status:18} ig={item.instagram.state:10} "
+                  f"fb={item.facebook.state:10} yt={item.youtube.state}")
 
 
 async def cmd_cancel(a: argparse.Namespace, store: Store) -> None:
     item = await _get(store, a.id)
-    if item.instagram.state == PlatformState.PUBLISHED:
-        raise CliError("Instagram post is already live; delete it in the app")
+    live = [n for n, st in (("Instagram", item.instagram), ("Facebook", item.facebook))
+            if st.state == PlatformState.PUBLISHED]
+    if live:
+        raise CliError(f"{' and '.join(live)} post is already live; delete it in the app")
     item.status = "cancelled"
     item.note("cancelled" + (" (YouTube upload exists: delete it in Studio)" if item.youtube.remote_id else ""))
     await save_item(store, item)
@@ -184,10 +199,11 @@ async def cmd_cancel(a: argparse.Namespace, store: Store) -> None:
 
 async def cmd_retry(a: argparse.Namespace, store: Store) -> None:
     item = await _get(store, a.id)
-    for name in ([a.platform] if a.platform else ["instagram", "youtube"]):
+    for name in ([a.platform] if a.platform else ["instagram", "facebook", "youtube"]):
         st = getattr(item, name)
         if st.state == PlatformState.FAILED:
             st.state, st.attempts, st.last_error, st.container_id = PlatformState.PENDING, 0, {}, ""
+            st.finished_at = ""
     if item.status == "failed":
         item.status = "approved" if item.approval_valid() else "awaiting_approval"
     item.note("retry requested")
@@ -222,6 +238,31 @@ async def cmd_instagram_token(a: argparse.Namespace) -> None:
     print(f"Saved to {ig_mod.token_path(state_dir())}. The worker refreshes it weekly.")
 
 
+async def cmd_meta_token(a: argparse.Namespace) -> None:
+    page_id = os.environ.get("JACK_FB_PAGE_ID", "")
+    if not page_id:
+        raise CliError("set JACK_FB_PAGE_ID in the server env first")
+    user_token = getpass.getpass("Paste the Meta System User token (hidden): ").strip()
+    async with httpx.AsyncClient(timeout=30) as http:
+        try:
+            page_token, name = await fb_mod.derive_page_token(http, user_token, page_id)
+        except fb_mod.FacebookError as exc:
+            raise CliError(str(exc)) from exc
+        print(f"Page token works for the Facebook Page '{name}' ({page_id}).")
+        ig_id = os.environ.get("JACK_IG_USER_ID", "")
+        r = await http.get(f"{fb_mod.GRAPH}/{page_id}", params={"fields": "instagram_business_account{id,username}",
+                                                                  "access_token": user_token})
+        linked = r.json().get("instagram_business_account", {}) if r.status_code < 400 else {}
+        if linked:
+            print(f"Linked Instagram: @{linked.get('username')} (IG user id {linked.get('id')}).")
+            if ig_id and ig_id != linked.get("id"):
+                print(f"warning: JACK_IG_USER_ID is {ig_id}; set it to {linked.get('id')}", file=sys.stderr)
+        else:
+            print("warning: no Instagram account linked to this Page; IG must keep its own token", file=sys.stderr)
+    fb_mod.save_tokens(state_dir(), user_token, page_id, page_token)
+    print(f"Saved to {fb_mod.token_path(state_dir())}. Set JACK_IG_API=facebook to post IG with the same token.")
+
+
 async def cmd_youtube_auth(a: argparse.Namespace) -> None:
     cid, secret = os.environ.get("JACK_YT_CLIENT_ID", ""), os.environ.get("JACK_YT_CLIENT_SECRET", "")
     if not (cid and secret):
@@ -243,7 +284,15 @@ async def cmd_check(a: argparse.Namespace) -> None:
             except ig_mod.InstagramError as exc:
                 print(f"instagram: ERROR {exc}")
         else:
-            print("instagram: not configured (JACK_IG_USER_ID + `cli instagram-token`)")
+            print("instagram: not configured (JACK_IG_USER_ID + `cli meta-token` or `cli instagram-token`)")
+        fb_cfg = fb_mod.load_config(sdir)
+        if fb_cfg:
+            try:
+                print(f"facebook: ok, Page '{await fb_mod.FacebookClient(fb_cfg, http).page_name()}'")
+            except fb_mod.FacebookError as exc:
+                print(f"facebook: ERROR {exc}")
+        else:
+            print("facebook: not configured (JACK_FB_PAGE_ID + `cli meta-token`)")
         yt_cfg = yt_mod.load_config(sdir)
         if yt_cfg:
             try:
@@ -266,7 +315,7 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("run_dir")
     q.add_argument("--slot", help='IST, "YYYY-MM-DD" (7 PM) or "YYYY-MM-DD HH:MM"; default next free 7 PM')
     q.add_argument("--caption", default="A")
-    q.add_argument("--platforms", default="instagram,youtube")
+    q.add_argument("--platforms", default="instagram,facebook,youtube")
     q.add_argument("--video")
     q.add_argument("--cover")
     q.add_argument("--no-comment", action="store_true")
@@ -280,11 +329,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("cancel").add_argument("id")
     rt = sub.add_parser("retry")
     rt.add_argument("id")
-    rt.add_argument("--platform", choices=["instagram", "youtube"])
+    rt.add_argument("--platform", choices=["instagram", "facebook", "youtube"])
     bl = sub.add_parser("block")
     bl.add_argument("dates", nargs="+")
     bl.add_argument("--note", default="scheduled by hand")
-    for name in ("instagram-token", "youtube-auth", "check"):
+    for name in ("instagram-token", "meta-token", "youtube-auth", "check"):
         sub.add_parser(name)
     return p
 
@@ -293,6 +342,8 @@ async def run(argv: list[str] | None = None) -> None:
     a = build_parser().parse_args(argv)
     if a.cmd == "instagram-token":
         return await cmd_instagram_token(a)
+    if a.cmd == "meta-token":
+        return await cmd_meta_token(a)
     if a.cmd == "youtube-auth":
         return await cmd_youtube_auth(a)
     if a.cmd == "check":

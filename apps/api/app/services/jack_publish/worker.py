@@ -6,6 +6,9 @@
 Per approved item:
   YouTube    uploaded as soon as it is approved, private + publishAt = slot.
   Instagram  container created 15 min before the slot, published at the slot.
+  Facebook   Page Reel uploaded 15 min before the slot, published at the slot.
+
+Each platform runs on its own: one failing never blocks the others.
 
 Safety rails: nothing runs unless JACK_PUBLISH_ENABLED=1 (otherwise it logs what
 it would do); an item must carry an approval whose content hash still matches;
@@ -27,6 +30,7 @@ from typing import Any, Awaitable, Callable
 
 import httpx
 
+from . import facebook as fb_mod
 from . import instagram as ig_mod
 from . import youtube as yt_mod
 from .models import PlatformState as PS
@@ -37,6 +41,7 @@ logger = logging.getLogger("jack_publish")
 
 IG_PREPARE_LEAD = timedelta(minutes=15)
 IG_CONTAINER_TIMEOUT = timedelta(minutes=30)
+FB_PUBLISH_TIMEOUT = timedelta(minutes=60)
 YT_MIN_LEAD = timedelta(minutes=20)
 LATE_LIMIT = timedelta(hours=3)
 MAX_ATTEMPTS = 3
@@ -58,6 +63,7 @@ class Context:
     enabled: bool
     workdir: Path
     notify: Notify = _no_notify
+    fb: fb_mod.FacebookClient | None = None
     _videos: dict[str, Path] = field(default_factory=dict)
 
     async def local_video(self, item: QueueItem) -> Path:
@@ -210,6 +216,95 @@ async def step_instagram(ctx: Context, item: QueueItem, now: datetime) -> None:
             await _fail_or_retry(ctx, item, st, "instagram", exc, now)
 
 
+async def _fb_upload(ctx: Context, item: QueueItem, st: PlatformStatus) -> None:
+    """Start a Page Reel upload. Fallback chain: hosted URL -> raw bytes."""
+    assert ctx.fb is not None
+    st.container_id = await ctx.fb.start_upload()
+    if st.upload_mode != "bytes":
+        video_url = await ctx.store.public_url(f"{item.id}/video.mp4", timedelta(hours=3))
+        if video_url:
+            try:
+                await ctx.fb.upload_from_url(st.container_id, video_url)
+                st.upload_mode = "url"
+                return
+            except fb_mod.FacebookError as exc:
+                if not exc.recoverable:
+                    raise
+                item.note(f"FB url upload failed, falling back to bytes: {str(exc)[:120]}")
+    await ctx.fb.upload_bytes(st.container_id, await ctx.local_video(item))
+    st.upload_mode = "bytes"
+
+
+async def step_facebook(ctx: Context, item: QueueItem, now: datetime) -> None:
+    st = item.facebook
+    if st.state in TERMINAL:
+        return
+    finished = bool(st.finished_at)
+    if not finished and now > item.slot_dt + LATE_LIMIT:
+        st.state, st.last_error = PS.FAILED, error("missed_slot", "more than 3 h past the slot", False, "re-queue")
+        await ctx.notify("failed", item, "facebook: missed slot, not posting late")
+        return
+    if st.state == PS.PENDING:
+        if now < item.slot_dt - IG_PREPARE_LEAD:
+            return
+        if ctx.fb is None:
+            if st.last_error.get("error") != "not_configured":
+                st.last_error = error("not_configured", "Facebook Page token not set up on the server", True,
+                                      "run `cli meta-token` on the server")
+                item.note("Facebook not configured; waiting", now)
+            return
+        if not ctx.enabled:
+            _dry_run(item, st, f"publish Facebook Page Reel at {item.slot}", now)
+            return
+        try:
+            await _fb_upload(ctx, item, st)
+            st.container_created_at, st.state, st.last_error = now.isoformat(), PS.PROCESSING, {}
+            _stamp(st, now)
+            item.note(f"FB reel {st.container_id} uploaded ({st.upload_mode})", now)
+        except Exception as exc:  # noqa: BLE001
+            st.container_id = ""
+            await _fail_or_retry(ctx, item, st, "facebook", exc, now)
+        if st.state != PS.PROCESSING or now < item.slot_dt:
+            return
+    if st.state != PS.PROCESSING or ctx.fb is None:
+        return
+    try:
+        if not finished:
+            if now < item.slot_dt:
+                return
+            await ctx.fb.finish(st.container_id, item.ig_caption)
+            st.finished_at, st.remote_id, st.last_error = now.isoformat(), st.container_id, {}
+            _stamp(st, now)
+            item.note(f"Facebook publish sent for {st.remote_id}", now)
+        status = await ctx.fb.status(st.remote_id)
+        state, detail = fb_mod.publish_state(status)
+        if state == "published":
+            st.state = PS.PUBLISHED
+            link = str(status.get("permalink_url", ""))
+            st.url = link if link.startswith("http") else (f"https://www.facebook.com{link}" if link else "")
+            _stamp(st, now)
+            item.note(f"Facebook published {st.remote_id}", now)
+            if item.first_comment:
+                try:
+                    await ctx.fb.comment(st.remote_id, item.first_comment)
+                except Exception as exc:  # noqa: BLE001 - post is live; comment is best-effort
+                    item.note(f"FB comment skipped: {str(exc)[:120]}", now)
+            await ctx.notify("facebook_published", item, st.url or st.remote_id)
+        elif state == "error":
+            # Do not re-upload on our own: a half-published Reel plus a retry could post twice.
+            st.state = PS.FAILED
+            st.last_error = error("facebook_publish_failed", detail, False, "check the Page, then `cli retry`")
+            item.note(f"Facebook failed: {detail}", now)
+            await ctx.notify("failed", item, f"facebook: {detail}")
+        elif now - datetime.fromisoformat(st.finished_at) > FB_PUBLISH_TIMEOUT:
+            st.state = PS.FAILED
+            st.last_error = error("facebook_stuck", f"still {detail or 'processing'} after 60 min", False,
+                                  "check the Page; it may still go live")
+            await ctx.notify("failed", item, "facebook: stuck processing")
+    except Exception as exc:  # noqa: BLE001
+        await _fail_or_retry(ctx, item, st, "facebook", exc, now)
+
+
 async def process_item(ctx: Context, item: QueueItem, now: datetime) -> bool:
     """Advance one item. Returns True if it changed and must be saved."""
     before = item.to_json()
@@ -222,10 +317,12 @@ async def process_item(ctx: Context, item: QueueItem, now: datetime) -> bool:
         return True
     await step_youtube(ctx, item, now)
     await step_instagram(ctx, item, now)
-    states = {item.instagram.state, item.youtube.state}
+    await step_facebook(ctx, item, now)
+    states = {item.instagram.state, item.youtube.state, item.facebook.state}
     if states <= TERMINAL:
         item.status = "failed" if PS.FAILED in states else "done"
-        item.note(f"finished: instagram {item.instagram.state}, youtube {item.youtube.state}", now)
+        item.note(f"finished: instagram {item.instagram.state}, facebook {item.facebook.state}, "
+                  f"youtube {item.youtube.state}", now)
     return item.to_json() != before
 
 
@@ -258,6 +355,7 @@ async def run_once(now: datetime | None = None) -> None:
             return
         async with httpx.AsyncClient(timeout=60) as http:
             ig_cfg, yt_cfg = ig_mod.load_config(sdir), yt_mod.load_config(sdir)
+            fb_cfg = fb_mod.load_config(sdir)
             notify = webhook_notifier(http)
             if ig_cfg:
                 try:
@@ -269,7 +367,8 @@ async def run_once(now: datetime | None = None) -> None:
             with tempfile.TemporaryDirectory() as tmp:
                 ctx = Context(store, ig_mod.InstagramClient(ig_cfg, http) if ig_cfg else None,
                               yt_mod.YouTubeClient(yt_cfg, http) if yt_cfg else None,
-                              os.environ.get("JACK_PUBLISH_ENABLED") == "1", Path(tmp), notify)
+                              os.environ.get("JACK_PUBLISH_ENABLED") == "1", Path(tmp), notify,
+                              fb_mod.FacebookClient(fb_cfg, http) if fb_cfg else None)
                 for item_id in await store.list_ids():
                     item = await load_item(store, item_id)
                     if item is None:

@@ -128,11 +128,16 @@ def save_token(state_dir: Path, token: str, expires_in: int | None = None) -> No
 
 def load_config(state_dir: Path) -> IGConfig | None:
     user_id = os.environ.get("JACK_IG_USER_ID", "")
+    flavour = os.environ.get("JACK_IG_API", "instagram")
     p = token_path(state_dir)
     token = json.loads(p.read_text())["access_token"] if p.exists() else os.environ.get("JACK_IG_ACCESS_TOKEN", "")
+    if not token and flavour == "facebook":
+        # One Meta System User token (saved by `cli meta-token`) drives both the FB Page and IG.
+        from .facebook import saved_user_token
+        token = saved_user_token(state_dir)
     if not (user_id and token):
         return None
-    return IGConfig(user_id=user_id, token=token, flavour=os.environ.get("JACK_IG_API", "instagram"))
+    return IGConfig(user_id=user_id, token=token, flavour=flavour)
 
 
 async def refresh_token_if_due(cfg: IGConfig, state_dir: Path, http: httpx.AsyncClient) -> bool:

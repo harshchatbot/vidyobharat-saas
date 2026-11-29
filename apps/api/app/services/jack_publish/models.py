@@ -25,11 +25,12 @@ class PlatformState:
 class PlatformStatus:
     state: str = PlatformState.PENDING
     attempts: int = 0
-    remote_id: str = ""          # IG media id / YT video id
-    container_id: str = ""       # IG only
+    remote_id: str = ""          # IG media id / YT video id / FB video id
+    container_id: str = ""       # IG container id / FB upload video id
     container_created_at: str = ""
-    upload_mode: str = ""        # IG: url | resumable
+    upload_mode: str = ""        # IG: url | resumable; FB: url | bytes
     url: str = ""
+    finished_at: str = ""        # FB: when upload_phase=finish (publish) was sent
     last_error: dict[str, Any] = field(default_factory=dict)
     updated_at: str = ""
 
@@ -60,6 +61,7 @@ class QueueItem:
     approval: Approval | None = None
     instagram: PlatformStatus = field(default_factory=PlatformStatus)
     youtube: PlatformStatus = field(default_factory=PlatformStatus)
+    facebook: PlatformStatus = field(default_factory=PlatformStatus)  # Page Reel; caption = ig_caption
     log: list[str] = field(default_factory=list)
 
     # ------------------------------------------------------------ helpers
@@ -91,6 +93,8 @@ class QueueItem:
         d = dict(d)
         d["instagram"] = PlatformStatus(**d.get("instagram", {}))
         d["youtube"] = PlatformStatus(**d.get("youtube", {}))
+        # Items queued before Facebook support never asked for it.
+        d["facebook"] = PlatformStatus(**d.get("facebook", {"state": PlatformState.SKIPPED}))
         d["approval"] = Approval(**d["approval"]) if d.get("approval") else None
         return cls(**d)
 
