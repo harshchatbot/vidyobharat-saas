@@ -1,0 +1,262 @@
+{
+ "id": "upi-demo",
+ "title": "UPI: 2 second mein paisa kahan kahan ghoomta hai",
+ "pillar": "explainer",
+ "cover_at": "b03@0.5",
+ "sources": [
+  "https://www.npci.org.in/what-we-do/upi/product-overview (NPCI: how UPI routes a payment)",
+  "https://www.npci.org.in/what-we-do/upi/upi-safety-awareness (no PIN needed to receive money)"
+ ],
+ "lines": [
+  {
+   "id": "h01",
+   "who": "harsh",
+   "mood": "grin",
+   "beat": "hook",
+   "caption": "Bhaiya, chai kitne ki? Bees rupaye... scan karta hoon!",
+   "voice": "भैया, चाय कितने की? बीस रुपये... scan करता हूँ!"
+  },
+  {
+   "id": "h02",
+   "who": "harsh",
+   "mood": "think",
+   "beat": "doubt",
+   "sfx": "digital_ping",
+   "caption": "Ting! Paise chale gaye... par gaye kahan?",
+   "voice": "टिंग! पैसे चले गए... पर गए कहाँ?"
+  },
+  {
+   "id": "b03",
+   "who": "bit",
+   "mood": "think",
+   "beat": "question",
+   "caption": "Kabhi socha hai... do second mein yeh paisa kitna ghoomta hai?",
+   "voice": "कभी सोचा है... दो second में ये पैसा कितना घूमता है?"
+  },
+  {
+   "id": "h04",
+   "who": "harsh",
+   "mood": "shocked",
+   "caption": "Ghoomta hai? Seedha bhaiya ke paas na?",
+   "voice": "घूमता है? सीधा भैया के पास ना?"
+  },
+  {
+   "id": "b05",
+   "who": "bit",
+   "mood": "grin",
+   "beat": "scene_change",
+   "caption": "Chalo... andar chalte hain!",
+   "voice": "चलो... अंदर चलते हैं!"
+  },
+  {
+   "id": "b06",
+   "who": "bit",
+   "mood": "smile",
+   "beat": "concept",
+   "caption": "Tumhara app... pehle tumhare bank ko bolta hai.",
+   "voice": "तुम्हारा app... पहले तुम्हारे bank को बोलता है।"
+  },
+  {
+   "id": "b07",
+   "who": "bit",
+   "mood": "think",
+   "caption": "Bank NPCI se poochta hai... yeh QR kiska hai?",
+   "voice": "Bank, NPCI से पूछता है... ये QR किसका है?"
+  },
+  {
+   "id": "b08",
+   "who": "bit",
+   "mood": "smile",
+   "caption": "NPCI message bhejta hai... bhaiya ke bank tak.",
+   "voice": "NPCI message भेजता है... भैया के bank तक।"
+  },
+  {
+   "id": "b09",
+   "who": "bit",
+   "mood": "grin",
+   "beat": "reveal",
+   "sfx": "digital_ping",
+   "caption": "Aur bhaiya ke phone pe... ting!",
+   "voice": "और भैया के phone पे... टिंग!"
+  },
+  {
+   "id": "h10",
+   "who": "harsh",
+   "mood": "shocked",
+   "beat": "aha",
+   "caption": "Itna sab... sirf do second mein?!",
+   "voice": "इतना सब... सिर्फ़ दो second में?!"
+  },
+  {
+   "id": "b11",
+   "who": "bit",
+   "mood": "proud",
+   "beat": "tip",
+   "caption": "Aur ek tip... paise lene ke liye PIN kabhi nahi daalte!",
+   "voice": "और एक tip... पैसे लेने के लिए PIN कभी नहीं डालते!"
+  },
+  {
+   "id": "h12",
+   "who": "harsh",
+   "mood": "wink",
+   "beat": "cta",
+   "caption": "Note kar liya! Aise aur raaz ke liye... follow karo!",
+   "voice": "Note कर लिया! ऐसे और राज़ के लिए... follow करो!"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "street",
+   "note": "evening chai stall, Harsh pays by QR",
+   "mood": "play",
+   "camera": "push",
+   "params": {
+    "time": "evening",
+    "sign": {
+     "text": "CHAI ₹20",
+     "x": 380,
+     "y": 590
+    },
+    "traffic": true
+   },
+   "cast": [
+    {
+     "id": "harsh",
+     "x": 520,
+     "y": 1370,
+     "scale": 1.35
+    }
+   ]
+  },
+  {
+   "type": "title",
+   "from": "b03",
+   "transition": "flash",
+   "note": "time freeze question",
+   "mood": "wonder",
+   "params": {
+    "text": "Kabhi socha hai?",
+    "style": "question"
+   },
+   "cast": [
+    {
+     "id": "bit",
+     "x": 540,
+     "y": 1300,
+     "scale": 1.6
+    }
+   ]
+  },
+  {
+   "type": "machine",
+   "from": "b05",
+   "transition": "zoom",
+   "note": "inside UPI: app -> bank -> NPCI -> bank -> phone",
+   "params": {
+    "fx": "both",
+    "title": {
+     "text": "UPI ka safar",
+     "at": "b05@0.5"
+    },
+    "nodes": [
+     {
+      "icon": "phone",
+      "label": "Tumhara app",
+      "at": "b06",
+      "x": 280,
+      "y": 440
+     },
+     {
+      "icon": "server",
+      "label": "Tumhara bank",
+      "at": "b06@0.7",
+      "x": 780,
+      "y": 580
+     },
+     {
+      "icon": "router",
+      "label": "NPCI",
+      "at": "b07",
+      "x": 300,
+      "y": 770
+     },
+     {
+      "icon": "database",
+      "label": "Bhaiya ka bank",
+      "at": "b08@0.6",
+      "x": 780,
+      "y": 910
+     },
+     {
+      "icon": "bell",
+      "label": "Ting!",
+      "at": "b09@0.6",
+      "x": 330,
+      "y": 1080
+     }
+    ]
+   },
+   "cast": [
+    {
+     "id": "bit",
+     "x": 850,
+     "y": 1330,
+     "scale": 0.9
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "from": "h10",
+   "transition": "flash",
+   "note": "2 seconds",
+   "params": {
+    "value": 2,
+    "suffix": " SECOND",
+    "label": "4 stops, 1 ting",
+    "icon": "check",
+    "at": "h10@0.2"
+   }
+  },
+  {
+   "type": "tip",
+   "from": "b11",
+   "transition": "up",
+   "note": "takeaway",
+   "params": {
+    "heading": "CHHOTI SI TIP",
+    "text": "Paise LENE ke liye PIN kabhi nahi!",
+    "icon": "lock",
+    "at": "b11@0.3"
+   }
+  },
+  {
+   "type": "street",
+   "from": "h12",
+   "transition": "slide",
+   "note": "Harsh wink CTA",
+   "mood": "win",
+   "params": {
+    "time": "evening",
+    "sign": {
+     "text": "CHAI ₹20",
+     "x": 380,
+     "y": 590
+    }
+   },
+   "cast": [
+    {
+     "id": "harsh",
+     "x": 540,
+     "y": 1370,
+     "scale": 1.4
+    }
+   ]
+  },
+  {
+   "type": "endcard",
+   "from": "outro",
+   "transition": "fade"
+  }
+ ]
+}

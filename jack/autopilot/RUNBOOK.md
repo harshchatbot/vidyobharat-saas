@@ -1,0 +1,74 @@
+# JACK autopilot: daily runbook
+
+This is what the scheduled daily session (6:00 AM IST) does, start to finish, with no human in the loop until the
+approval gate. Creative steps (topic choice, script, vision review) are done by Claude in that session; everything
+else is a command. Target: post queued by ~9:00 AM IST for the playbook slot (weekdays 7 PM, Sat 12 PM, Sun 8:30 PM).
+
+## 0. Setup (each fresh cloud session, ~2 min)
+
+```bash
+cd <repo> && git fetch origin feature/content-autopilot-v1 && git checkout -B autopilot-run origin/feature/content-autopilot-v1
+pip install -q numpy scipy soundfile httpx -r jack/library/qa/requirements.txt
+python3 jack/autopilot/autopilot.py brief > /tmp/brief.json && cat /tmp/brief.json
+```
+
+If `already_queued_today` is not empty, stop: today is done.
+
+## 1. Topic (5 min)
+
+1. Run trend research: `python3 apps/api/scripts/jack_hyperframes/trend_research.py run --topics apps/api/scripts/jack_hyperframes/trend_topics.json --out $RUN/trend_report.json`, then `select --report ... --history <avoid list>`.
+2. Pick the top candidate that fits today's **pillar**, is not in `avoid_topics_last_30_days`, and has one real-world
+   Indian moment (money, family, work, travel, study) plus one useful takeaway. Note why in `$RUN/topic.md`.
+3. `RUN=$JACK_AUTOPILOT_HOME/runs/<date>-<slug>`; `mkdir -p $RUN`.
+
+## 2. Script -> episode.json (10 min)
+
+Write `$RUN/episode.json` in the scene-kit format (`jack/kit/README.md`; full example `jack/kit/examples/upi-demo/`).
+Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
+
+- Harsh's real moment -> doubt -> Bit's "Kabhi socha hai...?" -> "Chalo andar chalte hain" -> visual explanation
+  (machine / steps / number / versus scenes) -> Harsh reaction with a laugh beat -> **one** takeaway (tip scene) -> CTA (today's `cta`) -> endcard.
+- Natural Hinglish captions (Roman), Devanagari voice text with English tech words in Latin. Phrases <= 8 words. 30-45 s (~85-110 words).
+- Max 2 side characters from cast.json, only when the story needs them. One-off characters must be voiced.
+- Every number or "sabse" claim needs a source URL in `sources`. If you cannot source it, cut it.
+- Set `beat` on hook/doubt/question/concept/reveal/aha/tip/cta lines so SFX land on meaning.
+
+Then: `python3 jack/kit/make.py $RUN --stages validate,voice,timeline` and
+`python3 jack/library/qa/jack_qa.py script --run $RUN --timeline $RUN/composition/timeline.json`. Fix errors (max 3 rounds).
+
+## 3. Produce (10-15 min)
+
+```bash
+python3 jack/kit/make.py $RUN --stages compose --preview 2,8,14,20,26,32,38   # look at the frames, fix layout
+python3 jack/autopilot/autopilot.py produce $RUN                                 # voice..render..qa
+```
+
+After the QA loop, do the vision review it asks for: read `qa/review_prompt.md` and the `qa/review_keyframes_*.jpg`
+sheets, write `qa/review.json`, re-run `jack_qa.py check --run $RUN --script $RUN/script.md --review $RUN/qa/review.json`.
+If the score is under `qa_min` (75): fix the episode (shorter lines, layout, missing beats) and run `produce` again,
+max `max_produce_rounds` (3). Still under 75: record `--status draft`, send the user the draft + `qa_report.md`, stop.
+Never post under 75.
+
+## 4. Post pack (3 min)
+
+Write `$RUN/post-pack.md` in the publish format (`apps/api/tests/fixtures/jack_publish/post-pack.md`):
+two IG/FB caption options, 3-5 hashtags, YouTube title (<= 100 chars, ends `#shorts`) and description with sources,
+pinned comment with today's CTA. Never mention rangmanchai.com.
+
+## 5. Queue + gate (1 min)
+
+```bash
+python3 jack/autopilot/autopilot.py queue $RUN       # queues IG + FB + YT at today's slot, applies policy.json
+python3 jack/autopilot/autopilot.py record $RUN --status queued
+```
+
+- Gate `ask` (or auto-post not yet allowed): send the user the MP4, cover, caption A and the QA score with a one-tap
+  OK card. On their OK: `python3 -m app.services.jack_publish approve <item> --by <name>` (from `apps/api`).
+- Gate `auto`: already approved by `autopilot`; send the user the links/summary for information.
+- If the publish store is not configured in this environment, put the MP4, cover and post pack in the project folder
+  and tell the user (manual posting fallback).
+
+## 6. Report
+
+One short message: topic, QA score, slot, platforms, and what the user needs to do (OK or nothing). Update the
+content calendar / tracker row for the day.

@@ -1,0 +1,630 @@
+#!/usr/bin/env python3
+"""JACK scene kit: one command from episode.json to a QA-checked Reel.
+
+    python3 jack/kit/make.py RUN_DIR                       # all stages
+    python3 jack/kit/make.py RUN_DIR --stages voice,timeline
+    python3 jack/kit/make.py RUN_DIR --dummy-voice         # silent placeholder voice (layout checks, no API calls)
+    python3 jack/kit/make.py RUN_DIR --preview 2,9.5,20    # render only these seconds to RUN_DIR/preview/
+
+RUN_DIR holds episode.json (see jack/kit/README.md). Stages, each resumable (skips work already done):
+  validate  check refs, cast, icons, scene types, length
+  voice     Sarvam Bulbul v3 with the locked cast voices, phrase by phrase, best of 2 takes -> composition/voice/
+  timeline  place lines with natural gaps -> composition/timeline.json + narration.wav (audio drives duration)
+  mix       SFX (library picker, semantic beats) + music bed by scene mood + narration -> mix.wav at -14 LUFS
+  compose   copy the engine, characters and assets into composition/
+  render    Playwright frames -> <id>.mp4 (H.264 + AAC) + cover.jpg + script.md
+  qa        jack_qa.py loop -> qa/qa_report.md (score must be 75+)
+State and errors go to RUN_DIR/state.json in the project's error shape.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import difflib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+KIT = Path(__file__).resolve().parent
+JACK = KIT.parent
+LIB = JACK / "library"
+CAST = json.loads((LIB / "characters/cast/cast.json").read_text())
+STAGES = ["validate", "voice", "timeline", "mix", "compose", "render", "qa"]
+SR, FPS = 24000, 30
+MAX_SECONDS, MIN_SECONDS = 45.0, 30.0
+OUTRO = 2.4
+
+# Locked voices (user, 28 Nov 2026). Harsh = Sarvam rehan in the autopilot (cloned voice is a manual option).
+LOCKED = {"harsh": {"speaker": "rehan", "target_language_code": "hi-IN", "pace": 1.05, "temperature": 0.7},
+          "bit": {"speaker": "aayan", "target_language_code": "hi-IN", "pace": 1.1, "temperature": 0.7},
+          "anu": {"speaker": "pooja", "target_language_code": "hi-IN", "pace": 1.05, "temperature": 0.7}}
+TOON_DIR = {"panditji": "pandit", "patelsir": "patel", "moudi": "moudi", "sallu": "sallu", "aditi": "aditi", "neelu": "neelu"}
+RIG_CHARS = {"harsh", "anu", "riya", "bit"}
+SCENE_MOOD = {"street": "tense", "room": "tense", "phone": "tense", "machine": "wonder", "number": "wonder",
+              "title": "wonder", "steps": "play", "versus": "play", "tip": "win", "endcard": "win"}
+
+
+class KitError(RuntimeError):
+    def __init__(self, key: str, message: str, recoverable: bool, retry_action: str) -> None:
+        super().__init__(message)
+        self.payload = {"error": key, "message": message, "recoverable": recoverable, "retry_action": retry_action}
+
+
+def voice_for(who: str) -> dict[str, Any]:
+    if who in LOCKED:
+        return LOCKED[who]
+    for c in CAST["main"] + CAST["side"]:
+        if c["id"] == who and isinstance(c.get("voice"), dict):
+            v = c["voice"]
+            return {k: v[k] for k in ("speaker", "target_language_code", "pace", "temperature") if k in v}
+    raise KitError("unknown_cast", f"no locked voice for '{who}'", False, "use a cast id from cast.json")
+
+
+# ------------------------------------------------------------------ validate
+def load_episode(run: Path) -> dict[str, Any]:
+    p = run / "episode.json"
+    if not p.exists():
+        raise KitError("no_episode", f"{p} not found", False, "write episode.json first")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def ref_line(ref: Any) -> str | None:
+    if isinstance(ref, (int, float)) or ref in (None, "outro"):
+        return None
+    m = re.match(r"^([^@:]+)", str(ref))
+    return m.group(1) if m else str(ref)
+
+
+def _refs(obj: Any) -> list[Any]:
+    out: list[Any] = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in ("at", "from", "enter", "exit"):
+                out.append(v)
+            else:
+                out += _refs(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out += _refs(v)
+    return out
+
+
+def _icons(obj: Any, pack_key: str = "icon") -> list[str]:
+    out: list[str] = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == pack_key and isinstance(v, str):
+                out.append(v)
+            else:
+                out += _icons(v, pack_key)
+    elif isinstance(obj, list):
+        for v in obj:
+            out += _icons(v, pack_key)
+    return out
+
+
+def validate(ep: dict[str, Any]) -> list[str]:
+    probs: list[str] = []
+    ids = [ln["id"] for ln in ep.get("lines", [])]
+    if len(ids) != len(set(ids)):
+        probs.append("duplicate line ids")
+    known = {c["id"] for c in CAST["main"] + CAST["side"]}
+    for ln in ep.get("lines", []):
+        for k in ("id", "who", "caption", "voice"):
+            if not ln.get(k):
+                probs.append(f"line {ln.get('id')} missing '{k}'")
+        if ln.get("who") not in known:
+            probs.append(f"line {ln.get('id')}: unknown speaker {ln.get('who')}")
+        if len(ln.get("caption", "").split()) > 14:
+            probs.append(f"line {ln['id']}: caption over 14 words, split it")
+    scenes = ep.get("scenes", [])
+    if not scenes:
+        probs.append("no scenes")
+    for i, sc in enumerate(scenes):
+        if not (KIT / "engine/scenes" / f"{sc.get('type')}.mjs").exists():
+            probs.append(f"scene {i}: unknown type {sc.get('type')}")
+        if i and not sc.get("from"):
+            probs.append(f"scene {i}: needs 'from'")
+        for c in sc.get("cast", []) or []:
+            cid = c if isinstance(c, str) else c.get("id")
+            if cid not in known:
+                probs.append(f"scene {i}: unknown cast {cid}")
+    for r in _refs(scenes):
+        lid = ref_line(r)
+        if lid and lid not in ids:
+            probs.append(f"time ref '{r}' points to no line")
+    neon = {p.stem for p in (LIB / "packs/neon-glass-v1/png").glob("*.png")}
+    rw = {p.stem for p in (LIB / "packs/real-world-v1/png").glob("*.png")}
+    for ic in _icons(scenes):
+        if ic not in neon:
+            probs.append(f"icon '{ic}' not in neon-glass-v1 ({', '.join(sorted(neon))})")
+    for sc in scenes:
+        for pr in (sc.get("params") or {}).get("props", []):
+            pool = neon if pr.get("pack") == "neon" else rw
+            if pr.get("id") not in pool:
+                probs.append(f"prop '{pr.get('id')}' not in {'neon-glass-v1' if pr.get('pack') == 'neon' else 'real-world-v1'}")
+    words = sum(len(ln.get("caption", "").split()) for ln in ep.get("lines", []))
+    if words > 150:
+        probs.append(f"{words} words is too many for {MAX_SECONDS:.0f} s; cut lines")
+    return probs
+
+
+# ------------------------------------------------------------------ voice
+def split_phrases(text: str) -> list[str]:
+    parts = re.findall(r"[^,।!?…]+(?:\.\.\.|[,।!?…])*", text.replace("...", "…"))
+    parts = [p.strip().replace("…", "...") for p in parts if p.strip()]
+    out: list[str] = []
+    buf = ""
+    for i, p in enumerate(parts):
+        buf = (buf + " " + p).strip()
+        if len(buf.split()) >= 3 or i == len(parts) - 1:
+            out.append(buf)
+            buf = ""
+    if len(out) > 1 and len(out[-1].split()) < 2:
+        tail = out.pop()
+        out[-1] += " " + tail
+    return out or [text]
+
+
+def pause_after(ph: str) -> float:
+    if ph.endswith("..."):
+        return .38
+    if ph[-1:] in "।!?":
+        return .26
+    if ph[-1:] == ",":
+        return .12
+    return .14
+
+
+def sarvam_tts(text: str, v: dict[str, Any], temperature: float, pace: float) -> bytes:
+    body = {"text": text, "target_language_code": v.get("target_language_code", "hi-IN"), "speaker": v["speaker"],
+            "model": "bulbul:v3", "pace": round(pace, 3), "temperature": temperature, "speech_sample_rate": SR}
+    key = os.environ.get("SARVAM_API_KEY", "dummy")  # the cloud proxy injects the real key
+    req = urllib.request.Request("https://api.sarvam.ai/text-to-speech", data=json.dumps(body).encode(),
+                                 headers={"api-subscription-key": key, "Content-Type": "application/json"})
+    last: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                return base64.b64decode(json.load(r)["audios"][0])
+        except (urllib.error.URLError, TimeoutError, KeyError) as exc:
+            last = exc
+            time.sleep(2*(attempt + 1))
+    raise KitError("tts_failed", f"Sarvam failed for '{text[:40]}': {last}", True, "re-run the voice stage")
+
+
+def edge_tts(text: str, who: str, out: Path) -> bool:
+    """Fallback 2: Edge TTS (if installed). Returns False when unavailable."""
+    if not shutil.which("edge-tts"):
+        return False
+    female = who in ("anu", "riya", "aditi", "moudi", "neelu")
+    voice = "hi-IN-SwaraNeural" if female else "hi-IN-MadhurNeural"
+    mp3 = out.with_suffix(".mp3")
+    r = subprocess.run(["edge-tts", "--voice", voice, "--text", text, "--write-media", str(mp3)], capture_output=True)
+    if r.returncode != 0:
+        return False
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3), "-ar", str(SR), "-ac", "1", str(out)], check=True)
+    mp3.unlink(missing_ok=True)
+    return True
+
+
+class Scorer:
+    """Optional Whisper check: picks the take whose transcript matches the text best."""
+
+    def __init__(self) -> None:
+        self.model: Any = None
+        try:
+            from faster_whisper import WhisperModel  # type: ignore
+            self.model = WhisperModel("deepdml/faster-whisper-large-v3-turbo-ct2", device="cpu", compute_type="int8")
+        except Exception:  # noqa: BLE001 - scoring is optional
+            self.model = None
+
+    def score(self, audio: Any, text: str) -> float:
+        if self.model is None:
+            return 0.0
+        from scipy.signal import resample_poly
+        x = resample_poly(audio, 16000, SR).astype("float32")
+        hyp = "".join(s.text for s in self.model.transcribe(x, language="hi", beam_size=3)[0])
+        norm = lambda s: "".join(ch for ch in s if ch.isalnum())  # noqa: E731
+        return difflib.SequenceMatcher(None, norm(text), norm(hyp)).ratio()
+
+
+def trim(a: Any) -> Any:
+    import numpy as np
+    nz = np.where(np.abs(a) > 0.015)[0]
+    return a[max(0, nz[0] - 240): nz[-1] + 480] if len(nz) else a
+
+
+def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
+    import io
+
+    import numpy as np
+    import soundfile as sf
+    vdir = run / "composition/voice"
+    vdir.mkdir(parents=True, exist_ok=True)
+    takes = int(ep.get("voice_takes", 2))
+    scorer = Scorer() if takes > 1 and not dummy else None
+    for ln in ep["lines"]:
+        out = vdir / f"{ln['id']}.wav"
+        if out.exists():
+            continue
+        if dummy:
+            sf.write(out, np.zeros(int(SR*max(.6, len(ln["caption"].split())*.32)), np.float32), SR)
+            continue
+        v = voice_for(ln["who"])
+        energy = ep.get("voice_energy", 1.04)  # user feedback 28 Nov: a bit more excited
+        segs: list[Any] = []
+        for ph in split_phrases(ln["voice"]):
+            best: tuple[float, Any] | None = None
+            for k, temp in enumerate([v.get("temperature", .7), .9][:takes]):
+                try:
+                    raw = sarvam_tts(ph, v, temp, v.get("pace", 1.0)*energy*(1 - .03*k))
+                    a, sr = sf.read(io.BytesIO(raw), dtype="float32")
+                except KitError:
+                    tmp = vdir / f".{ln['id']}_fallback.wav"
+                    if not edge_tts(ph, ln["who"], tmp):
+                        raise
+                    a, sr = sf.read(tmp, dtype="float32")
+                    tmp.unlink()
+                a = a.mean(1) if a.ndim > 1 else a
+                a = trim(a)
+                s = scorer.score(a, ph) if scorer else 0.0
+                if best is None or s > best[0]:
+                    best = (s, a)
+                if scorer is None or s >= .92:
+                    break
+            assert best is not None
+            segs += [best[1], np.zeros(int(pause_after(ph)*SR), np.float32)]
+        sf.write(out, np.concatenate(segs[:-1]), SR)
+        print("voiced", ln["id"], flush=True)
+
+
+# ------------------------------------------------------------------ timeline
+def default_gap(prev: dict[str, Any] | None, ln: dict[str, Any]) -> float:
+    if prev is None:
+        return .3
+    g = .55 if prev["who"] != ln["who"] else .35
+    if prev["caption"].rstrip().endswith("?"):
+        g += .15
+    if ln.get("beat") in ("reveal", "aha", "concept", "twist"):
+        g += .5
+    return g
+
+
+def stage_timeline(run: Path, ep: dict[str, Any]) -> dict[str, Any]:
+    import numpy as np
+    import soundfile as sf
+    comp = run / "composition"
+    t, prev = 0.0, None
+    lines, clips = [], []
+    for ln in ep["lines"]:
+        t += float(ln.get("gap", default_gap(prev, ln)))
+        a, sr = sf.read(comp / "voice" / f"{ln['id']}.wav", dtype="float32")
+        a = a.mean(1) if a.ndim > 1 else a
+        if sr != SR:
+            raise KitError("bad_sample_rate", f"{ln['id']}.wav is {sr} Hz", False, "re-voice the line")
+        lines.append({"id": ln["id"], "who": ln["who"], "caption": ln["caption"], "voice": ln["voice"],
+                      "start": round(t, 3), "end": round(t + len(a)/SR, 3)})
+        clips.append((ln["who"], t, a))
+        t += len(a)/SR
+        prev = ln
+    outro = round(t + .35, 3)
+    dur = round(outro + float(ep.get("outro_seconds", OUTRO)), 3)
+    n = int(dur*FPS) + 1
+    who_all = sorted({c[0] for c in clips})
+    envs = {w: [0.0]*n for w in who_all}
+    out = np.zeros(int(dur*SR) + SR, np.float32)
+    hop = SR//FPS
+    for who, st, a in clips:
+        i0 = int(st*SR)
+        out[i0:i0 + len(a)] += a
+        for k in range(len(a)//hop):
+            r = float(np.sqrt(np.mean(a[k*hop:(k + 1)*hop]**2)))
+            f = int(st*FPS) + k
+            if f < n:
+                envs[who][f] = round(min(1.0, r*7), 3)
+        if not a.any():  # dummy voice: fake mouth movement
+            for f in range(int(st*FPS), min(n, int((st + len(a)/SR)*FPS))):
+                envs[who][f] = round(.5 + .5*float(np.sin(f*1.9)), 3)
+    tl = {"fps": FPS, "duration": dur, "outro": outro, "lines": lines, "env": envs}
+    comp.mkdir(parents=True, exist_ok=True)
+    (comp / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False))
+    sf.write(comp / "narration.wav", out[:int(dur*SR)], SR)
+    words = sum(len(ln["caption"].split()) for ln in ep["lines"])
+    print(f"timeline: {dur:.1f}s, {words} words, {words/max(1, t):.2f} words/s")
+    if dur > MAX_SECONDS + 2:
+        raise KitError("too_long", f"video is {dur:.1f}s (limit {MAX_SECONDS:.0f}s)", True,
+                       "cut or shorten lines in episode.json, then re-run from timeline")
+    return tl
+
+
+def resolve(ref: Any, tl: dict[str, Any]) -> float:
+    if isinstance(ref, (int, float)):
+        return float(ref)
+    if ref in (None, "outro"):
+        return float(tl["outro"]) if ref == "outro" else 0.0
+    m = re.match(r"^([^@:]+)(?:@([\d.]+)|:(end))?$", str(ref))
+    L = {x["id"]: x for x in tl["lines"]}
+    if not m or m.group(1) not in L:
+        return 0.0
+    ln = L[m.group(1)]
+    if m.group(3):
+        return float(ln["end"])
+    return ln["start"] + (ln["end"] - ln["start"])*float(m.group(2)) if m.group(2) else float(ln["start"])
+
+
+def scene_windows(ep: dict[str, Any], tl: dict[str, Any]) -> list[tuple[float, float, dict[str, Any]]]:
+    t0s = [0.0 if i == 0 else max(0.0, resolve(sc["from"], tl) - float(sc.get("lead", .3))) for i, sc in enumerate(ep["scenes"])]
+    return [(t0s[i], t0s[i + 1] if i + 1 < len(t0s) else tl["duration"], sc) for i, sc in enumerate(ep["scenes"])]
+
+
+# ------------------------------------------------------------------ mix
+def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
+    import numpy as np
+    import soundfile as sf
+    from scipy.signal import butter, lfilter, resample_poly
+    comp = run / "composition"
+    msr = 48000
+    rng = np.random.default_rng(7)
+    D = tl["duration"]
+    N = int(D*msr)
+    # 1. beats -> SFX cues with the library picker (semantic, rate-limited, accents only in pauses)
+    beats: list[dict[str, Any]] = []
+    for t0, _, sc in scene_windows(ep, tl)[1:]:
+        beats.append({"t": round(t0, 3), "beat": "scene_change", **({"sfx": sc["sfx"]} if sc.get("sfx") else {})})
+    L = {x["id"]: x for x in tl["lines"]}
+    for ln in ep["lines"]:
+        b: dict[str, Any] = {"t": L[ln["id"]]["start"], "beat": ln.get("beat", ""), "mood": ln.get("mood", ""),
+                             "text": ln["caption"]}
+        if ln.get("sfx"):
+            b["sfx"] = ln["sfx"]
+        if not ln.get("beat") and not ln.get("sfx"):
+            b["skip"] = True
+        beats.append(b)
+    for cue in ep.get("sfx", []):
+        beats.append({"t": round(resolve(cue["at"], tl), 3), "beat": cue.get("beat", "accent"), "sfx": cue.get("sfx"),
+                      **({"gain": cue["gain"]} if "gain" in cue else {})})
+    beats = [b for b in beats if not b.get("skip")]
+    (comp / "beats.json").write_text(json.dumps(sorted(beats, key=lambda b: b["t"]), ensure_ascii=False, indent=1))
+    (comp / "alignment.json").write_text(json.dumps([{"start": x["start"], "end": x["end"]} for x in tl["lines"]]))
+    subprocess.run([sys.executable, "-I", str(LIB / "sfx/sfx_pick.py"), str(comp / "beats.json"), "--speech",
+                    str(comp / "alignment.json"), "--out", str(comp / "cues.json")], check=True, capture_output=True)
+    cues = json.loads((comp / "cues.json").read_text())
+    cues = cues.get("cues", cues) if isinstance(cues, dict) else cues
+    fx = np.zeros(N + 10*msr)
+    for c in cues:
+        f = Path(c.get("file") or LIB / "sfx/wav" / f"{c['id']}.wav")
+        if not f.exists():
+            continue
+        a, sr = sf.read(f, dtype="float32")
+        a = a.mean(1) if a.ndim > 1 else a
+        if sr != msr:
+            a = resample_poly(a, msr, sr)
+        i = int(max(0, c["t"])*msr)
+        fx[i:i + len(a)] += a[:len(fx) - i]*float(c.get("gain", .3))
+
+    # 2. music bed: chord pads + soft pulse, one section per scene mood
+    def tone(f: float, n: int) -> Any:
+        return np.sin(2*np.pi*f*np.arange(n)/msr)
+
+    def pad(freqs: list[float], n: int) -> Any:
+        return sum(np.sin(2*np.pi*f*np.arange(n)/msr + k) + .3*np.sin(4*np.pi*f*np.arange(n)/msr)
+                   for k, f in enumerate(freqs))/len(freqs)
+
+    chords = {"tense": [110, 130.8, 164.8], "wonder": [130.8, 164.8, 196, 246.9], "play": [146.8, 185, 220, 277.2],
+              "win": [174.6, 220, 261.6, 329.6]}
+    beat = 60/96
+    mus = np.zeros(N)
+    for a0, b0, sc in scene_windows(ep, tl):
+        mood = sc.get("mood") or SCENE_MOOD.get(sc["type"], "play")
+        i0, i1 = int(a0*msr), min(N, int(b0*msr))
+        n = i1 - i0
+        if n <= 0:
+            continue
+        x = pad(chords.get(mood, chords["play"]), n)*.5
+        if mood != "wonder":
+            k = np.zeros(n)
+            kn = int(.25*msr)
+            kick = tone(55, kn)*np.minimum(1, np.arange(kn)/(.002*msr))*np.exp(-np.arange(kn)/(.09*msr))
+            for st in np.arange(0, (b0 - a0), beat):
+                j = int(st*msr)
+                k[j:j + kn] += kick[:max(0, n - j)]
+            x += k*(.6 if mood == "tense" else .85)
+        tt = np.arange(n)/msr
+        x *= np.minimum(1, np.minimum(tt, (b0 - a0) - tt)/.3)
+        mus[i0:i1] += x
+    bb, ba = butter(2, 4000/(msr/2), "low")
+    mus = lfilter(bb, ba, mus)*float(ep.get("music_level", .07))
+    mus *= np.clip((D - np.arange(N)/msr)/1.5, 0, 1)
+    nar, sr = sf.read(comp / "narration.wav", dtype="float32")
+    nar = resample_poly(nar, msr, sr)
+    # duck music under voice
+    envv = np.convolve(np.abs(nar[:N]), np.ones(int(.25*msr))/int(.25*msr), "same")
+    mus[:len(envv)] *= 1 - .45*np.clip(envv*12, 0, 1)
+    out = np.zeros(N)
+    out[:min(N, len(nar))] += nar[:N]*1.1
+    out += mus + fx[:N]*.6 + rng.standard_normal(N)*1e-5
+    sf.write(comp / "mix_raw.wav", out.astype(np.float32), msr)
+    loudnorm(comp / "mix_raw.wav", run / "mix.wav")
+
+
+def lufs(path: Path) -> float:
+    m = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    return float([ln for ln in m.splitlines() if ln.strip().startswith("I:")][-1].split()[1])
+
+
+def loudnorm(src: Path, dst: Path, target: float = -14.0) -> None:
+    g = target - lufs(src)
+    got = target
+    for _ in range(3):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af",
+                        f"volume={g}dB,alimiter=limit=0.85:level=false", "-ar", "48000", "-ac", "2", str(dst)], check=True)
+        got = lufs(dst)
+        if abs(got - target) < .5:
+            break
+        g += target - got
+    print(f"mix: {got:.1f} LUFS")
+
+
+# ------------------------------------------------------------------ compose + render
+def cast_ids(ep: dict[str, Any]) -> set[str]:
+    ids = {ln["who"] for ln in ep["lines"]}
+    for sc in ep["scenes"]:
+        for c in sc.get("cast", []) or []:
+            ids.add(c if isinstance(c, str) else c["id"])
+    return ids
+
+
+def stage_compose(run: Path, ep: dict[str, Any]) -> None:
+    comp = run / "composition"
+    comp.mkdir(parents=True, exist_ok=True)
+    for f in ("index.html", "kit.css", "engine.mjs"):
+        shutil.copy(KIT / "engine" / f, comp / f)
+    shutil.copytree(KIT / "engine/scenes", comp / "scenes", dirs_exist_ok=True)
+    (comp / "chars").mkdir(exist_ok=True)
+    for ch in RIG_CHARS:
+        shutil.copy(LIB / f"characters/{ch}/{ch}.mjs", comp / "chars" / f"{ch}.mjs")
+    (comp / "fx").mkdir(exist_ok=True)
+    shutil.copy(LIB / "fx/wire_fx.mjs", comp / "fx/wire_fx.mjs")
+    shutil.copytree(LIB / "packs/neon-glass-v1/png", comp / "assets/neon", dirs_exist_ok=True)
+    shutil.copytree(LIB / "packs/real-world-v1/png", comp / "assets/rw", dirs_exist_ok=True)
+    for cid in cast_ids(ep):
+        if cid in TOON_DIR:
+            shutil.copytree(LIB / f"characters/toon-cast/{TOON_DIR[cid]}/poses", comp / f"assets/toon/{TOON_DIR[cid]}",
+                            dirs_exist_ok=True)
+    (comp / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=1))
+
+
+def render_frames(run: Path, out: Path, times: list[float] | None = None, workers: int = 3) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    cmd = ["node", str(KIT / "render.mjs"), str(run / "composition"), str(out)]
+    env = {**os.environ}
+    if times is not None:
+        subprocess.run(cmd + [",".join(f"{t:.2f}" for t in times)], check=True, env=env)
+        return
+    procs = []
+    for w in range(workers):
+        procs.append(subprocess.Popen(cmd, env={**env, "WORKER": str(w), "WORKERS": str(workers), "PORT": str(8770 + w)}))
+    if any(p.wait() for p in procs):
+        raise KitError("render_failed", "frame render failed", True, "check composition errors, re-run render")
+
+
+def stage_render(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> Path:
+    frames = run / ".frames"
+    if frames.exists():
+        shutil.rmtree(frames)
+    render_frames(run, frames, workers=int(os.environ.get("JACK_RENDER_WORKERS", "3")))
+    mp4 = run / f"{ep['id']}.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(frames / "%05d.jpg"),
+                    "-i", str(run / "mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(mp4)], check=True)
+    cover_t = resolve(ep.get("cover_at", ep["lines"][0]["id"] + "@0.6"), tl)
+    idx = min(int(cover_t*FPS), len(list(frames.glob("*.jpg"))) - 1)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(frames / f"{idx:05d}.jpg"), "-q:v", "3",
+                    str(run / "cover.jpg")], check=True)
+    shutil.rmtree(frames)
+    write_script_md(run, ep, tl)
+    print("rendered", mp4)
+    return mp4
+
+
+def write_script_md(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
+    """Script table in the format jack_qa.py reads."""
+    windows = scene_windows(ep, tl)
+    L = {x["id"]: x for x in tl["lines"]}
+    rows = ["| # | Scene and visuals | Who | Voice text | Caption |", "|---|---|---|---|---|"]
+    for i, ln in enumerate(ep["lines"], 1):
+        st = L[ln["id"]]["start"]
+        sc = next((w[2] for w in windows if w[0] <= st < w[1]), windows[-1][2])
+        rows.append(f"| {i} | {sc['type']}: {sc.get('note', '')} | {ln['who'].title()} | {ln['voice']} | {ln['caption']} |")
+    src = "\n".join(f"- {s}" for s in ep.get("sources", [])) or "- (none)"
+    (run / "script.md").write_text(f"# {ep.get('title', ep['id'])}\n\n" + "\n".join(rows) + f"\n\n## Facts / Sources\n\n{src}\n",
+                                   encoding="utf-8")
+
+
+def stage_qa(run: Path) -> dict[str, Any]:
+    cmd = [sys.executable, str(LIB / "qa/jack_qa.py"), "loop", "--run", str(run), "--script", str(run / "script.md"),
+           "--max-iter", "3"]
+    if os.environ.get("JACK_QA_NO_ASR") == "1":
+        cmd.append("--no-asr")
+    subprocess.run(cmd, check=False)
+    rep = run / "qa/qa_report.json"
+    data: dict[str, Any] = json.loads(rep.read_text()) if rep.exists() else {}
+    score = data.get("score")
+    print(f"QA score {score}, verdict {data.get('verdict')}")
+    return data
+
+
+# ------------------------------------------------------------------ main
+def save_state(run: Path, state: dict[str, Any]) -> None:
+    (run / "state.json").write_text(json.dumps(state, indent=1, ensure_ascii=False))
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("run")
+    ap.add_argument("--stages", default=",".join(STAGES))
+    ap.add_argument("--dummy-voice", action="store_true")
+    ap.add_argument("--preview", help="comma-separated seconds: render just these frames to RUN/preview/")
+    a = ap.parse_args(argv)
+    run = Path(a.run).resolve()
+    state: dict[str, Any] = json.loads((run / "state.json").read_text()) if (run / "state.json").exists() else {}
+    state.setdefault("done", [])
+    try:
+        ep = load_episode(run)
+        stages = [s for s in STAGES if s in a.stages.split(",")]
+        tl: dict[str, Any] | None = None
+        if a.preview:
+            stages = [s for s in ["validate", "voice", "timeline", "compose"] if s in stages] or ["compose"]
+        for st in stages:
+            state["current"] = st
+            save_state(run, state)
+            t0 = time.time()
+            if st == "validate":
+                probs = validate(ep)
+                if probs:
+                    raise KitError("invalid_episode", "; ".join(probs), True, "fix episode.json and re-run")
+            elif st == "voice":
+                stage_voice(run, ep, a.dummy_voice)
+            elif st == "timeline":
+                tl = stage_timeline(run, ep)
+            elif st in ("mix", "render"):
+                tl = tl or json.loads((run / "composition/timeline.json").read_text())
+                if st == "mix":
+                    stage_mix(run, ep, tl)
+                else:
+                    if not (run / "composition/engine.mjs").exists():
+                        stage_compose(run, ep)
+                    stage_render(run, ep, tl)
+            elif st == "compose":
+                stage_compose(run, ep)
+            elif st == "qa":
+                state["qa"] = {k: stage_qa(run).get(k) for k in ("score", "verdict")}
+            state["done"] = sorted(set(state["done"]) | {st}, key=STAGES.index)
+            state.setdefault("seconds", {})[st] = round(time.time() - t0, 1)
+            state.pop("error", None)
+        if a.preview:
+            times = [float(x) for x in a.preview.split(",")]
+            render_frames(run, run / "preview", times)
+            print("preview frames in", run / "preview")
+        state["current"] = None
+        save_state(run, state)
+        return 0
+    except KitError as exc:
+        state["error"] = {**exc.payload, "stage": state.get("current")}
+        save_state(run, state)
+        print(json.dumps(state["error"], ensure_ascii=False), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
