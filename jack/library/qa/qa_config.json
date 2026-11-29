@@ -201,12 +201,18 @@
       [
         "y",
         "i"
+      ],
+      [
+        "c",
+        "k"
       ]
-    ]
+    ],
+    "gap_threshold": 0.018,
+    "max_inner_gap_s": 0.35
   },
   "release": {
-    "min_score": 75,
-    "note": "User rule 2026-11-28: only 75+ with zero errors counts as production-ready; a PASS-shaped 60 must be improved."
+    "min_score": 90,
+    "note": "User rule 2026-11-29: production needs 90+ with zero errors, and QA must judge visuals (sign-off), audio and SFX. Was 75 (28 Nov)."
   },
   "profiles": {
     "insta_story": {
@@ -222,5 +228,20 @@
         "cta_re": "follow|7 baje|7 pm|reel|dekhna|reminder|link"
       }
     }
+  },
+  "sfx": {
+    "max_offset_s": 0.35,
+    "accent_beats": [
+      "reveal",
+      "aha",
+      "twist",
+      "scene_change"
+    ],
+    "accent_window_s": 0.6,
+    "voice_gain": 1.4,
+    "fx_gain": 0.5,
+    "min_rel_db": -26,
+    "max_rel_db_over_voice": 3,
+    "clutter_window_s": 1.0
   }
 }

@@ -164,8 +164,8 @@ def script_qa(tl: dict, script_md: Optional[str], duration: Optional[float]) -> 
     i_doubt = first(lambda l: l.get('who') == 'harsh' and re.search(fmt['doubt_re'], l['caption'], re.I))
     i_bitq = first(lambda l: l.get('who') == 'bit' and re.search(fmt['bit_question_re'], l['caption'], re.I) and '?' in l['caption'])
     i_show = first(lambda l: l.get('who') == 'bit' and re.search(fmt['show_re'], l['caption'], re.I))
-    i_take = first(lambda l: re.search(fmt['takeaway_re'], l['caption'], re.I) and lines.index(l) >= len(lines) // 2)
-    i_cta = first(lambda l: re.search(fmt['cta_re'], l['caption'], re.I) and lines.index(l) >= len(lines) - 3)
+    i_take = first(lambda l: (l.get('beat') in ('tip', 'takeaway') or re.search(fmt['takeaway_re'], l['caption'], re.I)) and lines.index(l) >= len(lines) // 2)
+    i_cta = first(lambda l: (l.get('beat') == 'cta' or re.search(fmt['cta_re'], l['caption'], re.I)) and lines.index(l) >= len(lines) - 3)
     beats = [('Harsh real-life moment', i_h, i_h != -1 and i_h <= 2), ('doubt from Harsh', i_doubt, i_doubt != -1),
              ('Bit\'s curious question ("kabhi socha hai?")', i_bitq, i_bitq != -1),
              ('Bit takes us inside ("chalo / dikhata hoon")', i_show, i_show != -1),
@@ -535,6 +535,8 @@ def audio_qa(video: str, tl: Optional[dict], comp: Optional[str], do_asr: bool, 
                 elif d > med + a_['line_level_tol_db']:
                     out.append(Issue('audio', 'warn', 'loud_line', f'Line is {d - med:.1f} dB louder than the rest', t=l['start'], t_end=l['end'], detail=l['caption'], fix={'type': 'manual'}, target=l['id']))
         out += sync_qa(mono, sr, lines, comp)
+        out += voice_gap_qa(lines, comp)
+        out += sfx_qa(tl, comp)
         if do_asr:
             out += asr_qa(mono, sr, lines, comp, workdir)
     return out
@@ -578,6 +580,98 @@ def sync_qa(mono, sr: int, lines: list[dict], comp: Optional[str]) -> list[Issue
         if conf > 0.35 and abs(off) > tol:
             out.append(Issue('sync', 'error' if abs(off) > 0.3 else 'warn', 'voice_drift', f'Voice is {off * 1000:+.0f} ms off its caption timing', t=l['start'], detail=l['caption'], fix={'type': 'manual', 'hint': 'rebuild timeline/mix from the same voice files'}, target=l['id']))
     return out
+
+
+def voice_gap_qa(lines: list[dict], comp: Optional[str]) -> list[Issue]:
+    """Dead air INSIDE a line (user, 28-29 Nov: 'why is this gap still coming in voice')."""
+    import numpy as np, soundfile as sf
+    a_ = CFG['audio']; out: list[Issue] = []
+    for l in lines:
+        p = _voice_wav(comp, l['id'])
+        if not p:
+            continue
+        a, sr = sf.read(p, dtype='float32')
+        a = a.mean(1) if a.ndim > 1 else a
+        w = max(1, int(sr * .02))
+        n = len(a) // w
+        if n < 5:
+            continue
+        rms = np.sqrt((a[:n * w].reshape(n, w) ** 2).mean(1))
+        quiet = rms < a_['gap_threshold'] * max(1.0, float(np.percentile(rms, 95)) / .25)
+        speech = np.where(~quiet)[0]
+        if len(speech) < 2:
+            continue
+        inner = quiet[speech[0]: speech[-1] + 1]
+        best = run = 0
+        for q in inner:
+            run = run + 1 if q else 0; best = max(best, run)
+        gap = best * .02
+        if gap > a_['max_inner_gap_s']:
+            out.append(Issue('audio', 'warn', 'gap_in_line', f'{gap:.2f}s gap inside the line (max {a_["max_inner_gap_s"]}s)', t=l['start'], t_end=l['end'],
+                             detail=l['caption'], fix={'type': 'regen-voice', 'line': l['id']}, target=l['id']))
+    return out
+
+
+def sfx_qa(tl: dict, comp: Optional[str]) -> list[Issue]:
+    """SFX land on their beat, are audible, don't bury the voice, and don't pile up (user, 29 Nov: QA must judge SFX)."""
+    import numpy as np, soundfile as sf
+    s_ = CFG['sfx']; out: list[Issue] = []
+    if not comp or not os.path.exists(os.path.join(comp, 'cues.json')):
+        return [Issue('audio', 'warn', 'sfx_none', 'No SFX cue sheet (cues.json): the video has no sound design', fix={'type': 'manual'})]
+    cues = json.load(open(os.path.join(comp, 'cues.json')))
+    beats = json.load(open(os.path.join(comp, 'beats.json'))) if os.path.exists(os.path.join(comp, 'beats.json')) else []
+    beats = beats.get('beats', beats) if isinstance(beats, dict) else beats
+    acc = [c for c in cues if c.get('register') != 'bed']
+    for b in beats:
+        if b.get('sfx') and not any(c['id'] == b['sfx'] and abs(c['t'] - b['t']) <= s_['max_offset_s'] for c in cues):
+            out.append(Issue('audio', 'warn', 'sfx_missing', f'SFX "{b["sfx"]}" asked for at {fmt_t(b["t"])} is not in the mix', t=b['t'], fix={'type': 'manual'}, target='sfx' + str(b['t'])))
+        elif b.get('beat') in s_['accent_beats'] and not any(abs(c['t'] - b['t']) <= s_['accent_window_s'] for c in cues):
+            out.append(Issue('audio', 'warn', 'sfx_no_accent', f'No sound accent on the {b["beat"]} beat', t=b['t'], fix={'type': 'manual', 'hint': 'add a whoosh/ping/riser cue'}, target='acc' + str(b['t'])))
+    # levels relative to the voice, using the same gains as the kit mix (voice x1.4, fx x.5)
+    nar = os.path.join(comp, 'narration_fx.wav') if os.path.exists(os.path.join(comp, 'narration_fx.wav')) else os.path.join(comp, 'narration.wav')
+    if os.path.exists(nar):
+        v, sr = sf.read(nar, dtype='float32'); v = (v.mean(1) if v.ndim > 1 else v) * s_['voice_gain']
+        spoken = [(l['start'], l['end']) for l in tl['lines']]
+        vseg = np.concatenate([v[int(a * sr): int(b * sr)] for a, b in spoken if int(b * sr) <= len(v)] or [v])
+        vdb = 20 * np.log10(np.sqrt(np.mean(vseg ** 2)) + 1e-9)
+        for c in acc:
+            f = c.get('file')
+            if not f or not os.path.exists(f):
+                continue
+            a, csr = sf.read(f, dtype='float32'); a = (a.mean(1) if a.ndim > 1 else a) * float(c.get('gain', .3)) * s_['fx_gain']
+            if not len(a):
+                continue
+            w = max(1, int(csr * .05)); n = max(1, len(a) // w)
+            peak_rms = float(np.sqrt((a[:n * w].reshape(n, w) ** 2).mean(1)).max()) if len(a) >= w else float(np.sqrt(np.mean(a ** 2)))
+            cdb = 20 * np.log10(peak_rms + 1e-9) - vdb
+            over_voice = any(a0 - .05 <= c['t'] <= b0 for a0, b0 in spoken)
+            if cdb < s_['min_rel_db']:
+                out.append(Issue('audio', 'warn', 'sfx_inaudible', f'SFX "{c["id"]}" is {-cdb:.0f} dB under the voice: nobody will hear it', t=c['t'], fix={'type': 'manual', 'hint': 'raise its gain'}, target='lvl' + str(c['t'])))
+            elif over_voice and cdb > s_['max_rel_db_over_voice']:
+                out.append(Issue('audio', 'warn', 'sfx_masks_voice', f'SFX "{c["id"]}" is {cdb:+.0f} dB vs the voice while someone talks', t=c['t'], fix={'type': 'manual', 'hint': 'lower it or move it into a gap'}, target='lvl' + str(c['t'])))
+    ts = sorted(c['t'] for c in acc)
+    for i in range(len(ts) - 2):
+        if ts[i + 2] - ts[i] < s_['clutter_window_s']:
+            out.append(Issue('audio', 'warn', 'sfx_clutter', f'3 SFX within {s_["clutter_window_s"]}s', t=ts[i], fix={'type': 'manual'}, target='clut' + str(ts[i])))
+            break
+    beds = sorted((c['t'], c['t'] + float(c.get('duration', 0))) for c in cues if c.get('register') == 'bed')
+    for (a0, a1), (b0, _) in zip(beds, beds[1:]):
+        if b0 < a1 - .2:
+            out.append(Issue('audio', 'warn', 'bed_overlap', 'Two SFX beds play at once', t=b0, fix={'type': 'manual'}, target='bed' + str(b0)))
+    return out
+
+
+SIGNOFF_CHECKS = ('faces_whole', 'speaker_on_screen', 'staging_makes_sense', 'voice_clear', 'captions_readable', 'new_toon_cast')
+
+
+def signoff_qa(run: Optional[str]) -> list[Issue]:
+    """The watch-through sign-off (qa/signoff.json) counts in the score: QA alone can't see a missing head or an empty stage."""
+    p = os.path.join(run, 'qa', 'signoff.json') if run else ''
+    if not p or not os.path.exists(p):
+        return [Issue('visual', 'info', 'signoff_pending', 'Watch-through sign-off not written yet (qa/signoff.json); required before posting')]
+    checks = json.load(open(p)).get('checks', {})
+    return [Issue('visual', 'error', 'signoff_' + k, f'Watch-through check failed: {k.replace("_", " ")}', fix={'type': 'manual'}, target='signoff:' + k)
+            for k in SIGNOFF_CHECKS if checks.get(k) is not True]
 
 
 _WHISPER = None
@@ -851,6 +945,7 @@ def check(args, extra_css: Optional[str] = None, video_override: Optional[str] =
         for r in json.load(open(args.review)):
             issues.append(Issue(r.get('stage', 'visual'), r.get('severity', 'warn'), r.get('code', 'review'), r.get('what', ''), t=r.get('t'), detail=r.get('detail', ''),
                                 fix=r.get('fix', {'type': 'manual'}), target='review:' + str(r.get('t')) + r.get('code', '')))
+    issues += signoff_qa(run)
     sheets = build_sheets(video, tl, issues, out) if video and tl else {'key': [], 'flagged': None}
     if tl:
         scr = '\n'.join(f'{i + 1:2d}. [{fmt_t(l["start"])}] {l.get("who", "").upper()}: {l["caption"]}' + (f'\n    scene: {l["scene"]}' if l.get('scene') else '') for i, l in enumerate(tl['lines']))

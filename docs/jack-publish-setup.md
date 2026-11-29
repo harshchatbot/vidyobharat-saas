@@ -111,6 +111,21 @@ In the project's cloud environment settings, add:
 - `JACK_PUBLISH_STORE` = the same `gs://…/jack-publish` value
 - `JACK_FIREBASE_SA_JSON` = the Firebase service-account JSON (raw or base64), as a secret
 
+## Analytics (numbers after posting)
+
+The worker saves each post's numbers at **24 h, 48 h and 7 days** on the queue item. `cli stats` shows them,
+`cli stats --json` gives one row per post, checkpoint and platform for the weekly review
+(`jack/autopilot/WEEKLY-REVIEW.md`).
+
+- Instagram: views, reach, likes, comments, saves, shares, average watch time. Needs **`instagram_manage_insights`**.
+- Facebook: Reel plays, unique reach, average watch time, likes, comments. Needs **`read_insights`**.
+- YouTube: views, likes, comments, privacy. Works with the upload sign-in.
+
+To add the two Meta permissions: Business settings → System users → TTF Publisher Bot → **Generate new token**
+(app TTF Publisher, expiry Never), tick the six publish permissions above **plus** `instagram_manage_insights` and
+`read_insights`, then run `cli meta-token` again on the server with the new token. A missing permission is saved as an
+error on that platform and never blocks posting.
+
 ## Daily use (in each video thread)
 
 ```bash

@@ -63,6 +63,7 @@ class QueueItem:
     youtube: PlatformStatus = field(default_factory=PlatformStatus)
     facebook: PlatformStatus = field(default_factory=PlatformStatus)  # Page Reel; caption = ig_caption
     log: list[str] = field(default_factory=list)
+    stats: dict[str, Any] = field(default_factory=dict)  # checkpoint (24h/48h/7d) -> per-platform numbers
 
     # ------------------------------------------------------------ helpers
     @property

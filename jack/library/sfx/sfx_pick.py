@@ -93,7 +93,8 @@ def pick(beats: list[dict], speech: list[tuple[float, float]] | None = None) -> 
         if b.get("skip"): continue
         t = float(b["t"])
         if cues and t - cues[-1]["t"] < RULES["min_gap_s"]: continue
-        if sum(1 for c in cues if t - c["t"] < 10 and c["register"] != "bed") >= RULES["max_sfx_per_10s"]: continue
+        forced = b.get("sfx") in by_id   # asked for by the script/scene: keeps its place even in a busy stretch
+        if not forced and sum(1 for c in cues if t - c["t"] < 10 and c["register"] != "bed") >= RULES["max_sfx_per_10s"]: continue
         if b.get("sfx") in by_id:
             item, why = by_id[b["sfx"]], "forced"
         else:

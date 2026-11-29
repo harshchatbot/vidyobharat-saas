@@ -344,7 +344,8 @@ def stage_timeline(run: Path, ep: dict[str, Any]) -> dict[str, Any]:
         if sr != SR:
             raise KitError("bad_sample_rate", f"{ln['id']}.wav is {sr} Hz", False, "re-voice the line")
         lines.append({"id": ln["id"], "who": ln["who"], "caption": ln["caption"], "voice": ln["voice"],
-                      "start": round(t, 3), "end": round(t + len(a)/SR, 3)})
+                      "start": round(t, 3), "end": round(t + len(a)/SR, 3),
+                      **{k: ln[k] for k in ("beat", "sfx") if ln.get(k)}})
         clips.append((ln["who"], t, a))
         t += len(a)/SR
         prev = ln
@@ -411,7 +412,10 @@ def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     # 1. beats -> SFX cues with the library picker (semantic, rate-limited, accents only in pauses)
     beats: list[dict[str, Any]] = []
     for t0, _, sc in scene_windows(ep, tl)[1:]:
-        beats.append({"t": round(t0, 3), "beat": "scene_change", **({"sfx": sc["sfx"]} if sc.get("sfx") else {})})
+        # every cut gets a transition sound unless the scene sets its own ("sfx": "none" to keep it silent);
+        # the picker drops unforced accents near speech, which left cuts silent (QA sfx_no_accent, 29 Nov)
+        fx_id = sc.get("sfx", "short_whoosh")
+        beats.append({"t": round(t0, 3), "beat": "scene_change", **({"sfx": fx_id} if fx_id != "none" else {})})
     L = {x["id"]: x for x in tl["lines"]}
     for ln in ep["lines"]:
         b: dict[str, Any] = {"t": L[ln["id"]]["start"], "beat": ln.get("beat", ""), "mood": ln.get("mood", ""),

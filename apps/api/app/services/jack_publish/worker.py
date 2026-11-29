@@ -33,6 +33,7 @@ import httpx
 from . import facebook as fb_mod
 from . import instagram as ig_mod
 from . import youtube as yt_mod
+from . import stats as stats_mod
 from .models import PlatformState as PS
 from .models import PlatformStatus, QueueItem, error, sha256_file
 from .store import Store, load_item, open_store, save_item
@@ -374,7 +375,10 @@ async def run_once(now: datetime | None = None) -> None:
                     if item is None:
                         continue
                     try:
-                        if await process_item(ctx, item, now or datetime.now(timezone.utc)):
+                        t = now or datetime.now(timezone.utc)
+                        changed = await process_item(ctx, item, t)
+                        changed = await stats_mod.collect(ctx, item, t) or changed
+                        if changed:
                             await save_item(store, item)
                     except Exception:  # noqa: BLE001 - one bad item must not stop the others
                         logger.exception("jack_publish item %s crashed", item_id)
