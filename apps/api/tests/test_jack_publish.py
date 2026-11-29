@@ -16,7 +16,7 @@ from app.services.jack_publish import cli, post_pack
 from app.services.jack_publish import facebook as fb_mod
 from app.services.jack_publish import instagram as ig_mod
 from app.services.jack_publish import youtube as yt_mod
-from app.services.jack_publish.models import IST, PlatformState, parse_slot
+from app.services.jack_publish.models import IST, PlatformState, QueueItem, parse_slot
 from app.services.jack_publish.store import LocalStore, load_item, save_item
 from app.services.jack_publish.worker import Context, process_item
 
@@ -321,3 +321,90 @@ def test_validate_video_facebook_90s_limit() -> None:
     info = {"duration": 95, "width": 1080, "height": 1920, "vcodec": "h264", "acodec": "aac"}
     assert any("Facebook" in p for p in cli.validate_video(info, {"instagram", "facebook"}))
     assert cli.validate_video(info, {"instagram", "youtube"}) == []
+
+
+class FakeStats(FakeMeta):
+    """Adds the insights endpoints on top of the publish fakes."""
+
+    def __init__(self, ig_denied: bool = False) -> None:
+        super().__init__()
+        self.ig_denied = ig_denied
+
+    def handler(self, req: httpx.Request) -> httpx.Response:
+        url, path = str(req.url), req.url.path
+        if path.endswith("/M1/insights"):
+            self.calls.append((req.method, path, {}))
+            if self.ig_denied:
+                return httpx.Response(403, json={"error": {"message": "(#10) needs instagram_manage_insights"}})
+            return httpx.Response(200, json={"data": [
+                {"name": "views", "values": [{"value": 1200}]}, {"name": "likes", "values": [{"value": 80}]},
+                {"name": "ig_reels_avg_watch_time", "values": [{"value": 7300}]}]})
+        if path.endswith("/FBV1/video_insights"):
+            self.calls.append((req.method, path, {}))
+            return httpx.Response(200, json={"data": [{"name": "blue_reels_play_count", "values": [{"value": 300}]}]})
+        if path.endswith("/FBV1") and "likes.summary" in url:
+            return httpx.Response(200, json={"likes": {"summary": {"total_count": 12}},
+                                             "comments": {"summary": {"total_count": 3}}})
+        if "youtube/v3/videos" in url and req.method == "GET":
+            return httpx.Response(200, json={"items": [{"statistics": {"viewCount": "450", "likeCount": "20",
+                                                                         "commentCount": "2"},
+                                                          "status": {"privacyStatus": "public"}}]})
+        return super().handler(req)
+
+
+def _posted(store: LocalStore, run_dir: Path, fake: FakeMeta, tmp_path: Path) -> Any:
+    async def go() -> Any:
+        item_id = await _queue(run_dir, store)
+        ctx = _ctx(store, fake, tmp_path)
+        item = await load_item(store, item_id)
+        assert item
+        for t in (SLOT - timedelta(hours=5), SLOT - timedelta(minutes=10), SLOT + timedelta(seconds=30)):
+            await process_item(ctx, item, t)
+        assert item.status == "done"
+        return ctx, item
+    return asyncio.run(go())
+
+
+def test_stats_checkpoints(run_dir: Path, tmp_path: Path) -> None:
+    from app.services.jack_publish import stats
+    store = LocalStore(tmp_path / "q", base_url="https://media.example/q")
+    fake = FakeStats()
+    ctx, item = _posted(store, run_dir, fake, tmp_path)
+
+    async def go() -> None:
+        assert not await stats.collect(ctx, item, SLOT + timedelta(hours=23))   # nothing due yet
+        assert await stats.collect(ctx, item, SLOT + timedelta(hours=25))
+        row = item.stats["24h"]
+        assert row["instagram"]["views"] == 1200 and row["instagram"]["ig_reels_avg_watch_time_s"] == 7.3
+        assert row["facebook"]["blue_reels_play_count"] == 300 and row["facebook"]["likes"] == 12
+        assert row["youtube"] == {"views": 450, "likes": 20, "comments": 2, "privacy": "public"}
+        assert not await stats.collect(ctx, item, SLOT + timedelta(hours=26))  # already saved
+        assert await stats.collect(ctx, item, SLOT + timedelta(hours=49))
+        # worker offline for a week: 7d is filled late, but a 48h reading is never back-filled days later
+        del item.stats["48h"]
+        assert await stats.collect(ctx, item, SLOT + timedelta(days=7, hours=5))
+        assert set(item.stats) == {"24h", "7d"}
+        rows = stats.flat(item)
+        assert {(r["checkpoint"], r["platform"]) for r in rows} >= {("7d", "instagram"), ("24h", "youtube")}
+    asyncio.run(go())
+
+
+def test_stats_missing_permission_is_recorded_not_fatal(run_dir: Path, tmp_path: Path) -> None:
+    from app.services.jack_publish import stats
+    store = LocalStore(tmp_path / "q", base_url="https://media.example/q")
+    ctx, item = _posted(store, run_dir, FakeStats(ig_denied=True), tmp_path)
+
+    async def go() -> None:
+        assert await stats.collect(ctx, item, SLOT + timedelta(hours=25))
+        row = item.stats["24h"]
+        assert "instagram_manage_insights" in row["instagram"]["error"]
+        assert row["youtube"]["views"] == 450
+    asyncio.run(go())
+
+
+def test_old_items_without_stats_load() -> None:
+    d = json.loads(QueueItem(id="x", slot="2030-12-01T19:00:00+05:30", source_dir="", ig_caption="", yt_title="",
+                             yt_description="", yt_tags=[], first_comment="", video_sha256="", cover_sha256="",
+                             duration_s=30, created_at="").to_json())
+    d.pop("stats")
+    assert QueueItem.from_dict(d).stats == {}

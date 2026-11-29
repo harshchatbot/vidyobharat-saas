@@ -4,6 +4,7 @@ In a video thread (after QA and the post pack):
   queue RUN_DIR [--slot "2026-12-01 19:00"] [--caption A|B]   upload + show the review summary
   approve ID --by NAME                                         only after the human says OK
   status [ID] | cancel ID | retry ID [--platform instagram|facebook|youtube]
+  stats [--json]         post numbers at 24 h / 48 h / 7 days (saved by the worker)
   block 2026-11-28 2026-11-29 --note "scheduled by hand"       never queue onto these dates
 
 On the prod server (one-time setup, secrets typed there, never in chat):
@@ -184,6 +185,27 @@ async def cmd_status(a: argparse.Namespace, store: Store) -> None:
                   f"fb={item.facebook.state:10} yt={item.youtube.state}")
 
 
+async def cmd_stats(a: argparse.Namespace, store: Store) -> None:
+    """Numbers saved by the worker at 24 h / 48 h / 7 days after each post (see stats.py)."""
+    from . import stats as stats_mod
+    rows = []
+    for item_id in await store.list_ids():
+        item = await load_item(store, item_id)
+        if item is not None and item.stats:
+            rows += stats_mod.flat(item)
+    if a.json:
+        print(json.dumps(rows, indent=1, ensure_ascii=False))
+        return
+    if not rows:
+        print("no stats yet (first numbers arrive 24 h after a post)")
+        return
+    keys = ("views", "reach", "likes", "comments", "saved", "shares", "ig_reels_avg_watch_time_s",
+            "blue_reels_play_count", "error")
+    for r in sorted(rows, key=lambda r: (r["slot"], r["checkpoint"], r["platform"])):
+        vals = "  ".join(f"{k}={r[k]}" for k in keys if r.get(k) is not None)
+        print(f"{r['slot'][:10]} {r['checkpoint']:>3} {r['platform']:9} {vals}  | {r['title'][:50]}")
+
+
 async def cmd_cancel(a: argparse.Namespace, store: Store) -> None:
     item = await _get(store, a.id)
     live = [n for n, st in (("Instagram", item.instagram), ("Facebook", item.facebook))
@@ -327,6 +349,8 @@ def build_parser() -> argparse.ArgumentParser:
     st = sub.add_parser("status")
     st.add_argument("id", nargs="?")
     sub.add_parser("cancel").add_argument("id")
+    sp = sub.add_parser("stats")
+    sp.add_argument("--json", action="store_true", help="one row per post, checkpoint and platform")
     rt = sub.add_parser("retry")
     rt.add_argument("id")
     rt.add_argument("--platform", choices=["instagram", "facebook", "youtube"])
@@ -350,7 +374,7 @@ async def run(argv: list[str] | None = None) -> None:
         return await cmd_check(a)
     store = open_store()
     handlers = {"queue": cmd_queue, "approve": cmd_approve, "status": cmd_status, "cancel": cmd_cancel,
-                "retry": cmd_retry, "block": cmd_block}
+                "retry": cmd_retry, "block": cmd_block, "stats": cmd_stats}
     await handlers[a.cmd](a, store)
 
 
