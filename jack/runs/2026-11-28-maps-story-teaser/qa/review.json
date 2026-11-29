@@ -1,0 +1,4 @@
+[
+ {"stage": "visual", "severity": "info", "code": "semantic_mismatch", "t": 1.6, "what": "Call card partly covers the LIVE CONCERT poster", "detail": "Poster is still readable at 0:08 and the end card repeats 7 PM, so the stakes stay clear.", "fix": {"type": "manual", "hint": "Next time place the poster lower-right in the street layout."}},
+ {"stage": "script", "severity": "info", "code": "other", "t": 0.5, "what": "Teaser format: no takeaway by design", "detail": "Story teaser for tonight's Reel; hook (incoming call + jam), doubt, Bit tease, comedy beat (biryani) and 7 PM CTA all present. Hinglish natural, Dakhni words (hau, miyan, nakko, kidhar, rai) used lightly.", "fix": {"type": "manual", "hint": "none"}}
+]

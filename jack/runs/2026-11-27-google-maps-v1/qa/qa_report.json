@@ -1,0 +1,227 @@
+{
+ "meta": {
+  "name": "2026-11-27-google-maps-v1",
+  "video": "/mnt/project-files/jack-runs/2026-11-27-google-maps-v1/google-maps-v1.mp4",
+  "composition": "/mnt/project-files/jack-runs/2026-11-27-google-maps-v1/composition",
+  "when": "2026-11-27 17:46",
+  "script": "/mnt/project-files/jack-scripts/google-maps-v1.md",
+  "duration": 60.6,
+  "audio_stats": "Summary:\n\n  Integrated loudness:\n    I:         -14.3 LUFS\n    Threshold: -24.8 LUFS\n\n  Loudness range:\n    LRA:         3.1 LU\n    Threshold: -34.8 LUFS\n    LRA low:   -16.4 LUFS\n    LRA high:  -13.3 LUFS\n\n  True peak:\n    Peak:       -3.9 dBFS",
+  "css_fixes": null,
+  "audio_fixed_video": null
+ },
+ "status": "PASS",
+ "score": 73,
+ "history": [
+  {
+   "iter": 0,
+   "errors": 0,
+   "warnings": 9,
+   "score": 73,
+   "fixes": []
+  }
+ ],
+ "issues": [
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "long_shot",
+   "what": "Longest stretch without a hard cut: 13.2s",
+   "t": 16.25,
+   "t_end": 29.5,
+   "detail": "",
+   "fix": {},
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "10-word phrase (≤8 keeps the voice punchy)",
+   "t": 41.874,
+   "t_end": null,
+   "detail": "Berlin mein ek banda 99 phone thele mein le gaya",
+   "fix": {
+    "type": "rewrite",
+    "line": "b14_berlin"
+   },
+   "box": null,
+   "target": "b14_berlin Berlin mein"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read (2× — also at 0:14.5)",
+   "t": 3,
+   "t_end": 6.5,
+   "detail": "contrast 2.3:1 — \"LIVECONCERT7 PM\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 610,
+    "y": 185,
+    "w": 253,
+    "h": 196
+   },
+   "target": "poster"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "text_overlap",
+   "what": "Two text blocks overlap",
+   "t": 3.5,
+   "t_end": 6.5,
+   "detail": "poster & pscr",
+   "fix": {
+    "type": "manual"
+   },
+   "box": {
+    "x": 610,
+    "y": 322,
+    "w": 143,
+    "h": 59
+   },
+   "target": "poster & pscr"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "text_overlap",
+   "what": "Two text blocks overlap",
+   "t": 10,
+   "t_end": 13.0,
+   "detail": "freezeT & poster",
+   "fix": {
+    "type": "manual"
+   },
+   "box": {
+    "x": 650,
+    "y": 413,
+    "w": 122,
+    "h": 77
+   },
+   "target": "freezeT & poster"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "text_overlap",
+   "what": "Two text blocks overlap",
+   "t": 18,
+   "t_end": 20.5,
+   "detail": "kmN & kmT",
+   "fix": {
+    "type": "manual"
+   },
+   "box": {
+    "x": 322,
+    "y": 223,
+    "w": 276,
+    "h": 101
+   },
+   "target": "kmN & kmT"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "word_unclear",
+   "what": "Word(s) not heard clearly: मैप्स",
+   "t": 3.317,
+   "t_end": 5.932,
+   "detail": "script: मैप्स बोल रहा है... लेफ़्ट वाली गली। | heard: Maps बोल रहा है,  Left वाली गली,",
+   "fix": {
+    "type": "regen-voice",
+    "line": "r02_gali"
+   },
+   "box": null,
+   "target": "r02_gali"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "word_unclear",
+   "what": "Word(s) not heard clearly: जीपीएस",
+   "t": 17.195,
+   "t_end": 19.756,
+   "detail": "script: बीस हज़ार किलोमीटर ऊपर... जीपीएस सैटेलाइट्स। | heard: बीस हजार किलो मेटर उपर, GPS सैटलाइट्स.",
+   "fix": {
+    "type": "regen-voice",
+    "line": "b07_sat"
+   },
+   "box": null,
+   "target": "b07_sat"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "word_unclear",
+   "what": "Word(s) not heard clearly: निन्यानवे",
+   "t": 41.874,
+   "t_end": 46.358,
+   "detail": "script: हाँ! बर्लिन में एक बंदा निन्यानवे फ़ोन ठेले में ले गया... खाली सड़क लाल! | heard: हाँ, बर्लिन में एक बंदा निम्यान में फोन ठेले में ले गया, खाली सडक लाल",
+   "fix": {
+    "type": "regen-voice",
+    "line": "b14_berlin"
+   },
+   "box": null,
+   "target": "b14_berlin"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "word_unclear",
+   "what": "Word(s) not heard clearly: ऑफ़लाइन, जीपीएस",
+   "t": 50.774,
+   "t_end": 55.849,
+   "detail": "script: टिप: ट्रिप से पहले ऑफ़लाइन मैप डाउनलोड करो। जीपीएस बिना इंटरनेट भी चलता है! | heard: चोटी सी टेप, ट्रिप से पहले ओफ्राइन मैप डाउनलोड करो.  GPS बिना इंटरनेप भी चलता है.",
+   "fix": {
+    "type": "regen-voice",
+    "line": "b16_tip"
+   },
+   "box": null,
+   "target": "b16_tip"
+  },
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "semantic_mismatch",
+   "what": "No ride through the gali before the concert gate",
+   "t": 48.9,
+   "t_end": null,
+   "detail": "Script says they zoom through the gali; draft cuts straight from Berlin to the concert gate",
+   "fix": {
+    "type": "manual",
+    "hint": "optional: 1 s top-down shot of the scooter pin running the blue route"
+   },
+   "box": null,
+   "target": "review:48.9semantic_mismatch"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "other",
+   "what": "ASR 'unclear' words are English words heard in Latin script (Maps, GPS, offline, 99)",
+   "t": 3.3,
+   "t_end": null,
+   "detail": "Not a pronunciation problem",
+   "fix": {
+    "type": "manual",
+    "hint": "none"
+   },
+   "box": null,
+   "target": "review:3.3other"
+  }
+ ],
+ "sheets": {
+  "key": [
+   "/mnt/project-files/jack-runs/2026-11-27-google-maps-v1/qa/review_keyframes_1.jpg",
+   "/mnt/project-files/jack-runs/2026-11-27-google-maps-v1/qa/review_keyframes_2.jpg"
+  ],
+  "flagged": "/mnt/project-files/jack-runs/2026-11-27-google-maps-v1/qa/qa_flagged_frames.jpg"
+ }
+}

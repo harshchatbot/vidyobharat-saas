@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "status": "blocked",
+  "terminal": true,
+  "history": [
+    {
+      "attempt": 0,
+      "attempt_id": "attempt-0",
+      "plan_path": "/tmp/claude-0/-home-user/d8665a38-af9a-560a-a469-45369f90371b/scratchpad/run/jack-acceptance/attempt_000/candidate_plan.json",
+      "video_path": "/tmp/claude-0/-home-user/d8665a38-af9a-560a-a469-45369f90371b/scratchpad/run/jack-render/review.mp4",
+      "evaluation_path": "/tmp/claude-0/-home-user/d8665a38-af9a-560a-a469-45369f90371b/scratchpad/run/jack-acceptance/attempt_000/rendered_video_evaluation.json",
+      "cost": [
+        0,
+        20,
+        1
+      ],
+      "accepted": true,
+      "severe_regression": false,
+      "render_retries": 0,
+      "evaluate_retries": 0,
+      "repairs": [],
+      "rollback": false,
+      "scope_requested": [],
+      "full_final_validation": true,
+      "resolved_defects": []
+    }
+  ],
+  "repair_fingerprints": [],
+  "best_attempt": 0,
+  "best_cost": [
+    0,
+    20,
+    1
+  ],
+  "publish_authorized": false,
+  "human_approval_required": true,
+  "reason": "no_eligible_repairs",
+  "original_plan_path": "/tmp/claude-0/-home-user/d8665a38-af9a-560a-a469-45369f90371b/scratchpad/run/jack-acceptance/original_plan.json",
+  "best_video_path": "/tmp/claude-0/-home-user/d8665a38-af9a-560a-a469-45369f90371b/scratchpad/run/jack-render/review.mp4",
+  "final_quality_gate": "blocked",
+  "human_publication_approval_required": true
+}

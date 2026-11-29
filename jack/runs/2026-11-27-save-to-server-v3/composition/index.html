@@ -1,0 +1,116 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070d0f}
+#main{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#f1eee8;
+ background:radial-gradient(ellipse at 50% 40%,#1d3f42 0%,#0f2022 48%,#070d0f 85%)}
+#stage{position:absolute;left:-90px;top:-160px;width:1260px;height:2240px;transform-origin:50% 50%}
+#stage>*{position:absolute;left:90px;top:160px}
+canvas{position:absolute;left:0;top:0}
+#bgtex{width:1080px;height:1920px;background:url(assets/background.png) center/cover;opacity:.25;mix-blend-mode:screen}
+.obj{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
+.obj:has(>img){mix-blend-mode:screen}
+.obj img{width:100%;display:block;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+.tag{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 30px/1 'JetBrains Mono',monospace;letter-spacing:.08em;color:#e8c68e;background:#0d1a1bdd;border:2px solid #e8c68e77;padding:12px 18px;border-radius:12px}
+/* phone */
+#phone .body{width:560px;height:1100px;border-radius:78px;background:linear-gradient(160deg,#2a3436,#0f1516);padding:22px;box-shadow:0 0 0 3px #4b5a5c,0 40px 120px #000a,0 0 90px #4fd1c533}
+#phone .screen{position:relative;width:100%;height:100%;border-radius:58px;overflow:hidden;background:linear-gradient(180deg,#f5f1e8,#e9e2d3);color:#1b2223}
+#phone .notch{position:absolute;top:18px;left:50%;width:150px;height:36px;margin-left:-75px;border-radius:20px;background:#0f1516}
+#phone .app{position:absolute;top:96px;left:44px;right:44px;font:800 54px/1 Inter}
+#phone .note{position:absolute;top:200px;left:44px;right:44px;font:500 40px/1.35 Inter;color:#38403f}
+#phone .line{height:14px;border-radius:7px;background:#d8d0c0;margin:26px 0}
+#phone .save{position:absolute;left:44px;right:44px;bottom:70px;height:130px;border-radius:36px;background:linear-gradient(180deg,#f0b860,#d98f2f);color:#1b1306;font:800 54px/130px Inter;text-align:center;box-shadow:0 14px 40px #d98f2f66}
+#phone .ripple{position:absolute;left:50%;bottom:135px;width:40px;height:40px;margin-left:-20px;border-radius:50%;border:6px solid #d98f2f;opacity:0}
+#phone .finger{position:absolute;left:50%;bottom:105px;width:96px;height:96px;margin-left:-48px;border-radius:50%;background:#ffffffaa;box-shadow:0 0 0 10px #ffffff44;opacity:0}
+#phone .toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:400px;padding:34px 0;border-radius:40px;background:#1b2223;color:#f5f1e8;font:800 60px/1 Inter;text-align:center;box-shadow:0 30px 80px #0006;opacity:0}
+#phone .toast b{display:inline-block;width:80px;height:80px;line-height:80px;border-radius:50%;background:#3fbf8f;color:#08130e;margin-right:18px;vertical-align:middle;font-size:48px}
+/* json card around Bit */
+#json .card{width:520px;height:440px;border-radius:40px;border:3px dashed #e8c68eaa;background:#0d1a1b55;position:relative}
+#json .br{position:absolute;top:50%;font:300 300px/1 'JetBrains Mono',monospace;color:#ffd27a;text-shadow:0 0 30px #ffb547;transform:translateY(-54%)}
+#json .hd{position:absolute;top:-58px;left:0;right:0;text-align:center;font:800 34px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#9fe0c9}
+#json .kv{position:absolute;bottom:-64px;left:0;right:0;text-align:center;font:600 30px/1 'JetBrains Mono',monospace;color:#cfe8e3}
+#json .kv span{color:#e8c68e}
+/* check badge */
+#badge .b{width:560px;padding:26px 30px;border-radius:28px;background:#101b1cee;border:3px solid #61938a;font:800 44px/1.1 Inter;display:flex;align-items:center;gap:22px;box-shadow:0 20px 60px #0008}
+#badge .ic{width:74px;height:74px;border-radius:50%;flex:none;border:4px solid #61938a;font:900 44px/66px Inter;text-align:center;color:#06120c}
+#badge.ok .b{border-color:#3fbf8f}#badge.ok .ic{background:#3fbf8f;border-color:#3fbf8f}
+#badge .sub{display:block;font:500 28px/1.3 'JetBrains Mono',monospace;color:#8fb3ae;margin-top:6px}
+/* Bit */
+#bit{position:absolute;left:0;top:0;width:200px;height:220px;transform-origin:50% 50%;will-change:transform;z-index:60;filter:drop-shadow(0 0 28px #ffb54788)}
+#bit svg{width:200px;height:220px;overflow:visible}
+#fx{pointer-events:none;z-index:50}
+/* kinetic type */
+#kt{position:absolute;inset:0;pointer-events:none}
+.kt{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;opacity:0}
+.kt .w{display:inline-block}
+.kt .l{display:inline-block;will-change:transform}
+.kt.big{font:900 132px/1 Inter;letter-spacing:-.035em;color:#fff;text-shadow:0 6px 30px #000c}
+.kt.gold{font:900 170px/1 Inter;letter-spacing:-.04em;color:#ffd27a;text-shadow:0 0 30px #ffb547,0 0 90px #ff9d2e99,0 8px 30px #000a}
+.kt.mono{font:800 120px/1 'JetBrains Mono',monospace;letter-spacing:.06em;color:#9ff7e0;text-shadow:0 0 30px #4fd1c5,0 0 80px #4fd1c588}
+.kt.stamp .w{font:900 96px/1 Inter;letter-spacing:.02em;color:#1b1306;background:#e8c68e;padding:18px 34px 14px;border-radius:22px;box-shadow:0 0 50px #e8c68e88,0 20px 50px #000a}
+.kt.green .w{background:#3fbf8f;box-shadow:0 0 50px #3fbf8f88,0 20px 50px #000a}
+.kt em{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;color:#ffd27a;letter-spacing:0}
+/* hud */
+#stepper{position:absolute;top:96px;left:60px;right:60px;display:flex;gap:12px;justify-content:center}
+.st{font:700 22px/1 'JetBrains Mono',monospace;letter-spacing:.06em;padding:13px 16px;border-radius:30px;border:1.5px solid #61938a66;color:#8fb3ae;background:#0d1a1b99;white-space:nowrap}
+.st.on{border-color:#e8c68e;color:#1b1306;background:#e8c68e;box-shadow:0 0 30px #e8c68e66}
+.st.done{color:#e8c68e;border-color:#e8c68e88}
+#caption{position:absolute;bottom:260px;left:60px;right:60px;text-align:center;font:800 60px/1.2 Inter;color:#f1eee8;text-shadow:0 4px 24px #000}
+#caption span{display:inline-block;margin:0 9px}
+#caption span.on{color:#1b1306;background:#e8c68e;border-radius:12px;padding:0 12px}
+#bar{position:absolute;bottom:170px;left:70px;right:70px;height:6px;border-radius:3px;background:#ffffff1a}
+#bar i{display:block;height:100%;border-radius:3px;background:#e8c68e}
+#bubble{position:absolute;left:0;top:0;opacity:0;transform-origin:20% 100%;z-index:70;font:900 64px/1 Inter;color:#1b1306;background:#fff4dc;padding:26px 34px;border-radius:40px 40px 40px 8px;box-shadow:0 0 40px #ffd27a88,0 20px 50px #000a;white-space:nowrap}
+#bubble em{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;color:#c2701a}
+.note-txt{transition:none}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#cellTag{position:absolute;left:0;right:0;top:1330px;text-align:center;opacity:0}
+#cellTag span{font:700 32px/1 'JetBrains Mono',monospace;letter-spacing:.06em;color:#9fe0c9;background:#0d1a1bdd;border:2px solid #4fd1c566;padding:14px 22px;border-radius:14px}
+/* CTA */
+#cta{position:absolute;left:70px;right:70px;top:720px;opacity:0}
+#cta .card{border-radius:48px;background:linear-gradient(160deg,#16292bf2,#0c1617f2);border:3px solid #e8c68e99;box-shadow:0 0 80px #e8c68e33,0 40px 120px #000c;padding:60px 50px 120px;position:relative;text-align:center}
+#cta .av{position:absolute;left:40px;top:70px;width:220px;height:240px}
+#cta .k{font:700 28px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#e8c68e}
+#cta .h{font:900 84px/1.05 Inter;letter-spacing:-.03em;margin:18px 0 0}
+#cta .h em{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;color:#ffd27a}
+#cta .btn{position:absolute;left:50px;right:50px;bottom:-60px;height:130px;border-radius:65px;background:linear-gradient(180deg,#f0b860,#d98f2f);color:#1b1306;font:900 58px/130px Inter;text-align:center;box-shadow:0 0 60px #f0b86088,0 20px 50px #000a}
+#cta .btn.on{background:linear-gradient(180deg,#59d6a6,#2f9f75);box-shadow:0 0 60px #3fbf8f88,0 20px 50px #000a}
+#cta .tap{position:absolute;left:50%;bottom:-40px;width:96px;height:96px;margin-left:-48px;border-radius:50%;background:#ffffffbb;box-shadow:0 0 0 12px #ffffff44;opacity:0}
+</style></head>
+<body>
+<div id="main" data-composition-id="main" data-start="0" data-duration="24" data-width="1080" data-height="1920">
+ <div id="stage">
+  <div id="bgtex"></div>
+  <canvas id="floor" width="1080" height="1920"></canvas>
+  <div id="world" style="width:1080px;height:1920px">
+   <div class="obj" id="network"><img src="assets/network.png"></div>
+   <div class="obj" id="servers"><img src="assets/servers.png"><div class="tag" style="top:96%">API SERVER</div></div>
+   <div class="obj" id="backup"><img src="assets/servers.png"><div class="tag" style="top:96%">BACKUP</div></div>
+   <div class="obj" id="disk"><img src="assets/disk.png"><div class="tag" style="top:94%">SSD · STORAGE</div></div>
+   <div class="obj" id="phone"><div class="body"><div class="screen"><div class="notch"></div>
+     <div class="app">Notes</div>
+     <div class="note">Buy milk and eggs<br>Call Priya at 6
+       <div class="line" style="width:90%"></div><div class="line" style="width:70%"></div><div class="line" style="width:80%"></div></div>
+     <div class="ripple"></div><div class="save">Save</div><div class="finger"></div>
+     <div class="toast"><b>✓</b>Saved</div></div></div></div>
+   <div class="obj" id="json"><div class="card"><div class="hd">JSON</div><div class="br" style="left:-10px">{</div><div class="br" style="right:-10px">}</div>
+     <div class="kv"><span>"note"</span>: "Buy milk…"</div></div></div>
+   <div class="obj" id="badge"><div class="b"><div class="ic">✓</div><div>Who are you?<span class="sub">token → user u_4821</span></div></div></div>
+  </div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="bit"></div>
+  <div id="bubble">Hi! I'm <em>Bit</em></div>
+ </div>
+ <div id="kt"></div>
+ <div id="cellTag"><span>SSD CELL · trapped charge = 1</span></div>
+ <div id="cta"><div class="card">
+   <div class="k">PART 2 · COMING UP</div>
+   <div class="h">What if Wi-Fi dies <em>mid-save?</em></div>
+   <div class="btn">Follow</div><div class="tap"></div></div></div>
+ <div id="stepper"></div>
+ <div id="caption"></div><div id="bar"><i></i></div><div id="flash"></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script type="module" src="render.mjs"></script>
+</body></html>

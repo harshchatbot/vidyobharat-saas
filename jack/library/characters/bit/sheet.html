@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b1416;font-family:Inter,system-ui;color:#f1eee8;width:1800px}
+h1{font:900 64px Inter;margin:40px 60px 0}h1 em{font-family:'Instrument Serif',Georgia;font-weight:400;color:#ffd27a}
+p{margin:8px 60px 30px;font:500 26px Inter;color:#8fb3ae}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;padding:0 60px 60px}
+.c{background:radial-gradient(circle at 50% 40%,#1f4446,#0f2022);border:2px solid #61938a55;border-radius:30px;height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.c div{filter:drop-shadow(0 0 24px #ffb54788)}.c span{font:700 24px 'JetBrains Mono',monospace;color:#e8c68e;margin-top:14px;letter-spacing:.1em}
+.solo{position:absolute;left:0;top:0;width:200px;height:220px}
+</style></head><body><h1>Bit · <em>JACK mascot</em> v1</h1><p>Moods, props and poses. Voice: Kokoro am_fenrir +16% pitch (formant preserved). First person narrator.</p>
+<div class="g" id="g"></div><div class="solo" id="solo"></div>
+<script type="module">
+import {mountBit,poseBit} from './bit.mjs';
+const items=[['neutral',{}],['smile',{}],['grin',{}],['o',{}],['wink',{}],['sad',{}],['think',{}],['love',{}],['talking',{mood:'smile',talk:.8}],['waving',{mood:'grin',wave:true}],['locked (TLS)',{mood:'smile',lock:1}],['label: 200',{mood:'grin',label:'200'}]];
+for(const [n,o] of items){const c=document.createElement('div');c.className='c';const h=document.createElement('div');c.append(h);const s=document.createElement('span');s.textContent=n.toUpperCase();c.append(s);g.append(c);
+ const b=mountBit(h);poseBit(b,0.3,{mood:n.split(' ')[0],...o});}
+window.solo=(mood,extra={})=>{const b=mountBit(document.getElementById('solo'));poseBit(b,0.3,{mood,...extra});};
+window.ready=1;
+</script></body></html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif}
+.scene{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+img.s{position:absolute;display:block}
+.chr{position:absolute;width:300px;height:460px;transform-origin:0 0}
+.bitbox{position:absolute;width:200px;height:220px;transform-origin:100px 110px}
+.bubble{position:absolute;padding:14px 26px;border-radius:30px;background:#fff;border:6px solid #222;font:900 52px/1 Inter;color:#e53935;white-space:nowrap;opacity:0;transform-origin:50% 100%}
+.chip{position:absolute;padding:14px 26px;border-radius:26px;background:#1d1433e6;border:4px solid #ffd166;color:#fff;font:900 46px/1 Inter;white-space:nowrap}
+.ttl{position:absolute;left:40px;right:40px;text-align:center;font:900 84px/1.05 Inter;color:#fff;text-shadow:0 0 30px #5ff2d8aa,0 6px 0 #0b3b3a}
+.lbl{position:absolute;font:800 34px/1 Inter;color:#fff;background:#0d2a3acc;border:3px solid #5ff2d8;border-radius:16px;padding:8px 14px;white-space:nowrap}
+#cap{left:40px;right:40px;top:1450px;text-align:center;font:900 64px/1.2 Inter;color:#fff;text-shadow:0 4px 0 #2e2252}
+#cap span{display:inline-block;margin:0 9px;transform-origin:50% 80%}
+#who{left:0;right:0;top:1395px;text-align:center;font:800 32px/1 Inter;letter-spacing:.18em}
+#flash{inset:0;background:#fff;opacity:0}
+/* street */
+#world{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#bg{position:absolute;inset:0}
+#sky{left:-400px;right:-400px;top:-200px;height:1300px;background:linear-gradient(#3b2a6e 0%,#a04f8f 45%,#ff8a5c 78%,#ffc46b 100%)}
+#road{left:-400px;right:-400px;top:1000px;height:540px;background:#4b4656}
+.lane{position:absolute;left:-400px;right:-400px;height:10px;background:repeating-linear-gradient(90deg,#f6e7c8 0 70px,transparent 70px 140px)}
+#walk{left:-400px;right:-400px;top:1540px;bottom:-200px;background:linear-gradient(#d9b693,#c79f7a)}
+#gali{left:-60px;top:560px;width:260px;height:450px;background:linear-gradient(#120c1e,#2a2238);border-left:10px solid #6b4f7a;border-right:10px solid #6b4f7a}
+#poster{left:610px;top:520px;width:200px;height:250px;border-radius:12px;background:linear-gradient(#ff5d8f,#7a3cff);border:6px solid #fff;color:#fff;text-align:center;font:900 40px/1.05 Inter;padding-top:40px;transform:rotate(3deg)}
+#clock{left:60px;top:240px;padding:16px 28px;border-radius:24px;background:#140c26e6;border:5px solid #ff5d6b;color:#fff;font:900 64px/1 'JetBrains Mono',monospace}
+/* phone map */
+#pmap{inset:0;opacity:0;background:radial-gradient(circle at 50% 40%,#ffd6a5,#b98ad8)}
+#pbody{left:150px;top:230px;width:780px;height:1280px;border-radius:84px;background:#221a33;padding:24px;box-shadow:0 40px 80px #0007}
+#pscr{width:100%;height:100%;border-radius:64px;background:#eef2f5;overflow:hidden;position:relative}
+/* space */
+#space{opacity:0}
+#cv{position:absolute;inset:0}
+#indiaImg{position:absolute;left:0;top:0;width:1000px;transform-origin:0 0}
+/* top-down */
+#td{opacity:0;background:#e9eef0}
+#tdw{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px}
+/* world map + berlin */
+#wm{opacity:0;background:#0e4f6b}
+#wmw{position:absolute;left:0;top:0;width:2000px;height:788px;transform-origin:0 0}
+#berlin{opacity:0}
+#arrive{opacity:0}
+#tip{left:60px;right:60px;top:260px;opacity:0;border-radius:50px;background:#fffdf6;box-shadow:0 30px 60px #0006;padding:40px}
+#endcard{inset:0;opacity:0;background:linear-gradient(#ffd6a5,#f3b5d8 60%,#b9a7f2)}
+#endT{left:0;right:0;top:600px;text-align:center;font:900 120px/1 Inter;color:#4b2e7a;letter-spacing:-.03em}
+#endS{left:0;right:0;top:760px;text-align:center;font:800 54px/1.3 Inter;color:#6b4fa8}
+#endH{left:0;right:0;top:960px;text-align:center;font:800 42px/1 Inter;color:#fff}
+#endH b{background:#6b4fa8;border-radius:40px;padding:20px 40px;display:inline-block}
+#call{left:90px;right:90px;top:240px;height:200px;border-radius:100px;background:#111c;backdrop-filter:blur(6px);border:4px solid #3ddc84;display:flex;align-items:center;gap:30px;padding:0 30px;opacity:0;transform-origin:50% 0}
+#call .nm{font:900 58px/1 Inter;color:#fff}#call .sub{font:700 32px/1.4 Inter;color:#9fe8bf}
+#av{width:150px;height:150px;border-radius:50%;overflow:hidden;flex:none;background:#ffcf8a}
+#btns{margin-left:auto;display:flex;gap:18px}#btns div{width:96px;height:96px;border-radius:50%;font:900 46px/96px 'Noto Color Emoji';text-align:center}
+#biry{left:640px;top:520px;font:200px/1 'Noto Color Emoji';opacity:0}
+#steam{left:690px;top:430px;font:90px/1 'Noto Color Emoji';opacity:0}
+#tease{left:60px;right:60px;top:600px;text-align:center;opacity:0}
+#tease .big{display:inline-block;background:#1d1433ee;border:6px solid #ffd166;border-radius:40px;padding:26px 44px;font:900 92px/1 Inter;color:#ffd166}
+#endcard{inset:0;opacity:0;background:linear-gradient(#ffd6a5,#f3b5d8 60%,#b9a7f2)}
+#endA{left:0;right:0;top:420px;text-align:center;font:800 56px/1 Inter;color:#6b4fa8}
+#endT{left:0;right:0;top:520px;text-align:center;font:900 150px/1 Inter;color:#4b2e7a;letter-spacing:-.03em}
+#endS{left:0;right:0;top:700px;text-align:center;font:800 62px/1.25 Inter;color:#6b4fa8}
+#endH{left:0;right:0;top:1000px;text-align:center;font:800 44px/1 Inter;color:#fff}
+#endH b{background:#6b4fa8;border-radius:40px;padding:22px 40px;display:inline-block}
+</style></head>
+<body><div id="stage">
+<div class="scene" id="street"><div id="world">
+ <div id="bg">
+  <div class="abs" id="sky"></div>
+  <div class="abs" id="sunset" style="left:640px;top:520px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#fff1b8,#ffb36b 55%,#ffb36b00 70%)"></div>
+  <div class="abs" id="tower" style="left:860px;top:250px;width:150px;height:315px"></div>
+  <img class="s" src="a/office_tower.png" style="left:700px;top:300px;width:300px;filter:saturate(.6) brightness(.75)">
+  <div class="abs" id="palace" style="left:120px;top:330px;width:560px;height:654px"></div>
+  <div class="abs" id="gali"><div class="abs" style="left:90px;top:40px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#ffe6a0,#ffe6a000 70%)"></div><div class="abs" id="cow" style="left:30px;top:250px;width:200px;height:150px"></div></div>
+  <img class="s" src="a/apartment.png" style="left:780px;top:520px;width:330px;filter:saturate(.7) brightness(.85)">
+  <div class="abs" id="poster">LIVE<br>CONCERT<br><span style="font-size:56px;color:#fff;text-shadow:0 3px 0 #4a1a6b,0 0 12px #4a1a6b">7 PM</span></div>
+  <img class="s" src="a/streetlight.png" style="left:620px;top:650px;width:150px">
+  <img class="s" src="a/tree.png" style="left:560px;top:700px;width:200px">
+  <div class="abs" id="road"></div>
+  <div class="lane" style="top:1150px"></div><div class="lane" style="top:1330px"></div>
+  <div id="traffic"></div>
+  <div class="abs" id="walk"></div>
+  <img class="s" id="extra1" src="a/person_on_phone.png" style="left:860px;top:1440px;width:200px">
+  <img class="s" id="extra2" src="a/person.png" style="left:-40px;top:1460px;width:190px">
+ </div>
+ <div id="fg">
+  <div class="abs" id="redline" style="left:220px;top:1490px;width:640px;height:26px;border-radius:13px;background:#e53935;box-shadow:0 0 40px #ff3b3b;opacity:0"></div>
+  
+  <div class="chr" id="harsh"></div>
+  <div class="abs" id="scoot" style="left:250px;top:1220px;width:560px;height:300px"></div>
+ </div>
+ <div id="bubbles"></div>
+</div>
+<div class="abs" id="clock" style="top:470px">6:52 PM</div>
+<div class="abs" id="freezeT" style="left:0;right:0;top:420px;text-align:center;font:900 64px/1 Inter;color:#fff;text-shadow:0 0 30px #5ff2d8;opacity:0"><span style="background:#0d2a3ae6;border:4px solid #5ff2d8;border-radius:24px;padding:14px 28px">⏸ RUKO!</span></div>
+</div>
+<div class="abs" id="biry">🍛</div><div class="abs" id="steam">💨</div>
+<div class="abs" id="call"><div id="av"><svg viewBox="0 0 150 150" width="150" height="150"><rect width="150" height="150" fill="#ffcf8a"/>
+<ellipse cx="75" cy="160" rx="62" ry="40" fill="#3b6fd6"/><path d="M40 150 l20 -30 l15 14 l15 -14 l20 30" fill="#e8eef9" opacity=".9"/>
+<ellipse cx="75" cy="80" rx="40" ry="46" fill="#c98b5e"/>
+<path d="M37 86 q2 44 38 46 q36 -2 38 -46 q-6 20 -38 22 q-32 -2 -38 -22z" fill="#2a1a12"/>
+<path d="M38 54 q37 -34 74 0 q-2 -12 -37 -14 q-35 2 -37 14z" fill="#fff"/><rect x="38" y="46" width="74" height="12" rx="6" fill="#fff"/>
+<ellipse cx="60" cy="78" rx="5" ry="6" fill="#1b1b1b"/><ellipse cx="90" cy="78" rx="5" ry="6" fill="#1b1b1b"/>
+<path d="M52 68 q8 -5 15 0 M83 68 q8 -5 15 0" stroke="#2a1a12" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path id="sMouth" d="M62 104 q13 12 26 0" stroke="#fff" stroke-width="6" fill="#7a2a2a" stroke-linecap="round"/></svg></div><div><div class="nm">Sallu</div><div class="sub" id="callSub">Hyderabad · calling…</div></div>
+ <div id="btns"><div style="background:#e53935">📵</div><div style="background:#3ddc84">📞</div></div></div>
+<div class="abs" id="tease"><span class="big">AAJ SHAAM 7 PM</span></div>
+<div class="abs" id="endcard"><div class="abs" id="endA">Aaj ki Reel</div><div class="abs" id="endT">7 PM</div><div class="abs" id="endS">Google Maps ko<br>traffic kaise pata chalta hai?</div><div class="abs" id="endH"><b>@thetechnologyfiction</b></div></div>
+<div class="bitbox" id="bit"></div>
+<div class="abs" id="flash"></div>
+<div class="abs" id="who"></div>
+<div class="abs" id="cap"></div>
+</div>
+<script type="module">
+import { mountHarsh, poseHarsh } from './harsh.mjs';
+import { mountBit, poseBit } from './bit.mjs';
+import { A } from './assets.mjs';
+const TL = await (await fetch('timeline.json')).json();
+const FPS = TL.fps, D = TL.duration;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2; };
+const outBack = x => { x = clamp(x); const c = 1.7; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
+const seg = (t,a,b) => clamp((t-a)/(b-a));
+const lerp = (a,b,u) => a + (b-a)*u;
+function track(keys, t) {
+  if (t <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 0; i < keys.length-1; i++) { const a = keys[i], b = keys[i+1];
+    if (t <= b[0]) { const u = ease((t-a[0])/(b[0]-a[0])); return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u); } }
+  return keys.at(-1).slice(1);
+}
+const L = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const S = id => L[id].start, E = id => L[id].end, M = (id, f) => S(id) + (E(id) - S(id))*f;
+const talk = (who, t) => TL.env[who][Math.floor(t*FPS)] ?? 0;
+$('palace').innerHTML = A.pink_palace.replace('width="600" height="700"', 'width="560" height="654"');
+$('tower').innerHTML = A.mobile_tower.replace('width="200" height="420"', 'width="150" height="315"');
+$('cow').innerHTML = A.cow.replace('width="320" height="240"', 'width="200" height="150"');
+$('scoot').innerHTML = A.scooter_ride;
+const H = mountHarsh($('harsh')), B = mountBit($('bit'));
+const FREEZE = [S('b05_tease') - .35, E('b05_tease') + .4];
+const LANES = [[1040, .72, 1], [1180, .86, -1], [1340, 1, 1]];
+const VEH = [['car', 0, 300], ['bus', 0, 520], ['auto_rickshaw', 0, 240], ['car', 1, 330], ['motorbike', 1, 230], ['auto_rickshaw', 1, 270], ['bus', 1, 560],
+  ['motorbike', 2, 250], ['car', 2, 360]];
+$('traffic').innerHTML = VEH.map(v => v[0] === 'motorbike' ? `<div class="abs veh" style="width:${v[2]}px;height:${v[2]*220/360}px">${A.motorbike.replace('width="360" height="220"', `width="${v[2]}" height="${v[2]*220/360}"`)}</div>`
+  : `<img class="s veh" src="a/${v[0]}.png" style="width:${v[2]}px">`).join('');
+const vehEls = [...$('traffic').children];
+const HORNS = [[E('s01_call') + .05, 'PAWW!', 640, 960], [E('h02_jam') + .05, 'PEEP PEEP!', 120, 1000]];
+$('bubbles').innerHTML = HORNS.map(h => `<div class="bubble" style="left:${h[2]}px;top:${h[3]}px">${h[1]}</div>`).join('');
+const bubEls = [...$('bubbles').children];
+const HX = 390, HY = 1010, HS = 1.0;
+function street(t) {
+  const frozen = t > FREEZE[0] && t < FREEZE[1];
+  const fz = seg(t, FREEZE[0], FREEZE[0] + .25)*(1 - seg(t, FREEZE[1] - .3, FREEZE[1]));
+  $('bg').style.filter = fz > 0 ? `grayscale(${fz}) brightness(${1 - .25*fz}) contrast(${1 + .1*fz})` : '';
+  $('freezeT').style.opacity = 0;
+  // traffic crawls (jam): tiny creep + engine shake, stops while frozen
+  const tt = frozen ? FREEZE[0] : t > FREEZE[1] ? t - (FREEZE[1] - FREEZE[0]) : t;
+  VEH.forEach((v, i) => { const [y, sc, dir] = LANES[v[1]]; const n = VEH.filter(w => w[1] === v[1]); const k = n.indexOf(v);
+    const x = -260 + k*(1500/n.length) + dir*(tt*14 % 40) + (v[1] === 2 ? (k === 0 ? -260 : 780) : 0);
+    const el = vehEls[i], w = v[2]*sc, h = el.tagName === 'IMG' ? 0 : w*220/360;
+    el.style.left = x + 'px'; el.style.top = (y - (el.tagName === 'IMG' ? w*(v[0] === 'bus' ? .5 : v[0] === 'car' ? .55 : .83) : h) + (frozen ? 0 : 1.5*Math.sin(t*30 + i))) + 'px';
+    el.style.width = w + 'px'; el.style.transform = dir < 0 ? 'scaleX(-1)' : ''; });
+  bubEls.forEach((b, i) => { const h = HORNS[i], u = seg(t, h[0], h[0] + .15), o = u*(1 - seg(t, h[0] + .7, h[0] + .9));
+    b.style.opacity = o; b.style.transform = `scale(${outBack(u)}) rotate(${(i%2 ? 5 : -5) + 3*Math.sin(t*20)}deg)`; });
+
+  // camera
+  const cam = track([[0, 540, 1150, 1.15], [S('h02_jam'), 560, 1180, 1.3], [E('h02_jam'), 560, 1180, 1.3], [S('s03_maps'), 540, 1120, 1.15],
+    [S('h04_doubt'), 560, 1170, 1.45], [E('h04_doubt'), 560, 1170, 1.5], [S('b05_tease'), 560, 1100, 1.2], [D, 560, 1100, 1.2]], t);
+  const [cx, cy, sc] = cam;
+  $('world').style.transform = `translate(${540 - cx*sc}px, ${960 - cy*sc}px) scale(${sc})`;
+  const ride = frozen ? 0 : 1.2*Math.sin(t*26);
+  $('harsh').style.cssText += `;left:${HX}px;top:${HY + ride}px;transform:scale(${HS})`;
+  $('scoot').style.top = (1220 + ride) + 'px';
+  const h = { mood: 'worried', look: [6, -4], talk: talk('harsh', t), glasses: 0, bounce: .4 };
+  if (t < S('h02_jam')) { h.mood = t < .9 ? 'shocked' : 'worried'; h.look = [0, -6]; }
+  else if (t < S('s03_maps')) h.mood = 'scared';
+  else if (t < S('h04_doubt')) { h.mood = 'think'; h.look = [-5, -6]; }
+  else if (t < S('b05_tease') - .3) { h.mood = 'think'; h.look = [6, -3]; }
+  else if (t < S('s06_gag')) { h.mood = 'shocked'; h.look = [7, -5]; }
+  else { h.mood = 'laugh'; h.look = [0, -4]; }
+  poseHarsh(H, t, h);
+  $('clock').textContent = t < 8 ? '6:52 PM' : '6:53 PM'; $('clock').style.opacity = 1;
+  $('clock').style.transform = `scale(${1 + .08*Math.max(0, Math.sin(t*6))*(t < 2 ? 1 : 0)})`;
+}
+// ---------- call card (Sallu) ----------
+const OUTRO = TL.outro;
+function call(t) {
+  const on = seg(t, 0, .25)*(1 - seg(t, FREEZE[0] - .2, FREEZE[0]))
+           + seg(t, S('s06_gag') - .25, S('s06_gag'))*(1 - seg(t, OUTRO - .1, OUTRO + .1));
+  const ring = t < S('s01_call') ? Math.sin(t*40)*4 : 0;
+  const sp = talk('sallu', t);
+  $('call').style.opacity = clamp(on);
+  $('call').style.transform = `scale(${(.9 + .1*outBack(seg(t, 0, .3)))*(1 + .05*sp)}) rotate(${ring + (t > S('s06_gag') ? 2*Math.sin(t*18)*sp : 0)}deg)`;
+  $('callSub').textContent = t < S('s01_call') + .1 ? 'Hyderabad · calling…' : 'on call · 0:' + String(Math.floor(t)).padStart(2, '0');
+  $('btns').style.opacity = t < S('s01_call') + .1 ? 1 : 0;
+  $('sMouth').setAttribute('d', `M62 104 q13 ${8 + 16*sp} 26 0`);
+  const b = seg(t, S('s06_gag') + .4, S('s06_gag') + .8)*(1 - seg(t, OUTRO - .1, OUTRO + .1));
+  $('biry').style.opacity = b; $('biry').style.transform = `scale(${outBack(b)}) rotate(${-6 + 3*Math.sin(t*4)}deg)`;
+  $('steam').style.opacity = b*(.4 + .4*Math.sin(t*5)); $('steam').style.transform = `translateY(${-20*((t*1.2) % 1)}px)`;
+}
+// ---------- Bit tease ----------
+function bit(t) {
+  let v = 0, x = 820, y = 760, s = 1, mood = 'wink', wave = false;
+  if (t >= FREEZE[0] && t < OUTRO + .3) {
+    const u = outBack(seg(t, FREEZE[0], FREEZE[0] + .5)); v = 1;
+    x = lerp(760, 790, u); y = lerp(1100, 900, u); s = lerp(.15, 1.45, u);
+    mood = t < M('b05_tease', .5) ? 'wink' : t < S('s06_gag') ? 'proud' : 'o'; wave = t < S('b05_tease') + .7;
+    if (t > S('s06_gag')) { x = 880; y = 900; s = 1.1; }
+  } else if (t >= OUTRO + .3) { v = 1; x = 540; y = 1350; s = 1.2; mood = 'love'; wave = true; }
+  y += 10*Math.sin(t*3);
+  $('bit').style.cssText = `left:${x-100}px;top:${y-110}px;opacity:${v};transform:scale(${s});filter:drop-shadow(0 0 24px #ffe08a)`;
+  poseBit(B, t, { mood, wave, look: [-6, 4], talk: talk('bit', t) });
+}
+// ---------- captions ----------
+const capEl = $('cap'), whoEl = $('who');
+const WC = { bit: ['BIT', '#ffd166'], harsh: ['HARSH', '#ffc6d9'], sallu: ['SALLU', '#9fe8bf'] };
+function caption(t) {
+  const l = TL.lines.find(l => t >= l.start - .05 && t <= l.end + .25);
+  if (!l) { capEl.innerHTML = ''; whoEl.textContent = ''; return; }
+  const words = l.caption.split(' '), w = words.map(x => x.length + 2), tot = w.reduce((a,b)=>a+b,0);
+  let acc = 0; const times = w.map(x => { const s = l.start + (l.end-l.start)*acc/tot; acc += x; return s; });
+  let k = times.findLastIndex(s => s <= t); if (k < 0) k = 0;
+  const gStart = Math.floor(k/3)*3, grp = words.slice(gStart, gStart+3);
+  capEl.innerHTML = '<div style="display:inline-block;background:#2e2252cc;border-radius:34px;padding:14px 26px 20px">' + grp.map((x,j) => { const idx = gStart+j, on = idx === k, past = idx < k, age = t - times[idx];
+    const sc = on ? 1 + .14*Math.exp(-age*8) : 1; const col = on ? WC[l.who][1] : past ? '#fff' : '#ffffff88';
+    return `<span style="color:${col};transform:scale(${sc})">${x}</span>`; }).join(' ') + '</div>';
+  whoEl.innerHTML = `<span style="background:#2e2252;padding:8px 18px;border-radius:14px">${WC[l.who][0]}</span>`; whoEl.style.color = WC[l.who][1];
+}
+function draw(t) {
+  street(t); call(t); bit(t);
+  const te = seg(t, M('b05_tease', .35), M('b05_tease', .55))*(1 - seg(t, S('s06_gag') - .2, S('s06_gag')));
+  $('tease').style.opacity = te; $('tease').style.transform = `scale(${outBack(te)}) rotate(-2deg)`;
+  let f = .9*(1 - Math.abs(t - FREEZE[0])/.1); f = Math.max(f, .7*(1 - Math.abs(t - OUTRO)/.12));
+  $('flash').style.opacity = clamp(f)*.75;
+  const ec = seg(t, OUTRO, OUTRO + .12);
+  $('street').style.visibility = ec >= 1 ? 'hidden' : 'visible'; $('call').style.visibility = ec > 0 ? 'hidden' : 'visible';
+  $('endcard').style.opacity = ec; $('endT').style.transform = `scale(${outBack(ec)})`;
+  caption(t);
+}
+window.__draw = draw; window.__D = D; window.__FPS = FPS;
+draw(0); window.__ready = true;
+</script>
+</body></html>

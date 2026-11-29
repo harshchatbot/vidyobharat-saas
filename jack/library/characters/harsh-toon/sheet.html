@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#2a2622;font-family:Arial,sans-serif;color:#f3e9da;padding:20px;width:1760px}
+h1{margin:0 0 12px;font-size:26px}.row{display:flex;flex-wrap:wrap;gap:14px}
+.cell{position:relative;width:330px;height:560px;background:#d9cbb4;border-radius:14px;overflow:hidden}
+.cell .host{position:absolute;left:0;top:10px;transform-origin:0 0;transform:scale(.366)}
+.tag{position:absolute;left:10px;top:8px;background:#fff;color:#111;font-weight:800;padding:3px 8px;border:3px solid #111;border-radius:6px;font-size:14px;z-index:5}
+.ref{width:330px;height:560px;object-fit:contain;background:#fff;border-radius:14px}
+</style></head><body>
+<h1>Harsh (official toon) rig check</h1>
+<div class="row" id="row"><img class="ref" src="turn/part_00.png"></div>
+<script type="module">
+import { mountHarshToon, poseHarshToon } from './harsh_toon_rig.mjs';
+const C = [['smile','down'],['grin','present'],['wink','wave'],['laugh','down'],['shocked','down'],['worried','down'],['angry','down'],['strain','hands_up',1],['think','down'],['cool','thumbs',0,'eyes'],['neutral','down'],['smile','down',0,'hair',0.7]];
+const row = document.getElementById('row');
+for (const [mood, arms, shake=0, glasses='hair', talk=0] of C) {
+  const c = document.createElement('div'); c.className='cell'; c.innerHTML = `<div class="tag">${mood} · ${arms}${talk?' · talk':''}</div><div class="host"></div>`; row.appendChild(c);
+  const h = mountHarshToon(c.querySelector('.host'), './parts/'); poseHarshToon(h, 0.9, { mood, arms, shake, glasses, talk, bounce:0 });
+}
+const imgs=[...document.images]; await Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
+window.READY = true;
+</script></body></html>

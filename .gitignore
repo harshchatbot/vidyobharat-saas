@@ -92,3 +92,6 @@ apps/music-lab/.venv-ai/
 # Rangmanch Music Studio — private user uploads and generated audio
 /apps/api/data/music_studio/
 apps/music-lab/.venv-separation/
+
+# JACK: rendered videos stay out of Git (listed in jack/ASSETS-MANIFEST.json)
+jack/**/*.mp4

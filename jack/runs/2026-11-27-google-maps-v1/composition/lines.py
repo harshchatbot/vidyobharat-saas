@@ -1,0 +1,20 @@
+# id, who, caption (Roman), voice text (Devanagari)
+LINES = [
+ ('h01_jam','harsh','Concert 7 baje... aur aage poora jam!','कॉन्सर्ट सात बजे... और आगे पूरा जाम!'),
+ ('r02_gali','riya','Maps bol raha hai... left wali gali.','मैप्स बोल रहा है... लेफ़्ट वाली गली।'),
+ ('h03_doubt','harsh','Gali?! Maps ko kaise pata, aage jam hai?','गली?! मैप्स को कैसे पता, आगे जाम है?'),
+ ('b04_ask','bit','Kabhi socha hai... Maps ko yeh sab pata kaise chalta hai?','कभी सोचा है... मैप्स को ये सब पता कैसे चलता है?'),
+ ('h05_no','harsh','Umm... nahi toh!','अम्म... नहीं तो!'),
+ ('b06_up','bit','Chalo... upar chalte hain!','चलो... ऊपर चलते हैं!'),
+ ('b07_sat','bit','Bees hazaar km upar... GPS satellites.','बीस हज़ार किलोमीटर ऊपर... जीपीएस सैटेलाइट्स।'),
+ ('b08_time','bit','Yeh har pal time ka signal bhejte hain.','ये हर पल, टाइम का सिग्नल भेजते हैं।'),
+ ('b09_dist','bit','Signal kitni der mein aaya... usse doori pata chalti hai.','सिग्नल कितनी देर में आया... उससे दूरी पता चलती है।'),
+ ('b10_found','bit','Chaar satellite... aur tum mil gaye! Yahan!','चार सैटेलाइट... और तुम मिल गए! यहाँ!'),
+ ('b11_phones','bit','Ab traffic... sabke phone, bina naam ke, apni speed batate hain.','अब ट्रैफ़िक... सबके फ़ोन, बिना नाम के, अपनी स्पीड बताते हैं।'),
+ ('b12_red','bit','Phone dheere chale? Sadak laal!','फ़ोन धीरे चले? सड़क लाल!'),
+ ('h13_redline','harsh','Matlab... main bhi kisi ki red line hoon?!','मतलब... मैं भी किसी की रेड लाइन हूँ?!'),
+ ('b14_berlin','bit','Haan! Berlin mein ek banda 99 phone thele mein le gaya... khaali sadak laal!','हाँ! बर्लिन में एक बंदा, निन्यानवे फ़ोन ठेले में ले गया... खाली सड़क लाल!'),
+ ('r15_made','riya','Pahunch gaye! Do minute baaki!','पहुँच गए! दो मिनट बाक़ी!'),
+ ('b16_tip','bit','Chhoti si tip... trip se pehle offline map download karo. GPS bina internet bhi chalta hai!','छोटी सी टिप... ट्रिप से पहले, ऑफ़लाइन मैप डाउनलोड करो। जीपीएस बिना इंटरनेट भी चलता है!'),
+ ('h17_cta','harsh','Aise aur raaz ke liye... follow karo!','ऐसे और राज़ के लिए... फ़ॉलो करो!'),
+]

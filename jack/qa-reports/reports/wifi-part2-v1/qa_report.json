@@ -1,0 +1,368 @@
+{
+ "meta": {
+  "name": "2026-11-27-wifi-part2-v1",
+  "video": "/mnt/project-files/jack-runs/2026-11-27-wifi-part2-v1/wifi-part2-v1.mp4",
+  "composition": "wifi",
+  "when": "2026-11-27 16:13",
+  "script": "/mnt/project-files/jack-scripts/wifi-never-back-part2-v1.md",
+  "duration": 57.3,
+  "audio_stats": "Summary:\n\n  Integrated loudness:\n    I:         -14.4 LUFS\n    Threshold: -24.9 LUFS\n\n  Loudness range:\n    LRA:         2.5 LU\n    Threshold: -34.8 LUFS\n    LRA low:   -16.0 LUFS\n    LRA high:  -13.6 LUFS\n\n  True peak:\n    Peak:       -3.4 dBFS",
+  "css_fixes": "rep_wifi/qa_fixes.css",
+  "audio_fixed_video": null
+ },
+ "status": "FAIL",
+ "score": 43,
+ "history": [
+  {
+   "iter": 0,
+   "errors": 1,
+   "warnings": 21,
+   "score": 25,
+   "fixes": [
+    "8 CSS fixes: outline hookT, outline rew, outline who, shift cap, shift hookT, shift notif, shift rew, shift take"
+   ]
+  },
+  {
+   "iter": 1,
+   "errors": 1,
+   "warnings": 17,
+   "score": 37,
+   "fixes": [
+    "reverted cap, hookT (fix caused a new problem)"
+   ]
+  },
+  {
+   "iter": 2,
+   "errors": 1,
+   "warnings": 15,
+   "score": 43,
+   "fixes": []
+  }
+ ],
+ "issues": [
+  {
+   "stage": "script",
+   "severity": "error",
+   "code": "too_long",
+   "what": "Video is 57.3s, limit is 30–45s",
+   "t": null,
+   "t_end": null,
+   "detail": "Cut 12.3s: merge or drop the weakest middle lines, tighten gaps between lines.",
+   "fix": {
+    "type": "rewrite",
+    "cut_seconds": 12.3
+   },
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "too_fast",
+   "what": "Speech rate 4.1 words/s (max 3.6)",
+   "t": null,
+   "t_end": null,
+   "detail": "Shorter lines, more pauses.",
+   "fix": {
+    "type": "rewrite"
+   },
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "12-word phrase (≤8 keeps the voice punchy)",
+   "t": 19.597,
+   "t_end": null,
+   "detail": "phone ke andar ek waiting room mein line lagakar baith jaate hain",
+   "fix": {
+    "type": "rewrite",
+    "line": "q06_outbox"
+   },
+   "box": null,
+   "target": "q06_outbox phone ke an"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "bookish",
+   "what": "Bookish word \"surakshit\" (natural Hinglish: \"safe\")",
+   "t": 33.911,
+   "t_end": null,
+   "detail": "Fikr mat karo! Hum phone ki memory mein surakshit hain. App band karo, phone band karo... hum yahin rahenge.",
+   "fix": {
+    "type": "rewrite",
+    "line": "q09_memory",
+    "replace": [
+     "surakshit",
+     "safe"
+    ]
+   },
+   "box": null,
+   "target": "q09_memorysurakshit"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "bookish",
+   "what": "Bookish word \"सुरक्षित\" (natural Hinglish: \"सेफ़\")",
+   "t": 33.911,
+   "t_end": null,
+   "detail": "Fikr mat karo! Hum phone ki memory mein surakshit hain. App band karo, phone band karo... hum yahin rahenge.",
+   "fix": {
+    "type": "rewrite",
+    "line": "q09_memory",
+    "replace": [
+     "सुरक्षित",
+     "सेफ़"
+    ]
+   },
+   "box": null,
+   "target": "q09_memoryसुरक्षित"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "12-word phrase (≤8 keeps the voice punchy)",
+   "t": 50.374,
+   "t_end": null,
+   "detail": "Par server se tumhari photo Maa ke phone tak kaise pahunchti hai",
+   "fix": {
+    "type": "rewrite",
+    "line": "q14_tease"
+   },
+   "box": null,
+   "target": "q14_teasePar server s"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "facts_no_links",
+   "what": "Facts section has no source links (fine for common knowledge; add links for numbers/records)",
+   "t": null,
+   "t_end": null,
+   "detail": "",
+   "fix": {},
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "unsafe_zone",
+   "what": "Text sits under the Reels/Shorts UI (unsafe zone)",
+   "t": 0.5,
+   "t_end": 4.0,
+   "detail": "Photo bheji...par gayi kahan?",
+   "fix": {
+    "type": "manual",
+    "hint": "auto-fix reverted (caused a new problem)"
+   },
+   "box": {
+    "x": 173,
+    "y": 111,
+    "w": 734,
+    "h": 209
+   },
+   "target": "hookT"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "character_clipped",
+   "what": "Character partly off-screen",
+   "t": 18,
+   "t_end": 19.0,
+   "detail": "31% outside the frame",
+   "fix": {
+    "type": "manual"
+   },
+   "box": {
+    "x": 870,
+    "y": 211,
+    "w": 306,
+    "h": 336
+   },
+   "target": "bit"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "unsafe_zone",
+   "what": "Text sits under the Reels/Shorts UI (unsafe zone) (2× — also at 0:35.5)",
+   "t": 26,
+   "t_end": 28.5,
+   "detail": "darwaaza",
+   "fix": {
+    "type": "manual",
+    "hint": "auto-fix reverted (caused a new problem)"
+   },
+   "box": {
+    "x": 377,
+    "y": 1572,
+    "w": 326,
+    "h": 80
+   },
+   "target": "cap"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "mispronounced",
+   "what": "Voice may not say the script clearly (match 83%)",
+   "t": 46.09,
+   "t_end": 47.059,
+   "detail": "script: घड़ी गई, टिक आ गया! | heard: घरी गई टिका गया",
+   "fix": {
+    "type": "regen-voice",
+    "line": "r12_tick"
+   },
+   "box": null,
+   "target": "r12_tick"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "semantic_mismatch",
+   "what": "Metro carriage has no other passengers",
+   "t": 6.7,
+   "t_end": null,
+   "detail": "Scenes 1-4, 8, 12-15: a metro at afternoon with only Harsh looks empty and unreal",
+   "fix": {
+    "type": "manual",
+    "hint": "add 2-3 library people (real-world-v1 person, person_on_phone, crowd_on_phones) in the background seats"
+   },
+   "box": null,
+   "target": "review:6.7semantic_mismatch"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "semantic_mismatch",
+   "what": "Hook room is bright, script asks for a dim waiting room",
+   "t": 1.8,
+   "t_end": null,
+   "detail": "Cold open should feel stuck/urgent; the room is the same bright pastel as later",
+   "fix": {
+    "type": "manual",
+    "hint": "darken room + vignette for the hook only"
+   },
+   "box": null,
+   "target": "review:1.8semantic_mismatch"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "text_overlap",
+   "what": "Hook title sits on top of the OUTBOX sign and clock",
+   "t": 0.5,
+   "t_end": null,
+   "detail": "'Photo bheji... par gayi kahan?' collides with the sign; also inside the top Reels UI band",
+   "fix": {
+    "type": "manual",
+    "hint": "move the room props down ~150px during the hook or put the title on a dark band"
+   },
+   "box": null,
+   "target": "review:0.5text_overlap"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "text_overlap",
+   "what": "'Network hai?' bubble covers the NETWORK door sign",
+   "t": 28.7,
+   "t_end": null,
+   "detail": "bubble and sign read as one jumble",
+   "fix": {
+    "type": "manual",
+    "hint": "place the bubble left of Bit"
+   },
+   "box": null,
+   "target": "review:28.7text_overlap"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "text_overlap",
+   "what": "Red 'App DELETE = sab gaya!' banner overlaps OUTBOX sign and clock",
+   "t": 40.6,
+   "t_end": null,
+   "detail": "",
+   "fix": {
+    "type": "manual",
+    "hint": "hide sign/clock under the red wash or move the banner lower"
+   },
+   "box": null,
+   "target": "review:40.6text_overlap"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "semantic_mismatch",
+   "what": "'Station aaya' shows an empty outbox room, no pieces rushing out",
+   "t": 44.0,
+   "t_end": null,
+   "detail": "Script: train reaches station, bars return, door flies open, pieces rush out. Frame: empty bench, tiny Bit at the door",
+   "fix": {
+    "type": "manual",
+    "hint": "show the pieces streaming through the door with motion trails"
+   },
+   "box": null,
+   "target": "review:44.0semantic_mismatch"
+  },
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "boring_frame",
+   "what": "Photo-piece labels (Ph, ot, Ma…) are too small to read on a phone",
+   "t": 22.6,
+   "t_end": null,
+   "detail": "26px letters",
+   "fix": {
+    "type": "manual",
+    "hint": "bigger pieces or drop the letters"
+   },
+   "box": null,
+   "target": "review:22.6boring_frame"
+  },
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "semantic_mismatch",
+   "what": "Vault labels 'App band ✓ Phone band ✓' are pale on pale",
+   "t": 36.3,
+   "t_end": null,
+   "detail": "hard to read at phone size",
+   "fix": {
+    "type": "manual",
+    "hint": "darker green text on a white chip"
+   },
+   "box": null,
+   "target": "review:36.3semantic_mismatch"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "fact",
+   "what": "Facts check out",
+   "t": null,
+   "t_end": null,
+   "detail": "Local outbox, retry with growing gaps (exponential backoff), survives app close/restart, lost on uninstall/clear data: all correct for WhatsApp-type apps",
+   "fix": {
+    "type": "manual"
+   },
+   "box": null,
+   "target": "review:Nonefact"
+  }
+ ],
+ "sheets": {
+  "key": [
+   "rep_wifi/review_keyframes_1.jpg",
+   "rep_wifi/review_keyframes_2.jpg"
+  ],
+  "flagged": "rep_wifi/qa_flagged_frames.jpg"
+ }
+}

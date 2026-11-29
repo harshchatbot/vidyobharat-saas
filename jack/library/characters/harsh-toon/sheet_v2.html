@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#2a2622;font-family:Arial,sans-serif;color:#f3e9da;padding:20px;width:1760px}
+h1{margin:0 0 12px;font-size:26px}.row{display:flex;flex-wrap:wrap;gap:14px}
+.cell{position:relative;width:330px;height:560px;background:#d9cbb4;border-radius:14px;overflow:hidden}
+.cell .host{position:absolute;left:32px;top:20px;transform-origin:0 0;transform:scale(.37)}
+.tag{position:absolute;left:10px;top:8px;background:#fff;color:#111;font-weight:800;padding:3px 8px;border:3px solid #111;border-radius:6px;font-size:14px;z-index:5}
+.big{width:680px;height:560px}.big .host{left:-60px;top:-260px;transform:scale(1.0)}
+</style></head><body>
+<h1>Harsh toon rig v2 (built on H1 art)</h1>
+<div class="row" id="row"></div>
+<script type="module">
+import { mountHarshToon2, poseHarshToon2 } from './harsh_toon_rig_v2.mjs';
+const C = [['smile'],['neutral'],['grin'],['laugh'],['wink'],['shocked',0,.8],['worried'],['angry'],['strain',0,1],['think'],['smile',.7],['smile',0,0,true]];
+const row = document.getElementById('row');
+for (const [mood, talk=0, shake=0, blinkT] of C) {
+  const c = document.createElement('div'); c.className='cell'; c.innerHTML = `<div class="tag">${mood}${talk?' · talk':''}${blinkT?' · blink':''}</div><div class="host"></div>`; row.appendChild(c);
+  const h = mountHarshToon2(c.querySelector('.host'), './parts_v2/'); poseHarshToon2(h, blinkT ? 2.95 : 0.9, { mood, talk, shake, bounce:0, tilt:0 });
+}
+for (const mood of ['smile','shocked']) { const c = document.createElement('div'); c.className='cell big'; c.innerHTML = `<div class="tag">close-up ${mood}</div><div class="host"></div>`; row.appendChild(c);
+  const h = mountHarshToon2(c.querySelector('.host'), './parts_v2/'); poseHarshToon2(h, 0.9, { mood, bounce:0, tilt:0 }); }
+const imgs=[...document.images]; await Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
+window.READY = true;
+</script></body></html>

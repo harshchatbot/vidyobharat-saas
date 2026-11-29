@@ -1,0 +1,454 @@
+{
+  "timing": "aligned words",
+  "beats": {
+    "beat_00": {
+      "text": "Open-source AI video is really three",
+      "from_word": 0,
+      "end_word": 6
+    },
+    "beat_01": {
+      "text": "different jobs, not one. Job one: generate clips.",
+      "from_word": 6,
+      "end_word": 14
+    },
+    "beat_02": {
+      "text": "Helios says it makes minute-long video,",
+      "from_word": 14,
+      "end_word": 20
+    },
+    "beat_03": {
+      "text": "but its README measures speed on a single H100 GPU,",
+      "from_word": 20,
+      "end_word": 30
+    },
+    "beat_04": {
+      "text": "so budget for hardware. Job two: edit existing",
+      "from_word": 30,
+      "end_word": 38
+    },
+    "beat_05": {
+      "text": "footage. TokenFlow restyles video from a text prompt,",
+      "from_word": 38,
+      "end_word": 46
+    },
+    "beat_06": {
+      "text": "keeping its motion and layout, without retraining.",
+      "from_word": 46,
+      "end_word": 53
+    },
+    "beat_07": {
+      "text": "Job three: assemble the final cut. HyperFrames",
+      "from_word": 53,
+      "end_word": 60
+    },
+    "beat_08": {
+      "text": "renders HTML, CSS and animation into",
+      "from_word": 60,
+      "end_word": 66
+    },
+    "beat_09": {
+      "text": "deterministic MP4s, Apache licensed.",
+      "from_word": 66,
+      "end_word": 70
+    },
+    "beat_10": {
+      "text": "OpenMontage lets your coding agent script and edit,",
+      "from_word": 70,
+      "end_word": 78
+    },
+    "beat_11": {
+      "text": "under AGPL. Pick one tool per job, check hardware and",
+      "from_word": 78,
+      "end_word": 88
+    },
+    "beat_12": {
+      "text": "license first, and save this for your next video build.",
+      "from_word": 88,
+      "end_word": 98
+    }
+  },
+  "scenes": {
+    "beat_00": {
+      "meaning": "The open-source AI video space looks like one category but is not.",
+      "viewer_takeaway": "There is a simpler way to see this crowded space.",
+      "anchor_quote": "Open-source AI video is really three",
+      "mode": "conceptual_diagram",
+      "subject": "A single dense cloud of glowing repository tiles floating in a dark perspective space",
+      "action": "The tile cloud drifts forward as the camera dollies in",
+      "before_state": "A loose, chaotic cloud of unlabeled tiles",
+      "after_state": "The cloud tightens and pulses, ready to split",
+      "continuity": "Opening shot: deep blue stage with a perspective grid floor and one tangled tile cloud",
+      "evidence_ids": [],
+      "asset_requirement": "none",
+      "fallback": "Kinetic headline 'Open-source AI video' over the grid",
+      "object_id": "job_split",
+      "carry_from": "none",
+      "secondary_subject": "perspective grid floor",
+      "supporting_text": "Open-source AI video",
+      "transition": "cut",
+      "motion": "network",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "hero_title",
+        "transition": "cut",
+        "motion_graphic": "network",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    },
+    "beat_01": {
+      "meaning": "The space splits into three distinct jobs; the first is generating clips.",
+      "viewer_takeaway": "Think in jobs: generate, edit, assemble.",
+      "anchor_quote": "different jobs, not one. Job one: generate clips.",
+      "mode": "workflow",
+      "subject": "Three glowing pillars labelled GENERATE, EDIT, ASSEMBLE rising from the tile cloud",
+      "action": "The cloud splits into three pillars; GENERATE lights up first",
+      "before_state": "One tangled cloud",
+      "after_state": "Three labelled pillars, GENERATE highlighted",
+      "continuity": "Same tile cloud object continues and divides into three pillars",
+      "evidence_ids": [],
+      "asset_requirement": "none",
+      "fallback": "Three-step text row: Generate, Edit, Assemble",
+      "object_id": "job_split",
+      "carry_from": "job_split",
+      "secondary_subject": "highlight on first pillar",
+      "supporting_text": "3 jobs: generate, edit, assemble",
+      "transition": "zoom",
+      "motion": "step_sequence",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "workflow",
+        "transition": "zoom",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    },
+    "beat_02": {
+      "meaning": "Helios is an example of a model that generates long video clips, per its maintainers.",
+      "viewer_takeaway": "Helios is a clip generator that says it can make minute-long video.",
+      "anchor_quote": "Helios says it makes minute-long video,",
+      "mode": "repository_identity",
+      "subject": "A repository card for PKU-YuanGroup/Helios with an abstract film strip extending to the right",
+      "action": "The film strip unrolls along a timeline to a one-minute mark",
+      "before_state": "Empty card slot under the GENERATE pillar",
+      "after_state": "Helios card with a film strip reaching a 1-minute marker labelled as a maintainer claim",
+      "continuity": "New subject introduced under the GENERATE pillar colour",
+      "evidence_ids": [
+        4
+      ],
+      "asset_requirement": "none",
+      "fallback": "Repository name card with an abstract timeline bar",
+      "object_id": "helios_card",
+      "carry_from": "none",
+      "secondary_subject": "abstract film strip timeline",
+      "supporting_text": "Helios: minute-long video (README)",
+      "transition": "cut",
+      "motion": "reveal",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "github_reveal",
+        "transition": "cut",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "missing_unverified"
+    },
+    "beat_03": {
+      "meaning": "The README's speed figure comes from a single data-centre H100 GPU, which is a hardware caveat.",
+      "viewer_takeaway": "Check the hardware behind any speed claim.",
+      "anchor_quote": "but its README measures speed on a single H100 GPU,",
+      "mode": "conceptual_diagram",
+      "subject": "The Helios card connected to an illustrative GPU chip icon tagged H100",
+      "action": "A thin signal line runs from the card into the GPU chip, which glows amber as a caution",
+      "before_state": "Helios card alone",
+      "after_state": "Card linked to an amber H100 chip icon with a caution tag",
+      "continuity": "Helios card stays in place; GPU chip enters from the right",
+      "evidence_ids": [
+        4
+      ],
+      "asset_requirement": "none",
+      "fallback": "Caution tag text: 'Measured on 1x H100'",
+      "object_id": "helios_card",
+      "carry_from": "helios_card",
+      "secondary_subject": "illustrative GPU chip icon",
+      "supporting_text": "Speed measured on one H100 GPU",
+      "transition": "light",
+      "motion": "signal",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "hero_title",
+        "transition": "light",
+        "motion_graphic": "signal",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    },
+    "beat_04": {
+      "meaning": "Budget for hardware, then move to the second job: editing footage you already have.",
+      "viewer_takeaway": "Generation needs GPUs; next is editing.",
+      "anchor_quote": "so budget for hardware. Job two: edit existing",
+      "mode": "workflow",
+      "subject": "The three pillars again, GENERATE dimming and EDIT lighting up",
+      "action": "Camera pans from the first pillar to the second",
+      "before_state": "GENERATE pillar lit",
+      "after_state": "EDIT pillar lit and centred",
+      "continuity": "Return to the three-pillar set used earlier",
+      "evidence_ids": [],
+      "asset_requirement": "none",
+      "fallback": "Text step: 'Job 2: Edit'",
+      "object_id": "job_split",
+      "carry_from": "none",
+      "secondary_subject": "budget caution chip fading out",
+      "supporting_text": "Job 2: edit existing footage",
+      "transition": "whip",
+      "motion": "step_sequence",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "workflow",
+        "transition": "whip",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    },
+    "beat_05": {
+      "meaning": "TokenFlow changes a video's style from a text prompt.",
+      "viewer_takeaway": "TokenFlow edits real footage with a prompt.",
+      "anchor_quote": "footage. TokenFlow restyles video from a text prompt,",
+      "mode": "repository_identity",
+      "subject": "A TokenFlow repository card beside an abstract video frame and a prompt chip",
+      "action": "The prompt chip slides into the frame and the frame's colour palette shifts",
+      "before_state": "Card and neutral grey abstract frame",
+      "after_state": "Same frame restyled in warm colours, labelled 'text prompt'",
+      "continuity": "New subject under the EDIT pillar colour",
+      "evidence_ids": [
+        5
+      ],
+      "asset_requirement": "none",
+      "fallback": "Card with before and after colour swatches",
+      "object_id": "tokenflow_card",
+      "carry_from": "none",
+      "secondary_subject": "prompt chip",
+      "supporting_text": "TokenFlow: restyle with a prompt",
+      "transition": "cut",
+      "motion": "reveal",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "github_reveal",
+        "transition": "cut",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "missing_unverified"
+    },
+    "beat_06": {
+      "meaning": "The edit keeps the original motion and layout and needs no retraining.",
+      "viewer_takeaway": "Consistent edits without training a model.",
+      "anchor_quote": "keeping its motion and layout, without retraining.",
+      "mode": "comparison",
+      "subject": "Side-by-side abstract frames: original and restyled, with matching outline shapes",
+      "action": "Outline guides overlay both frames to show identical layout",
+      "before_state": "Two frames, outlines hidden",
+      "after_state": "Matching outlines visible on both frames plus a 'no retraining' tag",
+      "continuity": "TokenFlow frame from the previous beat splits into a before and after pair",
+      "evidence_ids": [
+        5
+      ],
+      "asset_requirement": "none",
+      "fallback": "Two-column text: Original / Restyled, same layout",
+      "object_id": "tokenflow_card",
+      "carry_from": "tokenflow_card",
+      "secondary_subject": "layout outline guides",
+      "supporting_text": "Same motion and layout, no retraining",
+      "transition": "mask",
+      "motion": "comparison",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "comparison",
+        "transition": "mask",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    },
+    "beat_07": {
+      "meaning": "The third job is assembling the final video, and HyperFrames is introduced for it.",
+      "viewer_takeaway": "Assembly is its own job.",
+      "anchor_quote": "Job three: assemble the final cut. HyperFrames",
+      "mode": "workflow",
+      "subject": "The three pillars with ASSEMBLE lighting up, then a HyperFrames card rising",
+      "action": "Camera tracks to the third pillar; a card rises from its base",
+      "before_state": "EDIT pillar lit",
+      "after_state": "ASSEMBLE lit with HyperFrames card emerging",
+      "continuity": "Return to the three-pillar set",
+      "evidence_ids": [
+        7
+      ],
+      "asset_requirement": "none",
+      "fallback": "Text step: 'Job 3: Assemble'",
+      "object_id": "job_split",
+      "carry_from": "none",
+      "secondary_subject": "HyperFrames card",
+      "supporting_text": "Job 3: assemble the final cut",
+      "transition": "whip",
+      "motion": "step_sequence",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "workflow",
+        "transition": "whip",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    },
+    "beat_08": {
+      "meaning": "HyperFrames takes web building blocks as input.",
+      "viewer_takeaway": "You build the video like a web page.",
+      "anchor_quote": "renders HTML, CSS and animation into",
+      "mode": "workflow",
+      "subject": "Three code-tag tiles labelled HTML, CSS and Animation flowing into a render box",
+      "action": "Tiles slide in sequence into the render box",
+      "before_state": "Empty render box",
+      "after_state": "Render box filled and glowing",
+      "continuity": "Independent shot focused on the render flow",
+      "evidence_ids": [
+        7
+      ],
+      "asset_requirement": "none",
+      "fallback": "Simple left-to-right flow: HTML, CSS, Animation, Render",
+      "object_id": "render_flow",
+      "carry_from": "none",
+      "secondary_subject": "render box",
+      "supporting_text": "HTML + CSS + animation",
+      "transition": "cut",
+      "motion": "step_sequence",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "workflow",
+        "transition": "cut",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    },
+    "beat_09": {
+      "meaning": "The output is a deterministic MP4, and the framework is Apache licensed.",
+      "viewer_takeaway": "Same input, same MP4, permissive license.",
+      "anchor_quote": "deterministic MP4s, Apache licensed.",
+      "mode": "conceptual_diagram",
+      "subject": "The render box outputs an MP4 file tile stamped with an Apache 2.0 badge",
+      "action": "An MP4 tile slides out and a licence badge stamps onto it",
+      "before_state": "Glowing render box",
+      "after_state": "MP4 tile with Apache 2.0 badge",
+      "continuity": "Continues the render flow object",
+      "evidence_ids": [
+        7
+      ],
+      "asset_requirement": "none",
+      "fallback": "MP4 icon and 'Apache 2.0' badge text",
+      "object_id": "render_flow",
+      "carry_from": "render_flow",
+      "secondary_subject": "Apache 2.0 badge",
+      "supporting_text": "Deterministic MP4 \u00b7 Apache 2.0",
+      "transition": "zoom",
+      "motion": "reveal",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "hero_title",
+        "transition": "zoom",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    },
+    "beat_10": {
+      "meaning": "OpenMontage lets a coding agent handle scripting and editing.",
+      "viewer_takeaway": "An agent can run the production steps for you.",
+      "anchor_quote": "OpenMontage lets your coding agent script and edit,",
+      "mode": "repository_identity",
+      "subject": "An OpenMontage card with a small abstract agent node connected to Script and Edit steps",
+      "action": "The agent node lights the Script step, then the Edit step",
+      "before_state": "Card with unlit steps",
+      "after_state": "Card with both steps lit by the agent node",
+      "continuity": "New subject; independent of HyperFrames to avoid implying integration",
+      "evidence_ids": [
+        8
+      ],
+      "asset_requirement": "none",
+      "fallback": "Card with a two-step list: Script, Edit",
+      "object_id": "openmontage_card",
+      "carry_from": "none",
+      "secondary_subject": "abstract agent node",
+      "supporting_text": "OpenMontage: agent scripts and edits",
+      "transition": "cut",
+      "motion": "network",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "github_reveal",
+        "transition": "cut",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "missing_unverified"
+    },
+    "beat_11": {
+      "meaning": "OpenMontage is AGPL licensed; the takeaway begins: one tool per job and check hardware.",
+      "viewer_takeaway": "Licence terms matter; pick one tool per job.",
+      "anchor_quote": "under AGPL. Pick one tool per job, check hardware and",
+      "mode": "comparison",
+      "subject": "A licence tag AGPL on the OpenMontage card, then the three pillars each with one tool card",
+      "action": "AGPL tag appears, then camera pulls back to show all three pillars with one card each",
+      "before_state": "OpenMontage card alone",
+      "after_state": "Wide shot of three pillars, each holding one tool card, with a hardware check icon",
+      "continuity": "OpenMontage card shrinks into the ASSEMBLE pillar",
+      "evidence_ids": [
+        8
+      ],
+      "asset_requirement": "none",
+      "fallback": "Three-column summary: Generate, Edit, Assemble",
+      "object_id": "job_split",
+      "carry_from": "none",
+      "secondary_subject": "AGPL licence tag",
+      "supporting_text": "AGPL \u00b7 one tool per job",
+      "transition": "zoom",
+      "motion": "comparison",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "comparison",
+        "transition": "zoom",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    },
+    "beat_12": {
+      "meaning": "Before choosing, check licence; save the video for later.",
+      "viewer_takeaway": "Check hardware and licence, then save this.",
+      "anchor_quote": "license first, and save this for your next video build.",
+      "mode": "typography",
+      "subject": "A two-item checklist: Hardware, License, followed by a save bookmark icon",
+      "action": "Checkmarks tick in sequence and the bookmark icon pulses",
+      "before_state": "Empty checklist",
+      "after_state": "Both items ticked and bookmark visible",
+      "continuity": "Independent closing shot in the same palette",
+      "evidence_ids": [],
+      "asset_requirement": "none",
+      "fallback": "Text checklist with a bookmark icon",
+      "object_id": "checklist",
+      "carry_from": "none",
+      "secondary_subject": "bookmark icon",
+      "supporting_text": "Check hardware + license. Save this.",
+      "transition": "cut",
+      "motion": "reveal",
+      "execution_status": "planned_not_rendered",
+      "renderer_hint": {
+        "template": "hero_title",
+        "transition": "cut",
+        "motion_graphic": "none",
+        "persistent_objects_executed": false
+      },
+      "asset_status": "procedural_candidate"
+    }
+  }
+}
