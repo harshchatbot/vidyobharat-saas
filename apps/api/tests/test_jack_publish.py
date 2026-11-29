@@ -13,6 +13,7 @@ import httpx
 import pytest
 
 from app.services.jack_publish import cli, post_pack
+from app.services.jack_publish import facebook as fb_mod
 from app.services.jack_publish import instagram as ig_mod
 from app.services.jack_publish import youtube as yt_mod
 from app.services.jack_publish.models import IST, PlatformState, parse_slot
@@ -71,12 +72,26 @@ class FakeMeta:
         self.container_status = "FINISHED"
         self.fail_url_upload = False
         self.yt_body: dict[str, Any] = {}
+        self.fb_publishing = "complete"
+        self.fb_fail_url_upload = False
 
     def handler(self, req: httpx.Request) -> httpx.Response:
         url, path = str(req.url), req.url.path
         form = dict(httpx.QueryParams(req.content.decode())) if req.method == "POST" and req.headers.get(
             "content-type", "").startswith("application/x-www-form") else {}
         self.calls.append((req.method, path, form))
+        if path.endswith("/PAGE1/video_reels") and req.method == "POST":
+            if form.get("upload_phase") == "start":
+                return httpx.Response(200, json={"video_id": "FBV1", "upload_url": "https://rupload.facebook.com/x"})
+            return httpx.Response(200, json={"success": True})
+        if "rupload.facebook.com/video-upload" in url:
+            if "file_url" in req.headers and self.fb_fail_url_upload:
+                return httpx.Response(400, json={"error": {"code": 6000, "message": "fetch failed"}})
+            return httpx.Response(200, json={"success": True})
+        if path.endswith("/FBV1") and req.method == "GET":
+            return httpx.Response(200, json={"permalink_url": "/reel/123", "status": {
+                "video_status": "ready", "uploading_phase": {"status": "complete"},
+                "processing_phase": {"status": "complete"}, "publishing_phase": {"status": self.fb_publishing}}})
         if path.endswith("/media") and req.method == "POST":
             if "video_url" in form and self.fail_url_upload:
                 return httpx.Response(400, json={"error": {"code": 9004, "message": "media fetch failed"}})
@@ -122,10 +137,11 @@ def _ctx(store: LocalStore, fake: FakeMeta, tmp: Path, enabled: bool = True,
     http = httpx.AsyncClient(transport=httpx.MockTransport(fake.handler))
     ig = ig_mod.InstagramClient(ig_mod.IGConfig("1784", "tok"), http)
     yt = yt_mod.YouTubeClient(yt_mod.YTConfig("cid", "sec", "refresh"), http)
+    fb = fb_mod.FacebookClient(fb_mod.FBConfig("PAGE1", "ptok"), http)
 
     async def notify(event: str, item: Any, detail: str) -> None:
         (events if events is not None else []).append(event)
-    return Context(store, ig, yt, enabled, tmp, notify)
+    return Context(store, ig, yt, enabled, tmp, notify, fb)
 
 
 def test_full_flow(run_dir: Path, tmp_path: Path) -> None:
@@ -148,8 +164,8 @@ def test_full_flow(run_dir: Path, tmp_path: Path) -> None:
         assert status["privacyStatus"] == "private" and status["publishAt"] == "2030-12-01T13:30:00Z"
         assert status["selfDeclaredMadeForKids"] is False and status["containsSyntheticMedia"] is False
         assert item.youtube.state == PlatformState.SCHEDULED and item.youtube.remote_id == "YT1"
-        assert item.instagram.state == PlatformState.PENDING
-        assert not any(p.endswith("/media") for p in fake.paths())
+        assert item.instagram.state == PlatformState.PENDING and item.facebook.state == PlatformState.PENDING
+        assert not any(p.endswith("/media") or p.endswith("/video_reels") for p in fake.paths())
 
         # 10 min before: container created from the public URL with the custom cover.
         await process_item(ctx, item, SLOT - timedelta(minutes=10))
@@ -157,6 +173,9 @@ def test_full_flow(run_dir: Path, tmp_path: Path) -> None:
         assert create["media_type"] == "REELS" and create["video_url"].endswith("/video.mp4")
         assert create["cover_url"].endswith("/cover.jpg") and create["caption"] == item.ig_caption
         assert item.instagram.state == PlatformState.PROCESSING
+        # Facebook: upload started from the hosted URL, but not published before the slot.
+        assert item.facebook.state == PlatformState.PROCESSING and item.facebook.upload_mode == "url"
+        assert not any(f.get("upload_phase") == "finish" for _, _, f in fake.calls)
 
         # Container finished early: still waits for the slot.
         await process_item(ctx, item, SLOT - timedelta(minutes=5))
@@ -165,8 +184,13 @@ def test_full_flow(run_dir: Path, tmp_path: Path) -> None:
         await process_item(ctx, item, SLOT + timedelta(seconds=30))
         assert item.instagram.state == PlatformState.PUBLISHED and item.instagram.url.endswith("/reel/abc/")
         assert any(p.endswith("/M1/comments") for p in fake.paths())
+        finish = next(f for _, p, f in fake.calls if f.get("upload_phase") == "finish")
+        assert finish["video_state"] == "PUBLISHED" and finish["description"] == item.ig_caption
+        assert item.facebook.state == PlatformState.PUBLISHED
+        assert item.facebook.url == "https://www.facebook.com/reel/123"
+        assert any(p.endswith("/FBV1/comments") for p in fake.paths())
         assert item.status == "done"
-        assert events == ["youtube_scheduled", "instagram_published"]
+        assert events == ["youtube_scheduled", "instagram_published", "facebook_published"]
         await save_item(store, item)
     asyncio.run(go())
 
@@ -249,3 +273,51 @@ def test_blocked_and_taken_dates(run_dir: Path, tmp_path: Path) -> None:
 def test_validate_video_rejects_landscape_and_long() -> None:
     probs = cli.validate_video({"duration": 200, "width": 1920, "height": 1080, "vcodec": "h264", "acodec": "aac"})
     assert any("vertical" in p for p in probs) and any("Shorts" in p for p in probs)
+
+
+def test_facebook_url_failure_falls_back_to_bytes(run_dir: Path, tmp_path: Path) -> None:
+    async def go() -> None:
+        store = LocalStore(tmp_path / "q", base_url="https://media.example/q")
+        item = await load_item(store, await _queue(run_dir, store))
+        assert item
+        fake = FakeMeta()
+        fake.fb_fail_url_upload = True
+        await process_item(_ctx(store, fake, tmp_path), item, SLOT - timedelta(minutes=10))
+        assert item.facebook.state == PlatformState.PROCESSING and item.facebook.upload_mode == "bytes"
+    asyncio.run(go())
+
+
+def test_facebook_failure_does_not_block_others(run_dir: Path, tmp_path: Path) -> None:
+    async def go() -> None:
+        store = LocalStore(tmp_path / "q", base_url="https://media.example/q")
+        item = await load_item(store, await _queue(run_dir, store))
+        assert item
+        fake, events = FakeMeta(), list[str]()
+        fake.fb_publishing = "error"
+        ctx = _ctx(store, fake, tmp_path, events=events)
+        await process_item(ctx, item, SLOT - timedelta(minutes=10))
+        await process_item(ctx, item, SLOT + timedelta(seconds=30))
+        assert item.instagram.state == PlatformState.PUBLISHED
+        assert item.facebook.state == PlatformState.FAILED
+        assert item.status == "failed" and "failed" in events
+        # Only one finish call: a failed Reel is never re-sent on its own.
+        assert sum(1 for _, _, f in fake.calls if f.get("upload_phase") == "finish") == 1
+    asyncio.run(go())
+
+
+def test_old_queue_items_skip_facebook(run_dir: Path, tmp_path: Path) -> None:
+    async def go() -> None:
+        store = LocalStore(tmp_path / "q")
+        item = await load_item(store, await _queue(run_dir, store))
+        assert item
+        raw = json.loads(item.to_json())
+        raw.pop("facebook")
+        from app.services.jack_publish.models import QueueItem
+        assert QueueItem.from_dict(raw).facebook.state == PlatformState.SKIPPED
+    asyncio.run(go())
+
+
+def test_validate_video_facebook_90s_limit() -> None:
+    info = {"duration": 95, "width": 1080, "height": 1920, "vcodec": "h264", "acodec": "aac"}
+    assert any("Facebook" in p for p in cli.validate_video(info, {"instagram", "facebook"}))
+    assert cli.validate_video(info, {"instagram", "youtube"}) == []
