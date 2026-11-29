@@ -119,7 +119,7 @@ def cmd_produce(a: argparse.Namespace) -> int:
         print(f"make.py failed (exit {rc}); see {run / 'state.json'}", file=sys.stderr)
         return rc
     qa = qa_result(run)
-    score, bar = qa.get("score"), policy().get("qa_min", 75)
+    score, bar = qa.get("score"), policy().get("qa_min", 90)
     errors = [i for i in qa.get("issues", []) if i.get("severity") == "error"]
     ok = score is not None and score >= bar and not errors
     out = {"score": score, "verdict": qa.get("verdict"), "errors": len(errors), "qa_min": bar, "pass": ok}
