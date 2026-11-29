@@ -53,3 +53,30 @@ def test_tighten_cuts_long_pauses_only() -> None:
     out = make.tighten(a, sr)
     assert len(out)/sr < len(a)/sr - .8            # the 1.2 s gap shrank
     assert len(out)/sr > 1.5 + .15 - .05            # speech and the short pause survive
+
+
+def test_clone_voice_needs_devanagari_and_refs_exist() -> None:
+    ep = json.loads(EX.read_text())
+    h01 = next(ln for ln in ep["lines"] if ln["id"] == "h01")
+    del h01["voice_clone"]                      # voice text has Latin "scan"
+    assert any("cloned voice needs all-Devanagari" in p for p in make.validate(ep))
+    ep["clone_voices"] = False                  # opt-out = Sarvam for everyone, no rule
+    assert make.validate(ep) == []
+    for wav, txt in make.CLONE.values():
+        assert (make.JACK / wav).exists() and (make.JACK / txt).read_text().strip()
+
+
+def test_clone_takes_batch_and_missing_engine(tmp_path, monkeypatch) -> None:
+    lines = [{"id": "h01", "who": "harsh", "voice": "स्कैन कर रहा हूँ।"}, {"id": "a02", "who": "anu", "voice": "सुन ना!"}]
+    monkeypatch.setenv("JACK_F5_PYTHON", str(tmp_path / "nope"))
+    got, problem = make.clone_takes(tmp_path, lines, 2)
+    assert got == {} and "not found" in problem
+    fake = tmp_path / "fakepy"                  # stands in for the IndicF5 venv: writes every job's wav
+    fake.write_text("#!/usr/bin/env python3\nimport json,sys,numpy as np,soundfile as sf\n"
+                    "for j in json.load(open(sys.argv[2])): sf.write(j['out'], np.full(2400,.1,np.float32), 24000)\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("JACK_F5_PYTHON", str(fake))
+    got, problem = make.clone_takes(tmp_path, lines, 2)
+    assert problem == "" and sorted(got) == ["a02", "h01"] and all(len(v) == 2 for v in got.values())
+    jobs = json.loads((tmp_path / ".clone_jobs.json").read_text())
+    assert jobs[0]["speed"] == .8 and jobs[1]["speed"] == .75 and "anu_reference_B" in jobs[2]["ref_wav"]

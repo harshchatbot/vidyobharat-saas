@@ -14,6 +14,17 @@ python3 jack/autopilot/autopilot.py brief > /tmp/brief.json && cat /tmp/brief.js
 
 If `already_queued_today` is not empty, stop: today is done.
 
+Start the cloned-voice engine install in the background right away (~10 min, runs while you pick the topic and write
+the script). Harsh and Anu always speak in their own cloned voices (user, 29 Nov 2026); Sarvam is only the fallback.
+
+```bash
+(python3 -m venv ~/f5env && ~/f5env/bin/pip install -q git+https://github.com/ai4bharat/IndicF5.git \
+  && ~/f5env/bin/pip install -q "pyarrow<20" "transformers<4.50" "datasets<3.3" && echo F5_READY) > /tmp/f5_install.log 2>&1 &
+```
+
+Wait for `F5_READY` in /tmp/f5_install.log before the voice stage. The model (~1.4 GB, gated, Hugging Face access is
+already set up) downloads on first use. CPU speed is ~18x slower than real time: ~5-8 min for a video's Harsh/Anu lines.
+
 ## 1. Topic (5 min)
 
 1. Run trend research: `python3 apps/api/scripts/jack_hyperframes/trend_research.py run --topics apps/api/scripts/jack_hyperframes/trend_topics.json --out $RUN/trend_report.json`, then `select --report ... --history <avoid list>`.
@@ -29,6 +40,9 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
 - Harsh's real moment -> doubt -> Bit's "Kabhi socha hai...?" -> "Chalo andar chalte hain" -> visual explanation
   (machine / steps / number / versus scenes) -> Harsh reaction with a laugh beat -> **one** takeaway (tip scene) -> CTA (today's `cta`) -> endcard.
 - Natural Hinglish captions (Roman), Devanagari voice text with English tech words in Latin. Phrases <= 8 words. 30-45 s (~85-110 words).
+- **Harsh and Anu lines also need `voice_clone`** whenever `voice` has any Latin letters: the same line fully in
+  Devanagari (scan -> स्कैन, second -> सेकंड, follow -> फ़ॉलो, UPI -> यूपीआई). The clone garbles Latin words; validate fails without it.
+  Lines under 6 words are the clone's weak spot: give Harsh/Anu fuller lines.
 - Max 2 side characters from cast.json, only when the story needs them. One-off characters must be voiced.
 - Every number or "sabse" claim needs a source URL in `sources`. If you cannot source it, cut it.
 - Set `beat` on hook/doubt/question/concept/reveal/aha/tip/cta lines so SFX land on meaning.
@@ -42,6 +56,10 @@ Then: `python3 jack/kit/make.py $RUN --stages validate,voice,timeline` and
 python3 jack/kit/make.py $RUN --stages compose --preview 2,8,14,20,26,32,38   # look at the frames, fix layout
 python3 jack/autopilot/autopilot.py produce $RUN                                 # voice..render..qa
 ```
+
+Check `clone_fallback_lines` in `$RUN/state.json` after the voice stage. If it is not empty, Harsh/Anu got the
+Sarvam fallback: read the WARNING line, fix (install finished? `JACK_F5_PYTHON`?), delete those lines' `composition/voice/<id>.json`
+and re-run the voice stage once. If it still falls back, carry on (never miss the slot) but say so in the run summary.
 
 After the QA loop, do the vision review it asks for: read `qa/review_prompt.md` and the `qa/review_keyframes_*.jpg`
 sheets, write `qa/review.json`, re-run `jack_qa.py check --run $RUN --script $RUN/script.md --review $RUN/qa/review.json`.

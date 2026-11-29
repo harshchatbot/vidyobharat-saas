@@ -17,7 +17,8 @@
    "beat": "hook",
    "react": {
     "sallu": "smile"
-   }
+   },
+   "voice_clone": "सल्लू, एक चाय! बीस रुपये... स्कैन कर रहा हूँ।"
   },
   {
    "id": "s02",
@@ -39,7 +40,8 @@
    "beat": "doubt",
    "react": {
     "sallu": "smile"
-   }
+   },
+   "voice_clone": "एक सेकंड में? पैसा गया कहाँ से कहाँ?"
   },
   {
    "id": "b04",
@@ -109,7 +111,8 @@
    "mood": "shocked",
    "caption": "Itna sab... sirf do second mein?!",
    "voice": "इतना सब, सिर्फ़ दो second में?!",
-   "beat": "aha"
+   "beat": "aha",
+   "voice_clone": "इतना सब, सिर्फ़ दो सेकंड में?!"
   },
   {
    "id": "s11",
@@ -139,7 +142,8 @@
    "beat": "cta",
    "react": {
     "sallu": "laugh"
-   }
+   },
+   "voice_clone": "सल्लू, सुन लिया? ऐसे और राज़ के लिए, फ़ॉलो करो!"
   }
  ],
  "scenes": [

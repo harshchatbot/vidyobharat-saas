@@ -8,7 +8,8 @@
 
 RUN_DIR holds episode.json (see jack/kit/README.md). Stages, each resumable (skips work already done):
   validate  check refs, cast, icons, scene types, length
-  voice     Sarvam Bulbul v3 with the locked cast voices, phrase by phrase, best of 2 takes -> composition/voice/
+  voice     Harsh + Anu: IndicF5 clones of their own voices (Sarvam fallback); others: locked Sarvam Bulbul v3
+            voices, whole-line takes, best of 2 by Whisper -> composition/voice/ (+ engines.json)
   timeline  place lines with natural gaps -> composition/timeline.json + narration.wav (audio drives duration)
   mix       SFX (library picker, semantic beats) + music bed by scene mood + narration -> mix.wav at -14 LUFS
   compose   copy the engine, characters and assets into composition/
@@ -42,10 +43,16 @@ SR, FPS = 24000, 30
 MAX_SECONDS, MIN_SECONDS = 45.0, 30.0
 OUTRO = 2.4
 
-# Locked voices (user, 28 Nov 2026). Harsh = Sarvam rehan in the autopilot (cloned voice is a manual option).
+# Locked Sarvam voices (user, 28 Nov 2026). For Harsh and Anu these are only the fallback for CLONE below.
 LOCKED = {"harsh": {"speaker": "rehan", "target_language_code": "hi-IN", "pace": 1.05, "temperature": 0.7},
           "bit": {"speaker": "aayan", "target_language_code": "hi-IN", "pace": 1.1, "temperature": 0.7},
           "anu": {"speaker": "pooja", "target_language_code": "hi-IN", "pace": 1.05, "temperature": 0.7}}
+# Cloned voices (user, 29 Nov 2026): Harsh and Anu always speak in their own IndicF5 clones; Sarvam is only the
+# fallback when the clone engine is unavailable or fails. The fallback is recorded in voice/engines.json and state.json.
+CLONE = {"harsh": ("voice/harsh-clone-2026-11-27/harsh_reference_8s.wav", "voice/harsh-clone-2026-11-27/harsh_reference_8s.txt"),
+         "anu": ("voice/anu-clone-2026-11-27/anu_reference_B_9s.wav", "voice/anu-clone-2026-11-27/anu_reference_B_9s.txt")}
+CLONE_SPEED = 0.8
+LATIN = re.compile(r"[A-Za-z]")
 TOON_DIR = {"harsh": "harsh", "anu": "anu", "riya": "riya", "panditji": "pandit", "patelsir": "patel", "moudi": "moudi", "sallu": "sallu", "aditi": "aditi", "neelu": "neelu"}
 RIG_CHARS = {"harsh", "anu", "riya", "bit"}
 SCENE_MOOD = {"set": "play", "street": "tense", "room": "tense", "phone": "tense", "machine": "wonder", "number": "wonder",
@@ -123,6 +130,9 @@ def validate(ep: dict[str, Any]) -> list[str]:
                 probs.append(f"line {ln.get('id')} missing '{k}'")
         if ln.get("who") not in known:
             probs.append(f"line {ln.get('id')}: unknown speaker {ln.get('who')}")
+        if ep.get("clone_voices", True) and ln.get("who") in CLONE and LATIN.search(clone_text(ln)):
+            probs.append(f"line {ln.get('id')}: {ln['who']}'s cloned voice needs all-Devanagari text; add 'voice_clone' "
+                         f"(English words written in Devanagari, e.g. स्कैन, सेकंड)")
         if len(ln.get("caption", "").split()) > 14:
             probs.append(f"line {ln['id']}: caption over 14 words, split it")
     scenes = ep.get("scenes", [])
@@ -158,6 +168,40 @@ def validate(ep: dict[str, Any]) -> list[str]:
 
 
 # ------------------------------------------------------------------ voice
+def clone_text(ln: dict[str, Any]) -> str:
+    return re.sub(r"\s*\.\.\.\s*", ", ", ln.get("voice_clone") or ln.get("voice", "")).strip(", ")
+
+
+def f5_python() -> str | None:
+    cand = os.environ.get("JACK_F5_PYTHON") or str(Path.home() / "f5env/bin/python")
+    return cand if Path(cand).exists() else None
+
+
+def clone_takes(vdir: Path, lines: list[dict[str, Any]], takes: int) -> tuple[dict[str, list[Path]], str]:
+    """Voice the Harsh/Anu lines with IndicF5 in one model load. Returns ({line id: take paths}, problem or "")."""
+    py = f5_python()
+    if not lines:
+        return {}, ""
+    if py is None:
+        return {}, "IndicF5 venv not found (set JACK_F5_PYTHON or install ~/f5env, see jack/voice/indicf5-handoff.md)"
+    jobs, out = [], {}
+    for ln in lines:
+        wav, txt = CLONE[ln["who"]]
+        paths = [vdir / f".{ln['id']}_clone{k}.wav" for k in range(takes)]
+        out[ln["id"]] = paths
+        for k, p in enumerate(paths):   # take 2 a touch slower: short lines are the clone's weak spot
+            jobs.append({"text": clone_text(ln), "ref_wav": str(JACK / wav), "ref_text": (JACK / txt).read_text().strip(),
+                         "out": str(p), "speed": round(CLONE_SPEED - .05*k, 2)})
+    jf = vdir / ".clone_jobs.json"
+    jf.write_text(json.dumps(jobs, ensure_ascii=False))
+    r = subprocess.run([py, str(KIT / "clone_tts.py"), str(jf)], capture_output=True, text=True)
+    sys.stdout.write(r.stdout)
+    have = {k: [p for p in v if p.exists()] for k, v in out.items()}
+    have = {k: v for k, v in have.items() if v}
+    problem = "" if r.returncode == 0 else f"IndicF5 exit {r.returncode}: {r.stderr.strip()[-300:]}"
+    return have, problem
+
+
 def split_phrases(text: str) -> list[str]:
     parts = re.findall(r"[^,।!?…]+(?:\.\.\.|[,।!?…])*", text.replace("...", "…"))
     parts = [p.strip().replace("…", "...") for p in parts if p.strip()]
@@ -278,11 +322,47 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
     vdir.mkdir(parents=True, exist_ok=True)
     takes = int(ep.get("voice_takes", 2))
     scorer = Scorer() if takes > 1 and not dummy else None
+    energy = float(ep.get("voice_energy", 1.0))   # pace multiplier; 1.06 read too fast (QA 3.7 words/s, 29 Nov)
+    use_clone = bool(ep.get("clone_voices", True)) and not dummy
+
+    def key_for(ln: dict[str, Any], engine: str) -> dict[str, Any]:
+        k = {"voice": ln["voice"], "who": ln["who"], "dummy": dummy, "energy": energy, "engine": engine}
+        if engine == "clone":
+            k["voice_clone"] = clone_text(ln)
+        return k
+
+    def fresh(ln: dict[str, Any], engine: str) -> bool:
+        out, meta = vdir / f"{ln['id']}.wav", vdir / f"{ln['id']}.json"
+        return out.exists() and meta.exists() and json.loads(meta.read_text()) == key_for(ln, engine)
+
+    engines_p = vdir / "engines.json"
+    engines: dict[str, Any] = json.loads(engines_p.read_text()) if engines_p.exists() else {}
+    todo = [ln for ln in ep["lines"] if use_clone and ln["who"] in CLONE and not fresh(ln, "clone")]
+    cloned, clone_problem = clone_takes(vdir, todo, takes)
+    if clone_problem:
+        print("WARNING clone voice fallback to Sarvam:", clone_problem, flush=True)
     for ln in ep["lines"]:
         out, meta = vdir / f"{ln['id']}.wav", vdir / f"{ln['id']}.json"
-        energy = float(ep.get("voice_energy", 1.0))   # pace multiplier; 1.06 read too fast (QA 3.7 words/s, 29 Nov)
-        key = {"voice": ln["voice"], "who": ln["who"], "dummy": dummy, "energy": energy}
-        if out.exists() and meta.exists() and json.loads(meta.read_text()) == key:
+        if ln["id"] in cloned:
+            best_c: tuple[float, Any] | None = None
+            for p in cloned[ln["id"]]:
+                a, _ = sf.read(p, dtype="float32")
+                a = tighten(trim(a.mean(1) if a.ndim > 1 else a), SR)
+                s = scorer.score(a, clone_text(ln)) if scorer else 0.0
+                if best_c is None or s > best_c[0]:
+                    best_c = (s, a)
+                p.unlink()
+            assert best_c is not None
+            sf.write(out, best_c[1], SR)
+            meta.write_text(json.dumps(key_for(ln, "clone"), ensure_ascii=False))
+            engines[ln["id"]] = {"who": ln["who"], "engine": "clone"}
+            print("voiced (clone)", ln["id"], flush=True)
+            continue
+        want_clone = use_clone and ln["who"] in CLONE
+        if want_clone and fresh(ln, "clone"):
+            continue
+        key = key_for(ln, "sarvam")
+        if out.exists() and meta.exists() and json.loads(meta.read_text()) == key and not want_clone:
             continue                     # same line, same speaker, same kind: reuse (never reuse a placeholder)
         if dummy:
             sf.write(out, np.zeros(int(SR*max(.6, len(ln["caption"].split())*.32)), np.float32), SR)
@@ -314,7 +394,10 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
         segs = [best[1], np.zeros(1, np.float32)]
         sf.write(out, np.concatenate(segs[:-1]), SR)
         meta.write_text(json.dumps(key, ensure_ascii=False))
+        engines[ln["id"]] = {"who": ln["who"], "engine": "sarvam-fallback" if want_clone else "sarvam",
+                             **({"why": clone_problem or "clone take missing"} if want_clone else {})}
         print("voiced", ln["id"], flush=True)
+    engines_p.write_text(json.dumps(engines, ensure_ascii=False, indent=1))
 
 
 # ------------------------------------------------------------------ timeline
@@ -635,6 +718,10 @@ def main(argv: list[str] | None = None) -> int:
                     raise KitError("invalid_episode", "; ".join(probs), True, "fix episode.json and re-run")
             elif st == "voice":
                 stage_voice(run, ep, a.dummy_voice)
+                eng = run / "composition/voice/engines.json"
+                fb = [k for k, v in (json.loads(eng.read_text()) if eng.exists() else {}).items()
+                      if v.get("engine") == "sarvam-fallback"]
+                state["clone_fallback_lines"] = fb   # Harsh/Anu lines that did NOT get the cloned voice
             elif st == "timeline":
                 tl = stage_timeline(run, ep)
             elif st in ("mix", "render"):
