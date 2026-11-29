@@ -280,7 +280,8 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
     scorer = Scorer() if takes > 1 and not dummy else None
     for ln in ep["lines"]:
         out, meta = vdir / f"{ln['id']}.wav", vdir / f"{ln['id']}.json"
-        key = {"voice": ln["voice"], "who": ln["who"], "dummy": dummy}
+        energy = float(ep.get("voice_energy", 1.0))   # pace multiplier; 1.06 read too fast (QA 3.7 words/s, 29 Nov)
+        key = {"voice": ln["voice"], "who": ln["who"], "dummy": dummy, "energy": energy}
         if out.exists() and meta.exists() and json.loads(meta.read_text()) == key:
             continue                     # same line, same speaker, same kind: reuse (never reuse a placeholder)
         if dummy:
@@ -288,7 +289,6 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
             meta.write_text(json.dumps(key, ensure_ascii=False))
             continue
         v = voice_for(ln["who"])
-        energy = ep.get("voice_energy", 1.06)  # user feedback 28 Nov: more excited
         # Whole-line takes (Sarvam is clearer on full lines than on short phrases); "..." becomes a comma so the
         # model does not leave dead air, then long pauses inside the line are tightened like the studio's Auto Edit.
         text = re.sub(r"\s*\.\.\.\s*", ", ", ln["voice"]).strip(", ")
@@ -326,6 +326,8 @@ def default_gap(prev: dict[str, Any] | None, ln: dict[str, Any]) -> float:
         g += .1
     if ln.get("beat") in ("reveal", "aha", "twist", "scene_change"):
         g += .35
+    if prev.get("beat") == "tip":
+        g += 1.4          # the takeaway card stays readable before the next line starts
     return g
 
 
