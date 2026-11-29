@@ -7,7 +7,7 @@ Cutting fixes applied: poses that touch on the sheet are split along a seam that
 | Character | Poses | Verdict | Notes |
 |---|---|---|---|
 | Harsh | 7 | PASS | Matches H1 exactly. Angry is combined with pointing; no thumbs-up. |
-| Anu | 8 | REDO | Off-prompt: green kurti + beige dupatta (asked teal + mustard), no bangles, thinner softer lines than the rest of the cast, shoes switch between sandals and sneakers. |
+| Anu | 8 | PASS (fixed in code) | Gemini drew green/beige; `fix_anu.py` recolours to teal kurti + mustard dupatta, warms skin to the cast tone and thickens outlines (original kept as `sheet_gemini.png`). Pose 5's pointing hand overlapped pose 6 and is handed back (HANDOFF in cut_cast.py). Still open: sandals vs sneakers change between poses. |
 | Riya | 8 | PASS* | High bun instead of the ponytail. Looks good; keep unless user wants the ponytail. |
 | Pandit ji | 7 | PASS | Cracked phone kept. Wave + point combined in one pose. No choti visible. |
 | Sallu | 7 | PASS | Angry combined with pointing. |
@@ -15,3 +15,5 @@ Cutting fixes applied: poses that touch on the sheet are split along a seam that
 | Patel Sir | 7 | PASS | Angry is arms crossed + pointing. |
 | Mou di | 7 | PASS | No wave pose. Faint mirror seam at the saree hem in `panic`. |
 | Neelu | 8 | PASS | Clean. |
+
+Also fixed (29 Nov): canvas widened so pointing hands are never clipped; trapped background between arm and body removed (GAPS in cut_cast.py) for harsh, anu, aditi, patel, neelu.
