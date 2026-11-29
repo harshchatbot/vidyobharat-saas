@@ -54,9 +54,12 @@ Stages are resumable: a voiced line is never re-voiced (delete `composition/voic
 
 **Speakers / cast**: ids from `library/characters/cast/cast.json` (`harsh`, `bit`, `anu`, `riya`, `panditji`, `sallu`,
 `aditi`, `moudi`, `patelsir`, `neelu`). Harsh, Anu, Riya and Bit use the 2.5D rigs; side cast use their toon pose sheets
-(mood picks the pose). Voices are the locked Sarvam Bulbul v3 voices (Harsh rehan, Bit aayan, Anu pooja, side cast from
-cast.json), generated phrase by phrase with real pauses, best of 2 takes when Whisper is installed. Fallback: Sarvam retries,
-then Edge TTS if `edge-tts` is installed. When Bit talks in a scene without Bit on stage, Bit pops in as a corner companion.
+(mood picks the pose). Harsh and Anu speak in their own cloned voices
+(IndicF5, `clone_tts.py`, refs in `jack/voice/*-clone-2026-11-27/`; needs the venv from `jack/voice/indicf5-handoff.md`,
+or `JACK_F5_PYTHON`; their lines need all-Devanagari `voice_clone` when `voice` has Latin words). Everyone else uses the
+locked Sarvam Bulbul v3 voices (Bit aayan, side cast from cast.json). Whole-line takes, best of 2 when Whisper is installed.
+Fallback: clone -> Sarvam (rehan / pooja, logged in `voice/engines.json` and `state.json` `clone_fallback_lines`) ->
+Sarvam retries -> Edge TTS if `edge-tts` is installed. `"clone_voices": false` in episode.json forces Sarvam for all. When Bit talks in a scene without Bit on stage, Bit pops in as a corner companion.
 
 **Moods**: neutral, smile, grin, cool, shocked, scared, worried, sad, think, wink, proud, laugh, love.
 
