@@ -60,3 +60,32 @@ def test_signoff_gate(tmp_path: Path) -> None:
     checks["faces_whole"] = False
     (tmp_path / "qa/signoff.json").write_text(json.dumps({"checks": checks}))
     assert ap.review_result(tmp_path)["ok"] is False
+
+
+def test_scorecard_uses_most_mature_checkpoint_and_median() -> None:
+    import autopilot
+    rows = [
+        {"item": "a", "slot": "2026-11-30T21:00:00+05:30", "title": "UPI", "checkpoint": "24h", "duration_s": 40,
+         "platform": "instagram", "views": 400, "saved": 2, "ig_reels_avg_watch_time_s": 12.0},
+        {"item": "a", "slot": "2026-11-30T21:00:00+05:30", "title": "UPI", "checkpoint": "48h", "duration_s": 40,
+         "platform": "instagram", "views": 500, "saved": 5, "ig_reels_avg_watch_time_s": 14.0},
+        {"item": "a", "slot": "2026-11-30T21:00:00+05:30", "title": "UPI", "checkpoint": "48h", "duration_s": 40,
+         "platform": "facebook", "insights_error": "400: bad metric", "likes": 0},
+        {"item": "b", "slot": "2026-12-01T19:00:00+05:30", "title": "Photo", "checkpoint": "24h", "duration_s": 44,
+         "platform": "instagram", "views": 100, "saved": 0, "ig_reels_avg_watch_time_s": 6.6},
+    ]
+    a, b = autopilot.scorecard(rows)
+    assert a["checkpoint"] == "48h" and a["ig_views"] == 500 and a["ig_hold"] == 0.35 and a["ig_saves_per_1k"] == 10.0
+    assert a["errors"] == {"facebook": "400: bad metric"}
+    assert b["ig_hold"] == 0.15 and b["ig_views_vs_median"] == 0.2 and a["ig_views_vs_median"] == 1.0
+
+
+def test_brief_carries_learnings(tmp_path, monkeypatch, capsys) -> None:  # type: ignore[no-untyped-def]
+    import autopilot
+    monkeypatch.setattr(autopilot, "HOME", tmp_path)
+    monkeypatch.setattr(autopilot, "load_scorecard", lambda: ([], "stats unavailable: test"))
+    (tmp_path / "learnings.md").write_text("## In force\n1. panic beats tool\n")
+    autopilot.main(["brief", "--date", "2026-12-03"])
+    brief = json.loads(capsys.readouterr().out)
+    assert "panic beats tool" in brief["learnings"] and brief["learnings_file"].endswith("learnings.md")
+    assert brief["recent_posts"] == "stats unavailable: test"

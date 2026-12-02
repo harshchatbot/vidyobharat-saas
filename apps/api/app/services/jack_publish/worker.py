@@ -48,6 +48,11 @@ LATE_LIMIT = timedelta(hours=3)
 MAX_ATTEMPTS = 3
 POLL_SECONDS = 60
 TERMINAL = {PS.PUBLISHED, PS.SCHEDULED, PS.SKIPPED, PS.FAILED}
+# Extras (first comment, YouTube thumbnail) usually fail for a missing permission or an unverified channel.
+# They are retried every 6 h for a week, so fixing the token or verifying the channel catches up on recent posts.
+EXTRA_RETRY_EVERY = timedelta(hours=6)
+EXTRA_MAX_ATTEMPTS = 8
+EXTRA_WINDOW = timedelta(days=7)
 
 Notify = Callable[[str, QueueItem, str], Awaitable[None]]
 
@@ -127,13 +132,63 @@ async def step_youtube(ctx: Context, item: QueueItem, now: datetime) -> None:
         st.remote_id, st.url, st.state, st.last_error = vid, f"https://youtube.com/shorts/{vid}", PS.SCHEDULED, {}
         _stamp(st, now)
         item.note(f"YouTube uploaded {vid}, goes public {publish_at.isoformat()}", now)
-        try:
-            await ctx.yt.set_thumbnail(vid, await ctx.local_cover(item))
-        except Exception as exc:  # noqa: BLE001 - thumbnail is optional (needs a verified channel)
-            item.note(f"YouTube thumbnail skipped: {str(exc)[:120]}", now)
+        await try_extra(ctx, item, "youtube_thumbnail", now)
         await ctx.notify("youtube_scheduled", item, st.url)
     except Exception as exc:  # noqa: BLE001
         await _fail_or_retry(ctx, item, st, "youtube", exc, now)
+
+
+# ------------------------------------------------------------------ extras
+EXTRA_HINTS = {
+    "instagram_comment": "Meta token needs instagram_manage_comments (docs/jack-publish-setup.md, Permissions)",
+    "facebook_comment": "Meta token needs pages_manage_engagement (docs/jack-publish-setup.md, Permissions)",
+    "youtube_thumbnail": "verify the channel by phone at https://www.youtube.com/verify",
+}
+
+
+async def _do_extra(ctx: Context, item: QueueItem, name: str) -> None:
+    if name == "instagram_comment":
+        assert ctx.ig is not None
+        await ctx.ig.comment(item.instagram.remote_id, item.first_comment)
+    elif name == "facebook_comment":
+        assert ctx.fb is not None
+        await ctx.fb.comment(item.facebook.remote_id, item.first_comment)
+    elif name == "youtube_thumbnail":
+        assert ctx.yt is not None
+        await ctx.yt.set_thumbnail(item.youtube.remote_id, await ctx.local_cover(item))
+    else:
+        raise ValueError(f"unknown extra {name}")
+
+
+async def try_extra(ctx: Context, item: QueueItem, name: str, now: datetime) -> None:
+    """Run one best-effort extra and record the outcome; never raises (the post itself is already live)."""
+    rec = item.extras.get(name, {})
+    attempts = int(rec.get("attempts", 0)) + 1
+    try:
+        await _do_extra(ctx, item, name)
+        item.extras[name] = {"state": "done", "attempts": attempts, "last_try": now.isoformat()}
+        if attempts > 1:
+            item.note(f"{name} done on retry {attempts}", now)
+    except Exception as exc:  # noqa: BLE001
+        item.extras[name] = {"state": "failed", "attempts": attempts, "last_try": now.isoformat(),
+                             "error": str(exc)[:300], "hint": EXTRA_HINTS.get(name, "")}
+        item.note(f"{name} failed (try {attempts}): {str(exc)[:120]}", now)
+
+
+async def retry_extras(ctx: Context, item: QueueItem, now: datetime) -> bool:
+    """Retry failed extras every 6 h for a week after the slot. Returns True if anything was tried."""
+    if not ctx.enabled or now - item.slot_dt > EXTRA_WINDOW:
+        return False
+    clients = {"instagram_comment": ctx.ig, "facebook_comment": ctx.fb, "youtube_thumbnail": ctx.yt}
+    tried = False
+    for name, rec in list(item.extras.items()):
+        if rec.get("state") != "failed" or int(rec.get("attempts", 0)) >= EXTRA_MAX_ATTEMPTS:
+            continue
+        if clients.get(name) is None or now - datetime.fromisoformat(rec["last_try"]) < EXTRA_RETRY_EVERY:
+            continue
+        await try_extra(ctx, item, name, now)
+        tried = True
+    return tried
 
 
 async def _create_container(ctx: Context, item: QueueItem, st: PlatformStatus) -> str:
@@ -202,10 +257,10 @@ async def step_instagram(ctx: Context, item: QueueItem, now: datetime) -> None:
                 item.note(f"Instagram published {st.remote_id}", now)
                 try:
                     st.url = await ctx.ig.permalink(st.remote_id)
-                    if item.first_comment:
-                        await ctx.ig.comment(st.remote_id, item.first_comment)
                 except Exception as exc:  # noqa: BLE001 - post is live; extras are best-effort
-                    item.note(f"IG permalink/comment skipped: {str(exc)[:120]}", now)
+                    item.note(f"IG permalink skipped: {str(exc)[:120]}", now)
+                if item.first_comment:
+                    await try_extra(ctx, item, "instagram_comment", now)
                 await ctx.notify("instagram_published", item, st.url or st.remote_id)
                 return
             age = now - datetime.fromisoformat(st.container_created_at)
@@ -286,10 +341,7 @@ async def step_facebook(ctx: Context, item: QueueItem, now: datetime) -> None:
             _stamp(st, now)
             item.note(f"Facebook published {st.remote_id}", now)
             if item.first_comment:
-                try:
-                    await ctx.fb.comment(st.remote_id, item.first_comment)
-                except Exception as exc:  # noqa: BLE001 - post is live; comment is best-effort
-                    item.note(f"FB comment skipped: {str(exc)[:120]}", now)
+                await try_extra(ctx, item, "facebook_comment", now)
             await ctx.notify("facebook_published", item, st.url or st.remote_id)
         elif state == "error":
             # Do not re-upload on our own: a half-published Reel plus a retry could post twice.
@@ -345,6 +397,16 @@ def webhook_notifier(http: httpx.AsyncClient) -> Notify:
     return notify
 
 
+def server_context(store: Store, http: httpx.AsyncClient, workdir: Path, notify: Notify = _no_notify) -> Context:
+    """Clients from the tokens saved on this server (used by the worker and by `cli stats --refresh` / `cli extras`)."""
+    sdir = state_dir()
+    ig_cfg, yt_cfg, fb_cfg = ig_mod.load_config(sdir), yt_mod.load_config(sdir), fb_mod.load_config(sdir)
+    return Context(store, ig_mod.InstagramClient(ig_cfg, http) if ig_cfg else None,
+                   yt_mod.YouTubeClient(yt_cfg, http) if yt_cfg else None,
+                   os.environ.get("JACK_PUBLISH_ENABLED") == "1", workdir, notify,
+                   fb_mod.FacebookClient(fb_cfg, http) if fb_cfg else None)
+
+
 async def run_once(now: datetime | None = None) -> None:
     sdir = state_dir()
     sdir.mkdir(parents=True, exist_ok=True)
@@ -366,10 +428,7 @@ async def run_once(now: datetime | None = None) -> None:
                     logger.error("instagram token refresh failed: %s", exc)
             store = open_store()
             with tempfile.TemporaryDirectory() as tmp:
-                ctx = Context(store, ig_mod.InstagramClient(ig_cfg, http) if ig_cfg else None,
-                              yt_mod.YouTubeClient(yt_cfg, http) if yt_cfg else None,
-                              os.environ.get("JACK_PUBLISH_ENABLED") == "1", Path(tmp), notify,
-                              fb_mod.FacebookClient(fb_cfg, http) if fb_cfg else None)
+                ctx = server_context(store, http, Path(tmp), notify)
                 for item_id in await store.list_ids():
                     item = await load_item(store, item_id)
                     if item is None:
@@ -378,6 +437,7 @@ async def run_once(now: datetime | None = None) -> None:
                         t = now or datetime.now(timezone.utc)
                         changed = await process_item(ctx, item, t)
                         changed = await stats_mod.collect(ctx, item, t) or changed
+                        changed = await retry_extras(ctx, item, t) or changed
                         if changed:
                             await save_item(store, item)
                     except Exception:  # noqa: BLE001 - one bad item must not stop the others

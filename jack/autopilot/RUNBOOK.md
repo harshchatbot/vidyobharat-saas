@@ -14,6 +14,12 @@ python3 jack/autopilot/autopilot.py brief > /tmp/brief.json && cat /tmp/brief.js
 
 If `already_queued_today` is not empty, stop: today is done.
 
+**Learn from the last posts first (2 min).** The brief carries `learnings` (the rules file) and `recent_posts`
+(IG/FB/YT views, hold = avg watch / length, saves per 1k, views vs channel median). If a post has a new 48h or 7d
+reading since the last log line in `learnings_file`, add one line to its **Log**: numbers, vs median, and the most
+likely reason (topic, hook, length, character, slot). Move a **Testing** rule to **In force** only when 2+ posts
+back it; never invent a rule without numbers. Write the file in the project folder (`$JACK_AUTOPILOT_HOME/learnings.md`).
+
 Start the cloned-voice engine install in the background right away (~10 min, runs while you pick the topic and write
 the script). Harsh and Anu always speak in their own cloned voices (user, 29 Nov 2026); Sarvam is only the fallback.
 
@@ -29,7 +35,9 @@ already set up) downloads on first use. CPU speed is ~18x slower than real time:
 
 1. Run trend research: `python3 apps/api/scripts/jack_hyperframes/trend_research.py run --topics apps/api/scripts/jack_hyperframes/trend_topics.json --out $RUN/trend_report.json`, then `select --report ... --history <avoid list>`.
 2. Pick the top candidate that fits today's **pillar**, is not in `avoid_topics_last_30_days`, and has one real-world
-   Indian moment (money, family, work, travel, study) plus one useful takeaway. Note why in `$RUN/topic.md`.
+   Indian moment (money, family, work, travel, study) plus one useful takeaway. Apply every **In force** rule in the
+   learnings (e.g. a real panic or loss beats "here is a tool"; for a tool/repo pillar, open on the panic it fixes).
+   In `$RUN/topic.md` note why, which learnings you applied, and which **Testing** item this video tests (one at most).
 3. `RUN=$JACK_AUTOPILOT_HOME/runs/<date>-<slug>`; `mkdir -p $RUN`.
 
 ## 2. Script -> episode.json (10 min)
@@ -39,7 +47,11 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
 
 - Harsh's real moment -> doubt -> Bit's "Kabhi socha hai...?" -> "Chalo andar chalte hain" -> visual explanation
   (machine / steps / number / versus scenes) -> Harsh reaction with a laugh beat -> **one** takeaway (tip scene) -> CTA (today's `cta`) -> endcard.
-- Natural Hinglish captions (Roman), Devanagari voice text with English tech words in Latin. Phrases <= 8 words. 30-45 s (~85-110 words).
+- Natural Hinglish captions (Roman), Devanagari voice text with English tech words in Latin. Phrases <= 8 words.
+  Aim for 30-38 s (~80-95 words), hard max 45 s. Follow the script rules in the learnings (save-worthy step-list
+  takeaway with "save kar lo", last line + first comment end on a one-word-answer question).
+  `make.py` prints `WARNING:` lines for pacing (over 38 s, no twist/joke/reveal by 15 s): fix them unless the
+  story truly needs it, and say why in topic.md.
 - **Harsh and Anu lines also need `voice_clone`** whenever `voice` has any Latin letters: the same line fully in
   Devanagari (scan -> स्कैन, second -> सेकंड, follow -> फ़ॉलो, UPI -> यूपीआई). The clone garbles Latin words; validate fails without it.
   Lines under 6 words are the clone's weak spot: give Harsh/Anu fuller lines.

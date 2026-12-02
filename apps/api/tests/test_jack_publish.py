@@ -408,3 +408,92 @@ def test_old_items_without_stats_load() -> None:
                              duration_s=30, created_at="").to_json())
     d.pop("stats")
     assert QueueItem.from_dict(d).stats == {}
+
+
+class FakeFBBadMetric(FakeStats):
+    """Facebook rejects the whole call when one metric name is invalid (seen 29 Nov - 2 Dec 2026)."""
+
+    def handler(self, req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/FBV1/video_insights"):
+            metrics = req.url.params.get("metric", "").split(",")
+            self.calls.append((req.method, req.url.path, {"metric": ",".join(metrics)}))
+            if "post_impressions_unique" in metrics:
+                return httpx.Response(400, json={"error": {"message": "(#100) The value must be a valid insights metric",
+                                                           "code": 100}})
+            vals = {"blue_reels_play_count": 300, "post_video_avg_time_watched": 9100}
+            return httpx.Response(200, json={"data": [{"name": m, "values": [{"value": vals.get(m, 1)}]}
+                                                      for m in metrics]})
+        return super().handler(req)
+
+
+def test_facebook_stats_survive_one_invalid_metric(run_dir: Path, tmp_path: Path) -> None:
+    from app.services.jack_publish import stats
+    store = LocalStore(tmp_path / "q", base_url="https://media.example/q")
+    ctx, item = _posted(store, run_dir, FakeFBBadMetric(), tmp_path)
+
+    async def go() -> None:
+        assert await stats.collect(ctx, item, SLOT + timedelta(hours=25))
+        fb = item.stats["24h"]["facebook"]
+        assert fb["invalid_metrics"] == ["post_impressions_unique"]
+        assert fb["views"] == 300 and fb["post_video_avg_time_watched_s"] == 9.1
+        assert "insights_error" not in fb and fb["likes"] == 12
+        # on-demand reading goes to `latest` and keeps the fixed checkpoints
+        assert await stats.refresh(ctx, item, SLOT + timedelta(hours=30))
+        assert set(item.stats) == {"24h", "latest"}
+    asyncio.run(go())
+
+
+class FakeNoCommentPerm(FakeMeta):
+    def __init__(self) -> None:
+        super().__init__()
+        self.comments_allowed = False
+        self.thumb_allowed = False
+
+    def handler(self, req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/comments"):
+            self.calls.append((req.method, req.url.path, {}))
+            if not self.comments_allowed:
+                return httpx.Response(400, json={"error": {"code": 10, "message": "(#10) Application does not have "
+                                                                                   "permission for this action"}})
+        if "thumbnails/set" in str(req.url) and self.thumb_allowed:
+            return httpx.Response(200, json={"kind": "youtube#thumbnailSetResponse"})
+        return super().handler(req)
+
+
+def test_failed_extras_are_recorded_and_retried(run_dir: Path, tmp_path: Path) -> None:
+    from app.services.jack_publish.worker import retry_extras
+    store = LocalStore(tmp_path / "q", base_url="https://media.example/q")
+    fake = FakeNoCommentPerm()
+    ctx, item = _posted(store, run_dir, fake, tmp_path)
+    assert item.status == "done"   # a failed comment never fails the post
+    assert {k: v["state"] for k, v in item.extras.items()} == {
+        "instagram_comment": "failed", "facebook_comment": "failed", "youtube_thumbnail": "failed"}
+    assert "instagram_manage_comments" in item.extras["instagram_comment"]["hint"]
+
+    async def go() -> None:
+        assert not await retry_extras(ctx, item, SLOT + timedelta(minutes=30))   # too soon (6 h between tries)
+        fake.comments_allowed = fake.thumb_allowed = True                     # token fixed, channel verified
+        assert await retry_extras(ctx, item, SLOT + timedelta(hours=7))
+        assert {v["state"] for v in item.extras.values()} == {"done"}
+        assert not await retry_extras(ctx, item, SLOT + timedelta(hours=14))  # nothing left
+    asyncio.run(go())
+
+
+def test_extras_stop_after_a_week(run_dir: Path, tmp_path: Path) -> None:
+    from app.services.jack_publish.worker import retry_extras
+    store = LocalStore(tmp_path / "q", base_url="https://media.example/q")
+    ctx, item = _posted(store, run_dir, FakeNoCommentPerm(), tmp_path)
+    assert not asyncio.run(retry_extras(ctx, item, SLOT + timedelta(days=8)))
+
+
+def test_missing_meta_permissions() -> None:
+    def handler(req: httpx.Request) -> httpx.Response:
+        granted = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "business_management",
+                   "instagram_basic", "instagram_content_publish", "instagram_manage_insights", "read_insights"]
+        return httpx.Response(200, json={"data": [{"permission": p, "status": "granted"} for p in granted]
+                                         + [{"permission": "pages_manage_engagement", "status": "declined"}]})
+
+    async def go() -> dict[str, str]:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+            return await fb_mod.missing_permissions(http, "tok")
+    assert set(asyncio.run(go())) == {"instagram_manage_comments", "pages_manage_engagement"}

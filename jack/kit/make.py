@@ -41,6 +41,10 @@ CAST = json.loads((LIB / "characters/cast/cast.json").read_text())
 STAGES = ["validate", "voice", "timeline", "mix", "compose", "render", "qa"]
 SR, FPS = 24000, 30
 MAX_SECONDS, MIN_SECONDS = 45.0, 30.0
+# Soft targets from post analytics (jack/autopilot/LEARNINGS.md, 2 Dec 2026): viewers leave at 6-14 s on 42-44 s
+# videos, so aim shorter and land the first payoff early. Warnings only; the hard limit stays MAX_SECONDS.
+TARGET_SECONDS, PAYOFF_BY_S = 38.0, 15.0
+PAYOFF_BEATS = ("twist", "comedy", "reveal", "aha", "tip")
 OUTRO = 2.4
 
 # Locked Sarvam voices (user, 28 Nov 2026). For Harsh and Anu these are only the fallback for CLONE below.
@@ -456,10 +460,25 @@ def stage_timeline(run: Path, ep: dict[str, Any]) -> dict[str, Any]:
     sf.write(comp / "narration.wav", out[:int(dur*SR)], SR)
     words = sum(len(ln["caption"].split()) for ln in ep["lines"])
     print(f"timeline: {dur:.1f}s, {words} words, {words/max(1, t):.2f} words/s")
+    for w in pacing_warnings(ep, lines, dur):
+        print(f"WARNING: {w}")
     if dur > MAX_SECONDS + 2:
         raise KitError("too_long", f"video is {dur:.1f}s (limit {MAX_SECONDS:.0f}s)", True,
                        "cut or shorten lines in episode.json, then re-run from timeline")
     return tl
+
+
+def pacing_warnings(ep: dict[str, Any], lines: list[dict[str, Any]], dur: float) -> list[str]:
+    """Learnings-based pacing checks (see LEARNINGS.md); never block a render."""
+    out = []
+    if dur > TARGET_SECONDS:
+        out.append(f"video is {dur:.1f}s; learnings target is 30-{TARGET_SECONDS:.0f}s (viewers leave early), cut a line")
+    beats = {ln["id"]: ln.get("beat") for ln in ep.get("lines", [])}
+    starts = [float(ln["start"]) for ln in lines if beats.get(ln.get("id")) in PAYOFF_BEATS]
+    if not starts or min(starts) > PAYOFF_BY_S:
+        first = f"{min(starts):.1f}s" if starts else "never"
+        out.append(f"first payoff beat ({'/'.join(PAYOFF_BEATS)}) starts at {first}; land a twist, joke or reveal by {PAYOFF_BY_S:.0f}s")
+    return out
 
 
 def resolve(ref: Any, tl: dict[str, Any]) -> float:

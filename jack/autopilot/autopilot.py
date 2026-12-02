@@ -6,6 +6,7 @@
     python3 jack/autopilot/autopilot.py queue RUN_DIR                 post pack check + queue for IG/FB/YT + gate policy
     python3 jack/autopilot/autopilot.py record RUN_DIR --status queued|posted|failed|skipped [--note ...]
     python3 jack/autopilot/autopilot.py history
+    python3 jack/autopilot/autopilot.py learn                         per-post scorecard from the saved stats
 
 State lives in JACK_AUTOPILOT_HOME (default /mnt/project-files/jack-autopilot): history.json (30-day topic memory)
 and runs/<date>-<slug>/. Policy (approval gate, QA bars, platforms) is policy.json next to this file.
@@ -49,6 +50,63 @@ def save_history(items: list[dict[str, Any]]) -> None:
     (HOME / "history.json").write_text(json.dumps(items, indent=1, ensure_ascii=False))
 
 
+def learnings() -> tuple[str, str]:
+    """(path, text) of the learnings file: the live copy in the project folder, else the repo seed."""
+    for p in (HOME / "learnings.md", HERE / "LEARNINGS.md"):
+        if p.exists():
+            return str(p), p.read_text(encoding="utf-8")
+    return "", ""
+
+
+CHECKPOINT_ORDER = ("7d", "48h", "24h", "latest")  # 48h is the comparison point; 7d once a post is a week old
+
+
+def _per_k(n: Any, views: Any) -> float | None:
+    return round(1000 * n / views, 1) if isinstance(n, (int, float)) and isinstance(views, (int, float)) and views else None
+
+
+def scorecard(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One line per post from `jack_publish stats --json` rows: IG/FB/YT views, hold, saves/shares/comments per 1k,
+    and views vs the channel median. Uses the most mature checkpoint each post has."""
+    by_item: dict[str, dict[str, dict[str, dict[str, Any]]]] = {}
+    for r in rows:
+        by_item.setdefault(r["item"], {}).setdefault(r["checkpoint"], {})[r["platform"]] = r
+    cards = []
+    for item, cps in by_item.items():
+        cp = next((c for c in CHECKPOINT_ORDER if c in cps), next(iter(cps)))
+        plats = cps[cp]
+        any_row = next(iter(plats.values()))
+        ig, fb, yt = plats.get("instagram", {}), plats.get("facebook", {}), plats.get("youtube", {})
+        dur = any_row.get("duration_s") or None
+        watch = ig.get("ig_reels_avg_watch_time_s")
+        views = ig.get("views")
+        cards.append({
+            "item": item, "slot": any_row["slot"], "title": any_row["title"], "checkpoint": cp, "duration_s": dur,
+            "ig_views": views, "ig_reach": ig.get("reach"), "ig_avg_watch_s": watch,
+            "ig_hold": round(watch / dur, 2) if isinstance(watch, (int, float)) and dur else None,
+            "ig_saves_per_1k": _per_k(ig.get("saved"), views), "ig_shares_per_1k": _per_k(ig.get("shares"), views),
+            "ig_comments_per_1k": _per_k(ig.get("comments"), views),
+            "fb_views": fb.get("views"), "yt_views": yt.get("views"),
+            "errors": {p: v.get("error") or v.get("insights_error") for p, v in plats.items()
+                       if v.get("error") or v.get("insights_error")},
+        })
+    vals = sorted(c["ig_views"] for c in cards if isinstance(c["ig_views"], (int, float)))
+    median = vals[len(vals) // 2] if vals else None
+    for c in cards:
+        c["ig_views_vs_median"] = round(c["ig_views"] / median, 2) if median and isinstance(c["ig_views"], (int, float)) else None
+    return sorted(cards, key=lambda c: c["slot"])
+
+
+def load_scorecard() -> tuple[list[dict[str, Any]], str]:
+    r = _publish("stats", "--json")
+    if r.returncode:
+        return [], f"stats unavailable: {r.stderr.strip()[-200:]}"
+    try:
+        return scorecard(json.loads(r.stdout or "[]")), ""
+    except (ValueError, KeyError) as exc:
+        return [], f"stats unreadable: {exc}"
+
+
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40]
 
@@ -74,6 +132,8 @@ def cmd_brief(a: argparse.Namespace) -> None:
     slot = f"{day.isoformat()} {SLOTS.get(day.weekday(), '19:00')}"
     cutoff = (day - timedelta(days=30)).isoformat()
     recent = [h for h in history() if h.get("date", "") >= cutoff]
+    lpath, ltext = learnings()
+    cards, why = load_scorecard()
     shortlist = sorted((REPO / "jack/research").glob("*shortlist*.md")) + sorted(Path("/mnt/project-files/jack-research").glob("*shortlist*.md"))
     brief = {
         "date": day.isoformat(), "weekday": day.strftime("%A"), "pillar": pillar, "slot_ist": slot,
@@ -83,6 +143,9 @@ def cmd_brief(a: argparse.Namespace) -> None:
         "latest_shortlist": str(shortlist[-1]) if shortlist else None,
         "policy": policy(),
         "rules": str(REPO / "jack/library/PRODUCTION-RULES.md"),
+        "learnings_file": lpath,
+        "learnings": ltext,   # apply every rule under "In force" (RUNBOOK step 1-2)
+        "recent_posts": cards[-7:] or why,
         "already_queued_today": [h for h in recent if h.get("date") == day.isoformat() and h.get("status") in ("queued", "posted")],
     }
     print(json.dumps(brief, indent=1, ensure_ascii=False))
@@ -178,6 +241,23 @@ def cmd_record(a: argparse.Namespace) -> None:
     print(f"recorded {ep['id']} as {a.status}")
 
 
+def cmd_learn(a: argparse.Namespace) -> int:
+    cards, why = load_scorecard()
+    if why:
+        print(why, file=sys.stderr)
+        return 3
+    HOME.mkdir(parents=True, exist_ok=True)
+    (HOME / "scorecard.json").write_text(json.dumps(cards, indent=1, ensure_ascii=False))
+    if a.json:
+        print(json.dumps(cards, indent=1, ensure_ascii=False))
+        return 0
+    for c in cards:
+        hold = f"{c['ig_hold']:.0%}" if c["ig_hold"] is not None else "-"
+        print(f"{c['slot'][:16]} {c['checkpoint']:>6}  IG {c['ig_views']!s:>5} views (x{c['ig_views_vs_median']}) "
+              f"hold {hold:>4} saves/1k {c['ig_saves_per_1k']}  FB {c['fb_views']}  YT {c['yt_views']}  | {c['title'][:45]}")
+    return 0
+
+
 def cmd_history(a: argparse.Namespace) -> None:
     for h in history()[-40:]:
         print(f"{h['date']}  {h['status']:8} QA {h.get('qa')!s:5} {h['topic']}")
@@ -201,8 +281,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--note")
     r.add_argument("--date")
     sub.add_parser("history")
+    sub.add_parser("learn").add_argument("--json", action="store_true")
     a = p.parse_args(argv)
-    fn = {"brief": cmd_brief, "produce": cmd_produce, "queue": cmd_queue, "record": cmd_record, "history": cmd_history}[a.cmd]
+    fn = {"brief": cmd_brief, "produce": cmd_produce, "queue": cmd_queue, "record": cmd_record, "history": cmd_history,
+          "learn": cmd_learn}[a.cmd]
     rc = fn(a)
     return int(rc or 0)
 
