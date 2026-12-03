@@ -5,13 +5,15 @@ In a video thread (after QA and the post pack):
   approve ID --by NAME                                         only after the human says OK
   status [ID] | cancel ID | retry ID [--platform instagram|facebook|youtube]
   stats [--json]         post numbers at 24 h / 48 h / 7 days (saved by the worker)
+  stats --refresh        (server) fetch current numbers for every post now, saved as the `latest` checkpoint
+  extras [ID]            (server) retry failed first comments / YouTube thumbnails of posts from the last 7 days
   block 2026-11-28 2026-11-29 --note "scheduled by hand"       never queue onto these dates
 
 On the prod server (one-time setup, secrets typed there, never in chat):
   instagram-token        paste the long-lived IG token (hidden input), verified and saved
   meta-token             paste a Meta System User token: derives the FB Page token, checks IG, saves both
   youtube-auth           sign in to the channel's Google account with a device code
-  check                  show what is configured and the IG publishing quota
+  check                  show what is configured, missing Meta permissions and the IG publishing quota
 
 Env: JACK_PUBLISH_STORE (gs://<bucket>/jack-publish or folder), see docs/jack-publish-setup.md.
 """
@@ -188,6 +190,18 @@ async def cmd_status(a: argparse.Namespace, store: Store) -> None:
 async def cmd_stats(a: argparse.Namespace, store: Store) -> None:
     """Numbers saved by the worker at 24 h / 48 h / 7 days after each post (see stats.py)."""
     from . import stats as stats_mod
+    if a.refresh:   # needs the server's tokens: run on the server
+        import tempfile
+
+        from .worker import server_context
+        now = datetime.now(timezone.utc)
+        async with httpx.AsyncClient(timeout=60) as http:
+            with tempfile.TemporaryDirectory() as tmp:
+                ctx = server_context(store, http, Path(tmp))
+                for item_id in await store.list_ids():
+                    item = await load_item(store, item_id)
+                    if item is not None and await stats_mod.refresh(ctx, item, now):
+                        await save_item(store, item)
     rows = []
     for item_id in await store.list_ids():
         item = await load_item(store, item_id)
@@ -200,10 +214,41 @@ async def cmd_stats(a: argparse.Namespace, store: Store) -> None:
         print("no stats yet (first numbers arrive 24 h after a post)")
         return
     keys = ("views", "reach", "likes", "comments", "saved", "shares", "ig_reels_avg_watch_time_s",
-            "blue_reels_play_count", "error")
+            "post_video_avg_time_watched_s", "error", "insights_error", "invalid_metrics")
     for r in sorted(rows, key=lambda r: (r["slot"], r["checkpoint"], r["platform"])):
         vals = "  ".join(f"{k}={r[k]}" for k in keys if r.get(k) is not None)
-        print(f"{r['slot'][:10]} {r['checkpoint']:>3} {r['platform']:9} {vals}  | {r['title'][:50]}")
+        print(f"{r['slot'][:10]} {r['checkpoint']:>6} {r['platform']:9} {vals}  | {r['title'][:50]}")
+
+
+async def cmd_extras(a: argparse.Namespace, store: Store) -> None:
+    """Retry first comments / YouTube thumbnails that failed, e.g. after adding a permission to the Meta token.
+    Covers posts from the last 7 days, including ones posted before extras were tracked."""
+    import tempfile
+
+    from .worker import EXTRA_WINDOW, server_context, try_extra
+    now = datetime.now(timezone.utc)
+    async with httpx.AsyncClient(timeout=60) as http:
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx = server_context(store, http, Path(tmp))
+            ids = [a.id] if a.id else await store.list_ids()
+            for item_id in ids:
+                item = await load_item(store, item_id)
+                if item is None or item.status not in ("done", "failed") or now - item.slot_dt > EXTRA_WINDOW:
+                    continue
+                wanted = []
+                if item.first_comment and item.instagram.state == PlatformState.PUBLISHED and ctx.ig:
+                    wanted.append("instagram_comment")
+                if item.first_comment and item.facebook.state == PlatformState.PUBLISHED and ctx.fb:
+                    wanted.append("facebook_comment")
+                if item.youtube.state in (PlatformState.SCHEDULED, PlatformState.PUBLISHED) and ctx.yt:
+                    wanted.append("youtube_thumbnail")
+                todo = [n for n in wanted if item.extras.get(n, {}).get("state") != "done"]
+                for name in todo:
+                    await try_extra(ctx, item, name, now)
+                    rec = item.extras[name]
+                    print(f"{item.id} {name}: {rec['state']}" + (f"  ({rec.get('hint')})" if rec["state"] != "done" else ""))
+                if todo:
+                    await save_item(store, item)
 
 
 async def cmd_cancel(a: argparse.Namespace, store: Store) -> None:
@@ -307,6 +352,15 @@ async def cmd_check(a: argparse.Namespace) -> None:
                 print(f"instagram: ERROR {exc}")
         else:
             print("instagram: not configured (JACK_IG_USER_ID + `cli meta-token` or `cli instagram-token`)")
+        user_token = fb_mod.saved_user_token(sdir)
+        if user_token:
+            try:
+                missing = await fb_mod.missing_permissions(http, user_token)
+                print("meta permissions: " + ("all granted" if not missing else
+                      "MISSING " + ", ".join(f"{p} ({why})" for p, why in missing.items())
+                      + " -> generate a new System User token with them and run `cli meta-token`"))
+            except fb_mod.FacebookError as exc:
+                print(f"meta permissions: could not read ({exc})")
         fb_cfg = fb_mod.load_config(sdir)
         if fb_cfg:
             try:
@@ -351,6 +405,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("cancel").add_argument("id")
     sp = sub.add_parser("stats")
     sp.add_argument("--json", action="store_true", help="one row per post, checkpoint and platform")
+    sp.add_argument("--refresh", action="store_true", help="(server) fetch current numbers first, as `latest`")
+    sub.add_parser("extras").add_argument("id", nargs="?")
     rt = sub.add_parser("retry")
     rt.add_argument("id")
     rt.add_argument("--platform", choices=["instagram", "facebook", "youtube"])
@@ -374,7 +430,7 @@ async def run(argv: list[str] | None = None) -> None:
         return await cmd_check(a)
     store = open_store()
     handlers = {"queue": cmd_queue, "approve": cmd_approve, "status": cmd_status, "cancel": cmd_cancel,
-                "retry": cmd_retry, "block": cmd_block, "stats": cmd_stats}
+                "retry": cmd_retry, "block": cmd_block, "stats": cmd_stats, "extras": cmd_extras}
     await handlers[a.cmd](a, store)
 
 

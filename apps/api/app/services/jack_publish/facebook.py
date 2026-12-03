@@ -124,6 +124,24 @@ def publish_state(status: dict[str, Any]) -> tuple[str, str]:
 
 
 # ------------------------------------------------------------------ token
+# What each permission on the System User token is for. Posting works without the last four, but then the first
+# comment (the CTA) and the analytics silently go missing, so `cli check` lists any that are not granted.
+REQUIRED_PERMISSIONS: dict[str, str] = {
+    "pages_show_list": "find the Page", "pages_read_engagement": "read the Page",
+    "pages_manage_posts": "post Page Reels", "business_management": "business assets",
+    "instagram_basic": "read IG", "instagram_content_publish": "post IG Reels",
+    "instagram_manage_comments": "IG first comment", "pages_manage_engagement": "FB first comment",
+    "instagram_manage_insights": "IG analytics", "read_insights": "FB analytics",
+}
+
+
+async def missing_permissions(http: httpx.AsyncClient, user_token: str) -> dict[str, str]:
+    """Permissions from REQUIRED_PERMISSIONS that the token was not granted."""
+    r = await http.get(f"{GRAPH}/me/permissions", params={"access_token": user_token})
+    granted = {p["permission"] for p in _raise(r, "permissions lookup").get("data", []) if p.get("status") == "granted"}
+    return {p: why for p, why in REQUIRED_PERMISSIONS.items() if p not in granted}
+
+
 def token_path(state_dir: Path) -> Path:
     return state_dir / "meta_token.json"
 

@@ -64,6 +64,9 @@ class QueueItem:
     facebook: PlatformStatus = field(default_factory=PlatformStatus)  # Page Reel; caption = ig_caption
     log: list[str] = field(default_factory=list)
     stats: dict[str, Any] = field(default_factory=dict)  # checkpoint (24h/48h/7d) -> per-platform numbers
+    # Best-effort extras after a post is live (first comment on IG/FB, YouTube thumbnail):
+    # name -> {state: done|failed, attempts, last_try, error}. Failed ones are retried by the worker.
+    extras: dict[str, Any] = field(default_factory=dict)
 
     # ------------------------------------------------------------ helpers
     @property

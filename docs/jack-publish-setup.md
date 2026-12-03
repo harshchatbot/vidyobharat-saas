@@ -52,7 +52,9 @@ One System User token posts to both the Facebook Page and the linked Instagram a
    (full control) and the Instagram account (full control). Then **Add assets → Apps**: TTF Publisher.
 5. On the system user, **Generate new token** → app TTF Publisher → expiry **Never** → permissions:
    `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`,
-   `instagram_content_publish`, `business_management`. Copy the token (it is shown once).
+   `instagram_content_publish`, `business_management`, plus `instagram_manage_comments` and
+   `pages_manage_engagement` (first comment with the CTA) and `instagram_manage_insights` and `read_insights`
+   (analytics). Copy the token (it is shown once). `cli check` lists any permission the token is missing.
 6. Note the numeric **Page ID** (Page → About → Page transparency, or Business settings → Pages).
 7. Leave the app in **Development** mode. You own every account it touches, so no App Review is needed.
 
@@ -73,9 +75,12 @@ with Instagram business login**, add @thetechnologyfiction, allow `instagram_bus
 2. **Google Auth Platform → Branding / Audience**: user type **External**, app name "TTF Publisher",
    then **Publish app** so the status is **In production**. Testing mode makes the sign-in expire every 7 days.
 3. **Clients → Create client → TVs and Limited Input devices**. Copy the client ID and client secret.
-4. Request the API audit at https://support.google.com/youtube/contact/yt_api_form. Until the project
-   passes, YouTube keeps API uploads **private**: they reach Studio but don't go public on their own.
-   Keep posting Shorts by hand in Studio until the audit is approved.
+4. Request the API audit at https://support.google.com/youtube/contact/yt_api_form. Google says unaudited
+   projects keep API uploads **private**. In practice (30 Nov - 2 Dec 2026) our scheduled Shorts did go public at
+   the slot (`cli stats` shows `privacy=public`), so check the latest stats row before posting a Short by hand.
+5. Custom thumbnails need a phone-verified channel: https://www.youtube.com/verify (signed in as the channel
+   owner). Until then `thumbnails.set` returns 403 and the Short uses an auto-picked frame; after verifying, run
+   `cli extras` on the server to set the cover on the last 7 days of Shorts.
 
 ### 3. Server (EC2)
 
@@ -121,9 +126,18 @@ The worker saves each post's numbers at **24 h, 48 h and 7 days** on the queue i
 - Facebook: Reel plays, unique reach, average watch time, likes, comments. Needs **`read_insights`**.
 - YouTube: views, likes, comments, privacy. Works with the upload sign-in.
 
-To add the two Meta permissions: Business settings → System users → TTF Publisher Bot → **Generate new token**
-(app TTF Publisher, expiry Never), tick the six publish permissions above **plus** `instagram_manage_insights` and
-`read_insights`, then run `cli meta-token` again on the server with the new token. A missing permission is saved as an
+- `cli stats --refresh` (on the server) fetches current numbers for every post and saves them as the `latest`
+  checkpoint, e.g. right before the weekly review. The 24h/48h/7d checkpoints are never overwritten.
+- Facebook rejects the whole insights call if one metric name is invalid; the worker then asks metric by metric
+  and lists the rejected names under `invalid_metrics`, keeping the rest.
+
+### Permissions (first comment + analytics)
+
+`cli check` prints `meta permissions: all granted` or the missing ones. To add them: Business settings → System users
+→ TTF Publisher Bot → **Generate new token** (app TTF Publisher, expiry Never), tick every permission from step 5
+above, then run `cli meta-token` again on the server with the new token, restart `jack-publisher`, and run
+`cli extras` to post the missing first comments on the last 7 days of posts. The worker also retries failed first
+comments and thumbnails every 6 hours for a week (`extras` on each queue item). A missing permission is saved as an
 error on that platform and never blocks posting.
 
 ## Daily use (in each video thread)
