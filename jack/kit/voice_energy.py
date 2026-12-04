@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Make JACK voice lines sound energetic, like popular Reels (user ask, 4 Dec 2026).
+
+Two parts, both used by make.py when episode.json has "voice_style": "energetic":
+
+* energy_score(): ranks takes of one line. Higher = livelier delivery: wider pitch range, higher pitch than the
+  take's own floor, more 1-6 kHz "presence" energy and faster syllables. Only used among takes that pass the
+  Whisper check, so clarity always comes first.
+* energize(): post-processing for the chosen take. Praat PSOLA widens the intonation (rises rise more, falls fall
+  more), lifts pitch by half a semitone and speeds up ~6% without the chipmunk effect, then ffmpeg adds a
+  voice-matched presence boost (dull phone recordings like Anu's get up to +9 dB, bright voices nothing) and
+  punchy compression so every word lands at the same loudness.
+
+Needs praat-parselmouth for the PSOLA part; without it, only the EQ/compression/tempo run (ffmpeg).
+
+    python3 jack/kit/voice_energy.py in.wav out.wav [who]     # try it on one line
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+# Per-character settings. expand = pitch-contour gain around the median (1.0 = unchanged); lift_st = semitones up;
+# tempo = speed factor. Bit is a small robot, so he gets the liveliest contour; the side cast stays closer to
+# their natural voices so regional character is kept.
+DEFAULT = {"expand": 1.25, "lift_st": 0.5, "tempo": 1.06, "presence_target": -12.0}
+PER_WHO: dict[str, dict[str, float]] = {
+    "bit": {"expand": 1.3, "lift_st": 0.7, "tempo": 1.06},
+    "harsh": {"expand": 1.3, "lift_st": 0.5, "tempo": 1.05},
+    "anu": {"expand": 1.25, "lift_st": 0.4, "tempo": 1.05},
+    "panditji": {"expand": 1.15, "lift_st": 0.0, "tempo": 1.03},
+}
+
+
+def settings(who: str) -> dict[str, float]:
+    return {**DEFAULT, **PER_WHO.get(who, {})}
+
+
+def band_rel_db(a: Any, sr: int, lo: float, hi: float) -> float:
+    import numpy as np
+    S = np.abs(np.fft.rfft(a))**2
+    f = np.fft.rfftfreq(len(a), 1/sr)
+    return float(10*np.log10(S[(f >= lo) & (f < hi)].sum()/max(S.sum(), 1e-12) + 1e-12))
+
+
+def _pitch(a: Any, sr: int) -> Any:
+    import numpy as np
+    try:
+        import parselmouth  # type: ignore
+        p = parselmouth.Sound(a.astype("float64"), sr).to_pitch(time_step=.01, pitch_floor=70, pitch_ceiling=500)
+        f = p.selected_array["frequency"]
+        return f[f > 0]
+    except ImportError:
+        return np.array([])
+
+
+def energy_score(a: Any, sr: int) -> float:
+    """Liveliness of one take (about 0-10). Pitch range (semitones, 5-95%) + presence + syllable rate."""
+    import numpy as np
+    f = _pitch(a, sr)
+    rng = 0.0
+    if len(f) > 10:
+        st = 12*np.log2(f/np.median(f))
+        rng = float(np.percentile(st, 95) - np.percentile(st, 5))
+    pres = band_rel_db(a, sr, 1000, 6000)          # about -25 (dull) to -8 (bright)
+    # loudness modulation rate ~ syllables per second
+    hop = int(sr*.01)
+    n = len(a)//hop
+    env = np.sqrt(np.mean(a[:n*hop].reshape(n, hop)**2, axis=1)) if n else np.zeros(1)
+    env = np.convolve(env, np.ones(5)/5, "same")
+    peaks = int(np.sum((env[1:-1] > env[:-2]) & (env[1:-1] >= env[2:]) & (env[1:-1] > .3*env.max()))) if n > 3 else 0
+    rate = peaks/max(len(a)/sr, .5)
+    return round(.35*min(rng, 18) + .15*(pres + 25) + .25*min(rate, 7), 2)
+
+
+def _psola(a: Any, sr: int, expand: float, lift_st: float, tempo: float) -> Any:
+    import numpy as np
+    import parselmouth  # type: ignore
+    from parselmouth.praat import call  # type: ignore
+    snd = parselmouth.Sound(a.astype("float64"), sr)
+    man = call(snd, "To Manipulation", .01, 70, 450)
+    pt = call(man, "Extract pitch tier")
+    n = int(call(pt, "Get number of points"))
+    if n > 3 and (expand != 1 or lift_st):
+        times = [call(pt, "Get time from index", i) for i in range(1, n + 1)]
+        vals = np.array([call(pt, "Get value at index", i) for i in range(1, n + 1)])
+        med = float(np.median(vals))
+        new = np.clip(med*2**(lift_st/12)*(vals/med)**expand, 60, 600)
+        call(pt, "Remove points between", snd.xmin, snd.xmax)
+        for t, v in zip(times, new):
+            call(pt, "Add point", t, float(v))
+        call([pt, man], "Replace pitch tier")
+    if abs(tempo - 1) > 1e-3:
+        dt = call(man, "Extract duration tier")
+        call(dt, "Add point", snd.xmin, 1/tempo)
+        call(dt, "Add point", snd.xmax, 1/tempo)
+        call([man, dt], "Replace duration tier")
+    return call(man, "Get resynthesis (overlap-add)").values[0].astype("float32")
+
+
+def energize(a: Any, sr: int, who: str = "", strength: float = 1.0) -> Any:
+    """Return an energized copy of mono float audio `a` (same sample rate). strength 0..1 scales the contour,
+    lift and tempo changes (make.py retries at .5 when Whisper reads the polished take worse)."""
+    import numpy as np
+    import soundfile as sf
+    s = settings(who)
+    s = {**s, "expand": 1 + (s["expand"] - 1)*strength, "lift_st": s["lift_st"]*strength,
+         "tempo": 1 + (s["tempo"] - 1)*strength}
+    tempo_left = s["tempo"]
+    try:
+        y = _psola(a, sr, s["expand"], s["lift_st"], s["tempo"])
+        tempo_left = 1.0
+    except ImportError:                     # no parselmouth: tempo via ffmpeg, no contour change
+        y = a.astype("float32")
+    boost = float(np.clip(s["presence_target"] - band_rel_db(y, sr, 1000, 3000), 0, 9))
+    chain = (f"highpass=f=90,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=2600:t=q:w=0.9:g={boost:.1f},"
+             f"equalizer=f=5000:t=q:w=1:g={min(4.0, boost/2 + 1.5):.1f},"
+             + (f"atempo={tempo_left:.3f}," if abs(tempo_left - 1) > 1e-3 else "")
+             + "acompressor=threshold=-24dB:ratio=4:attack=3:release=60:makeup=3,alimiter=limit=0.9:level=false")
+    with tempfile.TemporaryDirectory() as td:
+        src, dst = Path(td)/"in.wav", Path(td)/"out.wav"
+        sf.write(src, y, sr)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", chain, "-ar", str(sr), str(dst)],
+                       check=True)
+        out, _ = sf.read(dst, dtype="float32")
+    return out.mean(1) if out.ndim > 1 else out
+
+
+if __name__ == "__main__":
+    import soundfile as sf
+    x, rate = sf.read(sys.argv[1], dtype="float32")
+    x = x.mean(1) if x.ndim > 1 else x
+    who = sys.argv[3] if len(sys.argv) > 3 else ""
+    print("energy before", energy_score(x, rate))
+    z = energize(x, rate, who)
+    print("energy after ", energy_score(z, rate))
+    sf.write(sys.argv[2], z, rate)
