@@ -56,6 +56,14 @@ LOCKED = {"harsh": {"speaker": "rehan", "target_language_code": "hi-IN", "pace":
 CLONE = {"harsh": ("voice/harsh-clone-2026-11-27/harsh_reference_8s.wav", "voice/harsh-clone-2026-11-27/harsh_reference_8s.txt"),
          "anu": ("voice/anu-clone-2026-11-27/anu_reference_B_9s.wav", "voice/anu-clone-2026-11-27/anu_reference_B_9s.txt")}
 CLONE_SPEED = 0.8
+# User approved the energetic style for every video on 4 Dec 2026 ("classic" in episode.json = the old voice step)
+VOICE_STYLE = "energetic"
+# Spoken-Hindi check (user, 4 Dec 2026: script still sounds read out in places). Bookish word -> what people say.
+BOOKISH = {"सहेजना": "सेव करना", "सहेजें": "सेव करो", "प्रति": "हर", "अतः": "तो", "किन्तु": "पर", "किंतु": "पर",
+           "परंतु": "लेकिन", "तथा": "और", "एवं": "और", "अर्थात": "मतलब", "उपयोग": "इस्तेमाल", "प्रयोग": "इस्तेमाल",
+           "कृपया": "प्लीज़", "आवश्यक": "ज़रूरी", "केवल": "बस", "द्वारा": "से", "हेतु": "के लिए", "सहायता": "मदद",
+           "पश्चात": "बाद", "प्रारंभ": "शुरू", "समाप्त": "ख़त्म", "उपलब्ध": "मिलता", "अत्यधिक": "बहुत ज़्यादा",
+           "संभवतः": "शायद", "निःशुल्क": "फ़्री", "शीघ्र": "जल्दी", "प्राप्त": "मिल"}
 LATIN = re.compile(r"[A-Za-z]")
 TOON_DIR = {"harsh": "harsh", "anu": "anu", "riya": "riya", "panditji": "pandit", "patelsir": "patel", "moudi": "moudi", "sallu": "sallu", "aditi": "aditi", "neelu": "neelu"}
 RIG_CHARS = {"harsh", "anu", "riya", "bit"}
@@ -69,13 +77,17 @@ class KitError(RuntimeError):
         self.payload = {"error": key, "message": message, "recoverable": recoverable, "retry_action": retry_action}
 
 
-def voice_for(who: str) -> dict[str, Any]:
+def voice_for(who: str, ep: dict[str, Any] | None = None) -> dict[str, Any]:
+    # episode.json "voices": {"bit": {"speaker": "...", "model": "bulbul:v4-flash"}} overrides one voice (auditions)
+    over = (ep or {}).get("voices", {}).get(who)
+    if isinstance(over, dict) and over.get("speaker"):
+        return {**LOCKED.get(who, {"target_language_code": "hi-IN", "pace": 1.0, "temperature": 0.7}), **over}
     if who in LOCKED:
         return LOCKED[who]
     for c in CAST["main"] + CAST["side"]:
         if c["id"] == who and isinstance(c.get("voice"), dict):
             v = c["voice"]
-            return {k: v[k] for k in ("speaker", "target_language_code", "pace", "temperature") if k in v}
+            return {k: v[k] for k in ("speaker", "target_language_code", "pace", "temperature", "model") if k in v}
     raise KitError("unknown_cast", f"no locked voice for '{who}'", False, "use a cast id from cast.json")
 
 
@@ -181,7 +193,8 @@ def f5_python() -> str | None:
     return cand if Path(cand).exists() else None
 
 
-def clone_takes(vdir: Path, lines: list[dict[str, Any]], takes: int) -> tuple[dict[str, list[Path]], str]:
+def clone_takes(vdir: Path, lines: list[dict[str, Any]], takes: int,
+                speed: float = CLONE_SPEED) -> tuple[dict[str, list[Path]], str]:
     """Voice the Harsh/Anu lines with IndicF5 in one model load. Returns ({line id: take paths}, problem or "")."""
     py = f5_python()
     if not lines:
@@ -195,7 +208,7 @@ def clone_takes(vdir: Path, lines: list[dict[str, Any]], takes: int) -> tuple[di
         out[ln["id"]] = paths
         for k, p in enumerate(paths):   # take 2 a touch slower: short lines are the clone's weak spot
             jobs.append({"text": clone_text(ln), "ref_wav": str(JACK / wav), "ref_text": (JACK / txt).read_text().strip(),
-                         "out": str(p), "speed": round(CLONE_SPEED - .05*k, 2)})
+                         "out": str(p), "speed": round(speed - .05*k, 2)})
     jf = vdir / ".clone_jobs.json"
     jf.write_text(json.dumps(jobs, ensure_ascii=False))
     r = subprocess.run([py, str(KIT / "clone_tts.py"), str(jf)], capture_output=True, text=True)
@@ -234,7 +247,7 @@ def pause_after(ph: str) -> float:
 
 def sarvam_tts(text: str, v: dict[str, Any], temperature: float, pace: float) -> bytes:
     body = {"text": text, "target_language_code": v.get("target_language_code", "hi-IN"), "speaker": v["speaker"],
-            "model": "bulbul:v3", "pace": round(pace, 3), "temperature": temperature, "speech_sample_rate": SR}
+            "model": v.get("model", "bulbul:v3"), "pace": round(pace, 3), "temperature": temperature, "speech_sample_rate": SR}
     key = os.environ.get("SARVAM_API_KEY", "dummy")  # the cloud proxy injects the real key
     req = urllib.request.Request("https://api.sarvam.ai/text-to-speech", data=json.dumps(body).encode(),
                                  headers={"api-subscription-key": key, "Content-Type": "application/json"})
@@ -328,9 +341,41 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
     scorer = Scorer() if takes > 1 and not dummy else None
     energy = float(ep.get("voice_energy", 1.0))   # pace multiplier; 1.06 read too fast (QA 3.7 words/s, 29 Nov)
     use_clone = bool(ep.get("clone_voices", True)) and not dummy
+    # "energetic" (user, 4 Dec 2026): hotter Sarvam takes, best take by liveliness among clear ones, then
+    # jack/kit/voice_energy.py widens intonation, brightens and compresses each line. "classic" = old behaviour.
+    energetic = ep.get("voice_style", VOICE_STYLE) == "energetic" and not dummy
+    from voice_energy import energize, energy_score, natural_pauses   # jack/kit (make.py's own folder is on sys.path)
+    if energetic:
+        takes = int(ep.get("voice_takes", 3))
+        scorer = scorer or (Scorer() if takes > 1 else None)
+
+    def pick(cands: list[tuple[float, Any]]) -> Any:
+        """cands = [(whisper match, audio)]. Classic: best match. Energetic: liveliest take that is clear."""
+        if not energetic:
+            return max(cands, key=lambda c: c[0])[1]
+        clear = [c for c in cands if c[0] >= .85 or scorer is None or scorer.model is None]
+        pool = clear or [max(cands, key=lambda c: c[0])]
+        return max(pool, key=lambda c: energy_score(c[1], SR))[1]
+
+    def polish(a: Any, who: str, text: str) -> Any:
+        """Energetic style: energize the chosen take, but never at the cost of clarity."""
+        if not energetic:
+            return a
+        a = natural_pauses(a, SR, text)      # real breath at , ! ? ... instead of one-go reading (user, 4 Dec)
+        y = energize(a, SR, who)
+        if scorer is not None and scorer.model is not None:
+            base = scorer.score(a, text)
+            if scorer.score(y, text) < base - .08:
+                y = energize(a, SR, who, strength=.5)
+                if scorer.score(y, text) < base - .08:
+                    y = energize(a, SR, who, strength=0)   # EQ + compression only
+        return y
 
     def key_for(ln: dict[str, Any], engine: str) -> dict[str, Any]:
         k = {"voice": ln["voice"], "who": ln["who"], "dummy": dummy, "energy": energy, "engine": engine}
+        if energetic:
+            k["style"] = "energetic"
+            k["speaker"] = voice_for(ln["who"], ep) if engine != "clone" else None
         if engine == "clone":
             k["voice_clone"] = clone_text(ln)
         return k
@@ -342,22 +387,22 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
     engines_p = vdir / "engines.json"
     engines: dict[str, Any] = json.loads(engines_p.read_text()) if engines_p.exists() else {}
     todo = [ln for ln in ep["lines"] if use_clone and ln["who"] in CLONE and not fresh(ln, "clone")]
-    cloned, clone_problem = clone_takes(vdir, todo, takes)
+    # IndicF5 is slow on CPU (~18x real time): clone lines keep 2 takes even when Sarvam lines get 3
+    clone_n = min(takes, int(ep.get("clone_takes", 2)))
+    cloned, clone_problem = clone_takes(vdir, todo, clone_n, CLONE_SPEED + (.05 if energetic else 0))
     if clone_problem:
         print("WARNING clone voice fallback to Sarvam:", clone_problem, flush=True)
     for ln in ep["lines"]:
         out, meta = vdir / f"{ln['id']}.wav", vdir / f"{ln['id']}.json"
         if ln["id"] in cloned:
-            best_c: tuple[float, Any] | None = None
+            cands_c: list[tuple[float, Any]] = []
             for p in cloned[ln["id"]]:
                 a, _ = sf.read(p, dtype="float32")
                 a = tighten(trim(a.mean(1) if a.ndim > 1 else a), SR)
-                s = scorer.score(a, clone_text(ln)) if scorer else 0.0
-                if best_c is None or s > best_c[0]:
-                    best_c = (s, a)
+                cands_c.append((scorer.score(a, clone_text(ln)) if scorer else 0.0, a))
                 p.unlink()
-            assert best_c is not None
-            sf.write(out, best_c[1], SR)
+            best_a = pick(cands_c)
+            sf.write(out, polish(best_a, ln["who"], ln.get("voice_clone") or ln["voice"]), SR)
             meta.write_text(json.dumps(key_for(ln, "clone"), ensure_ascii=False))
             engines[ln["id"]] = {"who": ln["who"], "engine": "clone"}
             print("voiced (clone)", ln["id"], flush=True)
@@ -372,12 +417,13 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
             sf.write(out, np.zeros(int(SR*max(.6, len(ln["caption"].split())*.32)), np.float32), SR)
             meta.write_text(json.dumps(key, ensure_ascii=False))
             continue
-        v = voice_for(ln["who"])
+        v = voice_for(ln["who"], ep)
         # Whole-line takes (Sarvam is clearer on full lines than on short phrases); "..." becomes a comma so the
         # model does not leave dead air, then long pauses inside the line are tightened like the studio's Auto Edit.
         text = re.sub(r"\s*\.\.\.\s*", ", ", ln["voice"]).strip(", ")
-        best: tuple[float, Any] | None = None
-        for k, temp in enumerate([.9, .75, 1.0][:takes]):
+        cands: list[tuple[float, Any]] = []
+        temps = [1.0, .9, .95, 1.0] if energetic else [.9, .75, 1.0]
+        for k, temp in enumerate(temps[:takes]):
             try:
                 raw = sarvam_tts(text, v, temp, v.get("pace", 1.0)*energy*(1 - .02*k))
                 a, sr = sf.read(io.BytesIO(raw), dtype="float32")
@@ -390,13 +436,11 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
             a = a.mean(1) if a.ndim > 1 else a
             a = tighten(trim(a), SR)
             s = scorer.score(a, text) if scorer else 0.0
-            if best is None or s > best[0]:
-                best = (s, a)
-            if scorer is None or s >= .93:
+            cands.append((s, a))
+            if not energetic and (scorer is None or s >= .93):
                 break
-        assert best is not None
-        segs = [best[1], np.zeros(1, np.float32)]
-        sf.write(out, np.concatenate(segs[:-1]), SR)
+        best_a = pick(cands)
+        sf.write(out, polish(best_a, ln["who"], ln["voice"]), SR)
         meta.write_text(json.dumps(key, ensure_ascii=False))
         engines[ln["id"]] = {"who": ln["who"], "engine": "sarvam-fallback" if want_clone else "sarvam",
                              **({"why": clone_problem or "clone take missing"} if want_clone else {})}
@@ -468,9 +512,27 @@ def stage_timeline(run: Path, ep: dict[str, Any]) -> dict[str, Any]:
     return tl
 
 
+def spoken_warnings(ep: dict[str, Any]) -> list[str]:
+    """Lines that will sound read out rather than spoken: long stretches with no pause mark, very long lines,
+    bookish Hindi. Warnings only (the autopilot fixes them before voicing)."""
+    out = []
+    for ln in ep.get("lines", []):
+        v = ln.get("voice", "")
+        words = v.split()
+        if len(words) > 14:
+            out.append(f"{ln['id']}: {len(words)} words in one line; split it in two or cut (people speak in short bursts)")
+        for chunk in re.split(r"[,।.!?…]|\.\.\.", v):
+            if len(chunk.split()) > 8:
+                out.append(f"{ln['id']}: '{chunk.strip()[:40]}' runs {len(chunk.split())} words without a pause; add a comma, ! or ?")
+        for w, say in BOOKISH.items():
+            if w in v or w in ln.get("voice_clone", ""):
+                out.append(f"{ln['id']}: bookish '{w}', say '{say}'")
+    return out
+
+
 def pacing_warnings(ep: dict[str, Any], lines: list[dict[str, Any]], dur: float) -> list[str]:
     """Learnings-based pacing checks (see LEARNINGS.md); never block a render."""
-    out = []
+    out = spoken_warnings(ep)
     if dur > TARGET_SECONDS:
         out.append(f"video is {dur:.1f}s; learnings target is 30-{TARGET_SECONDS:.0f}s (viewers leave early), cut a line")
     beats = {ln["id"]: ln.get("beat") for ln in ep.get("lines", [])}
@@ -583,9 +645,12 @@ def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     mus = lfilter(bb, ba, mus)*float(ep.get("music_level", .05))
     mus *= np.clip((D - np.arange(N)/msr)/1.5, 0, 1)
     # voice chain: clean low end, gentle compression, 3.5 kHz presence for clarity (voice energy learnings)
+    chain = ("highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,"
+             "equalizer=f=3500:t=q:w=1.2:g=3")
+    if ep.get("voice_style", VOICE_STYLE) == "energetic":      # each line is already EQ'd and compressed (voice_energy.py)
+        chain = "highpass=f=80,acompressor=threshold=-18dB:ratio=2:attack=10:release=120:makeup=1"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(comp / "narration.wav"), "-af",
-                    "highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,"
-                    "equalizer=f=3500:t=q:w=1.2:g=3", str(comp / "narration_fx.wav")], check=True)
+                    chain, str(comp / "narration_fx.wav")], check=True)
     nar, sr = sf.read(comp / "narration_fx.wav", dtype="float32")
     nar = resample_poly(nar, msr, sr)
     # duck music under voice

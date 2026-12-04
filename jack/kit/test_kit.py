@@ -80,3 +80,38 @@ def test_clone_takes_batch_and_missing_engine(tmp_path, monkeypatch) -> None:
     assert problem == "" and sorted(got) == ["a02", "h01"] and all(len(v) == 2 for v in got.values())
     jobs = json.loads((tmp_path / ".clone_jobs.json").read_text())
     assert jobs[0]["speed"] == .8 and jobs[1]["speed"] == .75 and "anu_reference_B" in jobs[2]["ref_wav"]
+
+
+def test_energize_keeps_length_and_scores() -> None:
+    import numpy as np
+    import voice_energy
+    sr = 24000
+    t = np.arange(int(1.5*sr))/sr
+    f0 = 140 + 30*np.sin(2*np.pi*1.5*t)                          # a gliding "voice"
+    a = (.3*np.sin(2*np.pi*np.cumsum(f0)/sr)*(.6 + .4*np.sin(2*np.pi*4*t))).astype("float32")
+    y = voice_energy.energize(a, sr, "bit")
+    assert abs(len(y)/len(a) - 1/1.06) < .05 and np.abs(y).max() <= 1.0
+    assert voice_energy.energy_score(y, sr) > 0
+
+
+def test_voice_override() -> None:
+    ep = {"voices": {"bit": {"speaker": "aayan_hi_conversational", "model": "bulbul:v4-flash"}}}
+    v = make.voice_for("bit", ep)
+    assert v["speaker"] == "aayan_hi_conversational" and v["model"] == "bulbul:v4-flash" and v["pace"] == 1.1
+
+
+def test_spoken_warnings() -> None:
+    ep = {"lines": [{"id": "h01", "voice": "कृपया अपने फ़ोन की सेटिंग्स में जाकर स्टोरेज वाले ऑप्शन को खोलिए और देखिए"},
+                    {"id": "b02", "voice": "अरे! देखो, ये तो डबल है!"}]}
+    w = " | ".join(make.spoken_warnings(ep))
+    assert "h01" in w and "without a pause" in w and "कृपया" in w and "b02" not in w
+
+
+def test_natural_pauses_opens_comma_gap() -> None:
+    import numpy as np
+    import voice_energy
+    sr = 24000
+    tone = lambda s: (.3*np.sin(2*np.pi*150*np.arange(int(s*sr))/sr)).astype("float32")  # noqa: E731
+    a = np.concatenate([tone(.8), np.zeros(int(.04*sr), np.float32), tone(.8)])   # "word word" with a tiny dip
+    y = voice_energy.natural_pauses(a, sr, "अरे यार, देखो तो")
+    assert len(y) - len(a) > int(.1*sr)                 # the comma got a real breath
