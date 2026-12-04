@@ -26,6 +26,7 @@ the script). Harsh and Anu always speak in their own cloned voices (user, 29 Nov
 ```bash
 (python3 -m venv ~/f5env && ~/f5env/bin/pip install -q git+https://github.com/ai4bharat/IndicF5.git \
   && ~/f5env/bin/pip install -q "pyarrow<20" "transformers<4.50" "datasets<3.3" && echo F5_READY) > /tmp/f5_install.log 2>&1 &
+pip install -q praat-parselmouth faster-whisper scipy soundfile   # energetic voice polish + take checks (4 Dec 2026)
 ```
 
 Wait for `F5_READY` in /tmp/f5_install.log before the voice stage. The model (~1.4 GB, gated, Hugging Face access is
@@ -55,6 +56,14 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
 - **Harsh and Anu lines also need `voice_clone`** whenever `voice` has any Latin letters: the same line fully in
   Devanagari (scan -> स्कैन, second -> सेकंड, follow -> फ़ॉलो, UPI -> यूपीआई). The clone garbles Latin words; validate fails without it.
   Lines under 6 words are the clone's weak spot: give Harsh/Anu fuller lines.
+- **Write for the ear, not the page** (user, 4 Dec 2026: lines still sound read out). Read every line aloud in your
+  head as Harsh/Anu would say it to a friend:
+  - Spoken Hindi only: इस्तेमाल not उपयोग, मदद not सहायता, बस not केवल, ज़रूरी not आवश्यक (make.py warns on bookish words).
+  - One thought per line, 6-12 words, a pause mark (, ! ? ...) at least every 8 words: that is where the voice breathes.
+  - Start reactions with a real interjection (अरे!, हाहा!, उफ़्फ़!, अच्छा?, देखो!) and put the punch word last.
+  - Use spoken glue: ना, यार, मतलब, तो, बस, अरे, हाँ; questions back to the other character; no full formal sentences.
+  - Use "..." only for a real thinking beat (it becomes the longest pause, ~0.45 s).
+  - Fix every `WARNING:` from the timeline stage about long stretches, long lines or bookish words before rendering.
 - Max 2 side characters from cast.json, only when the story needs them. One-off characters must be voiced.
 - Every number or "sabse" claim needs a source URL in `sources`. If you cannot source it, cut it.
 - Set `beat` on hook/doubt/question/concept/reveal/aha/tip/cta lines so SFX land on meaning.

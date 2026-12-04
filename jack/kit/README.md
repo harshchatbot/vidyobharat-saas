@@ -31,7 +31,7 @@ Stages are resumable: a voiced line is never re-voiced (delete `composition/voic
   "cover_at": "b03@0.5",                   // time ref for the cover frame
   "sources": ["https://... (what it backs up)"],
   "voice_energy": 1.04,                    // pace multiplier (user wants slightly more excited delivery)
-  "voice_style": "energetic",              // optional (default "classic"): Reel-style delivery, see below
+  "voice_style": "classic",                // optional: default "energetic" since 4 Dec 2026; "classic" = old voice step
   "voices": {"bit": {"speaker": "aayan_hi_conversational", "model": "bulbul:v4-flash"}},  // optional per-episode voice override (auditions)
   "music_level": 0.07,
   "lines": [                                // the script, in order; audio drives all timing
@@ -63,12 +63,15 @@ locked Sarvam Bulbul v3 voices (Bit aayan, side cast from cast.json). Whole-line
 Fallback: clone -> Sarvam (rehan / pooja, logged in `voice/engines.json` and `state.json` `clone_fallback_lines`) ->
 Sarvam retries -> Edge TTS if `edge-tts` is installed.
 
-**Energetic voice style** (`"voice_style": "energetic"`, added 4 Dec 2026 after the user asked for Reel-style energy):
+**Energetic voice style** (default since 4 Dec 2026, after the user approved the A/B; `"voice_style": "classic"` turns it off):
 Sarvam lines get 3 hotter takes (temperature 1.0/.9/.95), clone lines 2 takes at speed .85; among takes Whisper reads
 back well (match >= .85) the liveliest wins (`voice_energy.energy_score`: pitch range, presence, syllable rate). The
 chosen take is then polished by `voice_energy.energize`: wider intonation and +0.5 semitone (Praat PSOLA, needs
 `pip install praat-parselmouth`), ~5% faster, voice-matched presence EQ (dull recordings get up to +9 dB) and punchy
-compression. If Whisper reads the polished line worse, it retries at half strength, then EQ only. Per-character
+compression. If Whisper reads the polished line worse, it retries at half strength, then EQ only. Before the polish,
+`voice_energy.natural_pauses` gives each whole-line take real breath where the text has , ! ? ... (TTS runs straight
+through them; this is what made lines sound read out) and keeps other dips short. The timeline stage also warns about
+lines that will sound read out: > 8 words without a pause mark, > 14 words, or bookish Hindi (`make.BOOKISH`). Per-character
 settings live in `voice_energy.PER_WHO`. Try one line: `python3 jack/kit/voice_energy.py in.wav out.wav bit`.
 Script tips that matter as much as the DSP: short bursts with "!" and "?", an interjection up front (अरे!, हाहा!,
 देखो!), the punch word last. `"clone_voices": false` in episode.json forces Sarvam for all. When Bit talks in a scene without Bit on stage, Bit pops in as a corner companion.

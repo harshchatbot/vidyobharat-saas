@@ -98,3 +98,20 @@ def test_voice_override() -> None:
     ep = {"voices": {"bit": {"speaker": "aayan_hi_conversational", "model": "bulbul:v4-flash"}}}
     v = make.voice_for("bit", ep)
     assert v["speaker"] == "aayan_hi_conversational" and v["model"] == "bulbul:v4-flash" and v["pace"] == 1.1
+
+
+def test_spoken_warnings() -> None:
+    ep = {"lines": [{"id": "h01", "voice": "कृपया अपने फ़ोन की सेटिंग्स में जाकर स्टोरेज वाले ऑप्शन को खोलिए और देखिए"},
+                    {"id": "b02", "voice": "अरे! देखो, ये तो डबल है!"}]}
+    w = " | ".join(make.spoken_warnings(ep))
+    assert "h01" in w and "without a pause" in w and "कृपया" in w and "b02" not in w
+
+
+def test_natural_pauses_opens_comma_gap() -> None:
+    import numpy as np
+    import voice_energy
+    sr = 24000
+    tone = lambda s: (.3*np.sin(2*np.pi*150*np.arange(int(s*sr))/sr)).astype("float32")  # noqa: E731
+    a = np.concatenate([tone(.8), np.zeros(int(.04*sr), np.float32), tone(.8)])   # "word word" with a tiny dip
+    y = voice_energy.natural_pauses(a, sr, "अरे यार, देखो तो")
+    assert len(y) - len(a) > int(.1*sr)                 # the comma got a real breath

@@ -56,6 +56,14 @@ LOCKED = {"harsh": {"speaker": "rehan", "target_language_code": "hi-IN", "pace":
 CLONE = {"harsh": ("voice/harsh-clone-2026-11-27/harsh_reference_8s.wav", "voice/harsh-clone-2026-11-27/harsh_reference_8s.txt"),
          "anu": ("voice/anu-clone-2026-11-27/anu_reference_B_9s.wav", "voice/anu-clone-2026-11-27/anu_reference_B_9s.txt")}
 CLONE_SPEED = 0.8
+# User approved the energetic style for every video on 4 Dec 2026 ("classic" in episode.json = the old voice step)
+VOICE_STYLE = "energetic"
+# Spoken-Hindi check (user, 4 Dec 2026: script still sounds read out in places). Bookish word -> what people say.
+BOOKISH = {"सहेजना": "सेव करना", "सहेजें": "सेव करो", "प्रति": "हर", "अतः": "तो", "किन्तु": "पर", "किंतु": "पर",
+           "परंतु": "लेकिन", "तथा": "और", "एवं": "और", "अर्थात": "मतलब", "उपयोग": "इस्तेमाल", "प्रयोग": "इस्तेमाल",
+           "कृपया": "प्लीज़", "आवश्यक": "ज़रूरी", "केवल": "बस", "द्वारा": "से", "हेतु": "के लिए", "सहायता": "मदद",
+           "पश्चात": "बाद", "प्रारंभ": "शुरू", "समाप्त": "ख़त्म", "उपलब्ध": "मिलता", "अत्यधिक": "बहुत ज़्यादा",
+           "संभवतः": "शायद", "निःशुल्क": "फ़्री", "शीघ्र": "जल्दी", "प्राप्त": "मिल"}
 LATIN = re.compile(r"[A-Za-z]")
 TOON_DIR = {"harsh": "harsh", "anu": "anu", "riya": "riya", "panditji": "pandit", "patelsir": "patel", "moudi": "moudi", "sallu": "sallu", "aditi": "aditi", "neelu": "neelu"}
 RIG_CHARS = {"harsh", "anu", "riya", "bit"}
@@ -335,8 +343,8 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
     use_clone = bool(ep.get("clone_voices", True)) and not dummy
     # "energetic" (user, 4 Dec 2026): hotter Sarvam takes, best take by liveliness among clear ones, then
     # jack/kit/voice_energy.py widens intonation, brightens and compresses each line. "classic" = old behaviour.
-    energetic = ep.get("voice_style", "classic") == "energetic" and not dummy
-    from voice_energy import energize, energy_score   # jack/kit (make.py's own folder is on sys.path)
+    energetic = ep.get("voice_style", VOICE_STYLE) == "energetic" and not dummy
+    from voice_energy import energize, energy_score, natural_pauses   # jack/kit (make.py's own folder is on sys.path)
     if energetic:
         takes = int(ep.get("voice_takes", 3))
         scorer = scorer or (Scorer() if takes > 1 else None)
@@ -353,6 +361,7 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
         """Energetic style: energize the chosen take, but never at the cost of clarity."""
         if not energetic:
             return a
+        a = natural_pauses(a, SR, text)      # real breath at , ! ? ... instead of one-go reading (user, 4 Dec)
         y = energize(a, SR, who)
         if scorer is not None and scorer.model is not None:
             base = scorer.score(a, text)
@@ -393,7 +402,7 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
                 cands_c.append((scorer.score(a, clone_text(ln)) if scorer else 0.0, a))
                 p.unlink()
             best_a = pick(cands_c)
-            sf.write(out, polish(best_a, ln["who"], clone_text(ln)), SR)
+            sf.write(out, polish(best_a, ln["who"], ln.get("voice_clone") or ln["voice"]), SR)
             meta.write_text(json.dumps(key_for(ln, "clone"), ensure_ascii=False))
             engines[ln["id"]] = {"who": ln["who"], "engine": "clone"}
             print("voiced (clone)", ln["id"], flush=True)
@@ -431,7 +440,7 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
             if not energetic and (scorer is None or s >= .93):
                 break
         best_a = pick(cands)
-        sf.write(out, polish(best_a, ln["who"], text), SR)
+        sf.write(out, polish(best_a, ln["who"], ln["voice"]), SR)
         meta.write_text(json.dumps(key, ensure_ascii=False))
         engines[ln["id"]] = {"who": ln["who"], "engine": "sarvam-fallback" if want_clone else "sarvam",
                              **({"why": clone_problem or "clone take missing"} if want_clone else {})}
@@ -503,9 +512,27 @@ def stage_timeline(run: Path, ep: dict[str, Any]) -> dict[str, Any]:
     return tl
 
 
+def spoken_warnings(ep: dict[str, Any]) -> list[str]:
+    """Lines that will sound read out rather than spoken: long stretches with no pause mark, very long lines,
+    bookish Hindi. Warnings only (the autopilot fixes them before voicing)."""
+    out = []
+    for ln in ep.get("lines", []):
+        v = ln.get("voice", "")
+        words = v.split()
+        if len(words) > 14:
+            out.append(f"{ln['id']}: {len(words)} words in one line; split it in two or cut (people speak in short bursts)")
+        for chunk in re.split(r"[,।.!?…]|\.\.\.", v):
+            if len(chunk.split()) > 8:
+                out.append(f"{ln['id']}: '{chunk.strip()[:40]}' runs {len(chunk.split())} words without a pause; add a comma, ! or ?")
+        for w, say in BOOKISH.items():
+            if w in v or w in ln.get("voice_clone", ""):
+                out.append(f"{ln['id']}: bookish '{w}', say '{say}'")
+    return out
+
+
 def pacing_warnings(ep: dict[str, Any], lines: list[dict[str, Any]], dur: float) -> list[str]:
     """Learnings-based pacing checks (see LEARNINGS.md); never block a render."""
-    out = []
+    out = spoken_warnings(ep)
     if dur > TARGET_SECONDS:
         out.append(f"video is {dur:.1f}s; learnings target is 30-{TARGET_SECONDS:.0f}s (viewers leave early), cut a line")
     beats = {ln["id"]: ln.get("beat") for ln in ep.get("lines", [])}
@@ -620,7 +647,7 @@ def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     # voice chain: clean low end, gentle compression, 3.5 kHz presence for clarity (voice energy learnings)
     chain = ("highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,"
              "equalizer=f=3500:t=q:w=1.2:g=3")
-    if ep.get("voice_style") == "energetic":      # each line is already EQ'd and compressed (voice_energy.py)
+    if ep.get("voice_style", VOICE_STYLE) == "energetic":      # each line is already EQ'd and compressed (voice_energy.py)
         chain = "highpass=f=80,acompressor=threshold=-18dB:ratio=2:attack=10:release=120:makeup=1"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(comp / "narration.wav"), "-af",
                     chain, str(comp / "narration_fx.wav")], check=True)

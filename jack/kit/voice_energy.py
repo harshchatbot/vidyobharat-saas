@@ -138,3 +138,106 @@ if __name__ == "__main__":
     z = energize(x, rate, who)
     print("energy after ", energy_score(z, rate))
     sf.write(sys.argv[2], z, rate)
+
+
+# ------------------------------------------------------------------ natural pauses
+PAUSE = {",": .16, "।": .3, ".": .3, "!": .3, "?": .32, "…": .45, "-": .2}
+
+
+def _breaks(text: str) -> list[tuple[float, str]]:
+    """Inner punctuation breaks of a line: (position as a fraction of the spoken characters, mark)."""
+    import re
+    t = text.replace("...", "…").strip()
+    t = re.sub(r"[\s]*[,।.!?…\-]+[\s]*$", "", t)            # the line's own end mark is not an inner break
+    letters = [c for c in t if c.isalnum()]
+    n = max(1, len(letters))
+    out, seen = [], 0
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if c.isalnum():
+            seen += 1
+        elif c in PAUSE:
+            j = i
+            while j + 1 < len(t) and t[j + 1] in PAUSE:
+                j += 1
+            mark = "…" if "…" in t[i:j + 1] else ("?" if "?" in t[i:j + 1] else ("!" if "!" in t[i:j + 1] else c))
+            out.append((seen/n, mark))
+            i = j
+        i += 1
+    return out
+
+
+def natural_pauses(a: Any, sr: int, text: str, max_other: float = .14) -> Any:
+    """Give a whole-line take real breath at its commas, '!' and '?' (TTS tends to run straight through them).
+
+    Finds the quiet dips inside the take (20 ms RMS), matches each punctuation mark of `text` to the dip nearest its
+    expected position (by share of spoken characters), sets that dip to the mark's pause length (PAUSE), and
+    shortens every other dip to `max_other` s so words inside a phrase stay joined.
+    """
+    import numpy as np
+    hop = int(sr*.01)
+    n = len(a)//hop
+    if n < 20:
+        return a
+    rms = np.sqrt(np.mean(a[:n*hop].reshape(n, hop)**2, axis=1))
+    rms = np.convolve(rms, np.ones(2)/2, "same")
+    loud = float(np.percentile(rms, 90))
+    quiet = rms < max(.012, .08*loud)
+    voiced = np.where(~quiet)[0]
+    if len(voiced) < 2:
+        return a
+    first, last = int(voiced[0]), int(voiced[-1])
+    dips: list[list[int]] = []                         # [start frame, end frame) inside speech, >= 30 ms
+    i = first
+    while i < last:
+        if quiet[i]:
+            j = i
+            while j < last and quiet[j]:
+                j += 1
+            if j - i >= 3:
+                dips.append([i, j])
+            i = j
+        else:
+            i += 1
+    # also count deep valleys that are not fully silent (TTS often only dips at a comma)
+    span = last - first
+    breaks = _breaks(text)
+    want: dict[int, float] = {}
+    used: set[int] = set()
+    for frac, mark in breaks:
+        target = first + frac*span
+        best, bd = None, .12*span + 15
+        for k, (s, e) in enumerate(dips):
+            d = abs((s + e)/2 - target)
+            if k not in used and d < bd:
+                best, bd = k, d
+        if best is None:                               # no silent dip: cut a pause in at the quietest nearby frame
+            lo, hi = int(max(first, target - .06*span)), int(min(last, target + .06*span))
+            if hi - lo > 4:
+                f = lo + int(np.argmin(rms[lo:hi]))
+                dips.append([f, f + 1])
+                best = len(dips) - 1
+        if best is not None:
+            used.add(best)
+            want[best] = PAUSE.get(mark, .2)
+    pieces, cur = [], 0
+    for k, (s, e) in sorted(enumerate(dips), key=lambda x: x[1][0]):
+        s0, e0 = s*hop, e*hop
+        pieces.append(a[cur:s0])
+        have = (e - s)*.01
+        goal = want.get(k, min(have, max_other))
+        if k in want:
+            goal = max(goal, min(have, goal + .1))       # never shorter than the mark's pause
+        mid = a[s0:e0]
+        need = int(goal*sr)
+        if need <= len(mid):
+            h = need//2
+            pieces.append(np.concatenate([mid[:h], mid[len(mid) - (need - h):]]) if need else mid[:0])
+        else:
+            pad = np.zeros(need - len(mid), a.dtype)
+            h = len(mid)//2
+            pieces.append(np.concatenate([mid[:h], pad, mid[h:]]))
+        cur = e0
+    pieces.append(a[cur:])
+    return np.concatenate(pieces).astype(a.dtype)
