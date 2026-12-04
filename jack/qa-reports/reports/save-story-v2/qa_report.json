@@ -1,0 +1,520 @@
+{
+ "meta": {
+  "name": "2026-11-27-save-story-v2",
+  "video": "/mnt/project-files/jack-runs/2026-11-27-save-story-v2/save-story-v2.mp4",
+  "composition": "save",
+  "when": "2026-11-27 16:17",
+  "script": "/mnt/project-files/jack-scripts/save-story-v4.md",
+  "duration": 65.966667,
+  "audio_stats": "Summary:\n\n  Integrated loudness:\n    I:         -14.4 LUFS\n    Threshold: -24.9 LUFS\n\n  Loudness range:\n    LRA:         3.1 LU\n    Threshold: -34.8 LUFS\n    LRA low:   -16.4 LUFS\n    LRA high:  -13.3 LUFS\n\n  True peak:\n    Peak:       -3.1 dBFS",
+  "css_fixes": "rep_save/qa_fixes.css",
+  "audio_fixed_video": null
+ },
+ "status": "FAIL",
+ "score": 10,
+ "history": [
+  {
+   "iter": 0,
+   "errors": 1,
+   "warnings": 29,
+   "score": 1,
+   "fixes": [
+    "5 CSS fixes: outline rew, outline who, shift cap, shift hookT, shift notif"
+   ]
+  },
+  {
+   "iter": 1,
+   "errors": 1,
+   "warnings": 26,
+   "score": 10,
+   "fixes": [
+    "reverted cap (fix caused a new problem)"
+   ]
+  },
+  {
+   "iter": 2,
+   "errors": 1,
+   "warnings": 26,
+   "score": 10,
+   "fixes": []
+  }
+ ],
+ "issues": [
+  {
+   "stage": "script",
+   "severity": "error",
+   "code": "too_long",
+   "what": "Video is 66.0s, limit is 30–45s",
+   "t": null,
+   "t_end": null,
+   "detail": "Cut 21.0s: merge or drop the weakest middle lines, tighten gaps between lines.",
+   "fix": {
+    "type": "rewrite",
+    "cut_seconds": 21.0
+   },
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "too_fast",
+   "what": "Speech rate 4.3 words/s (max 3.6)",
+   "t": null,
+   "t_end": null,
+   "detail": "Shorter lines, more pauses.",
+   "fix": {
+    "type": "rewrite"
+   },
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "hook_long",
+   "what": "Hook line has 14 words (≤12 lands harder)",
+   "t": 0.35,
+   "t_end": null,
+   "detail": "Ek chhota sa save... aur ek second mein sab kuch gaayab hone wala tha!",
+   "fix": {
+    "type": "rewrite",
+    "line": "b00_hook"
+   },
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "10-word phrase (≤8 keeps the voice punchy)",
+   "t": 0.35,
+   "t_end": null,
+   "detail": "aur ek second mein sab kuch gaayab hone wala tha",
+   "fix": {
+    "type": "rewrite",
+    "line": "b00_hook"
+   },
+   "box": null,
+   "target": "b00_hook aur ek seco"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "9-word phrase (≤8 keeps the voice punchy)",
+   "t": 5.647,
+   "t_end": null,
+   "detail": "Dost ke birthday ka poora lamba message likh liya",
+   "fix": {
+    "type": "rewrite",
+    "line": "s01_happy"
+   },
+   "box": null,
+   "target": "s01_happy Dost ke bir"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "14-word phrase (≤8 keeps the voice punchy)",
+   "t": 12.358,
+   "t_end": null,
+   "detail": "is chhote se Save button ko dabane ke baad asal mein hota kya hai",
+   "fix": {
+    "type": "rewrite",
+    "line": "b03_meet"
+   },
+   "box": null,
+   "target": "b03_meet is chhote s"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "9-word phrase (≤8 keeps the voice punchy)",
+   "t": 20.449,
+   "t_end": null,
+   "detail": "Tumhara message chhote-chhote tukdon mein bant jaata hai",
+   "fix": {
+    "type": "rewrite",
+    "line": "b06_inside"
+   },
+   "box": null,
+   "target": "b06_insideTumhara mess"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "14-word phrase (≤8 keeps the voice punchy)",
+   "t": 20.449,
+   "t_end": null,
+   "detail": "Mujhe ek lock waale lifaafe mein band karke router ki taraf bheja jaata hai",
+   "fix": {
+    "type": "rewrite",
+    "line": "b06_inside"
+   },
+   "box": null,
+   "target": "b06_inside Mujhe ek lo"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "9-word phrase (≤8 keeps the voice punchy)",
+   "t": 31.421,
+   "t_end": null,
+   "detail": "Tumhare phone ne ek copy sambhaal kar rakhi thi",
+   "fix": {
+    "type": "rewrite",
+    "line": "b08_copy"
+   },
+   "box": null,
+   "target": "b08_copy Tumhare pho"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "9-word phrase (≤8 keeps the voice punchy)",
+   "t": 31.421,
+   "t_end": null,
+   "detail": "Wi-Fi aate hi usne mujhe dobara bhej diya",
+   "fix": {
+    "type": "rewrite",
+    "line": "b08_copy"
+   },
+   "box": null,
+   "target": "b08_copy Wi-Fi aate "
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "12-word phrase (≤8 keeps the voice punchy)",
+   "t": 37.132,
+   "t_end": null,
+   "detail": "itni tez ki ek second mein dharti ke paanch chakkar laga loon",
+   "fix": {
+    "type": "rewrite",
+    "line": "b09_light"
+   },
+   "box": null,
+   "target": "b09_light itni tez ki"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "14-word phrase (≤8 keeps the voice punchy)",
+   "t": 42.336,
+   "t_end": null,
+   "detail": "aur mujhe do alag-alag data centre ke servers mein save kar deta hai",
+   "fix": {
+    "type": "rewrite",
+    "line": "b10_server"
+   },
+   "box": null,
+   "target": "b10_server aur mujhe d"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "12-word phrase (≤8 keeps the voice punchy)",
+   "t": 49.766,
+   "t_end": null,
+   "detail": "Toh agli baar phone band karne se pehle yeh tick zaroor dekhna",
+   "fix": {
+    "type": "rewrite",
+    "line": "b11_tick"
+   },
+   "box": null,
+   "target": "b11_tick Toh agli ba"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "jargon",
+   "what": "Jargon \"router\" not explained nearby",
+   "t": 20.449,
+   "t_end": null,
+   "detail": "Tumhara message chhote-chhote tukdon mein bant jaata hai... aur unmein se ek main hoon. Mujhe ek lock waale lifaafe mein band karke router ki taraf bheja jaata hai.",
+   "fix": {
+    "type": "rewrite",
+    "line": "b06_inside"
+   },
+   "box": null,
+   "target": "router"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "facts_no_links",
+   "what": "Facts section has no source links (fine for common knowledge; add links for numbers/records)",
+   "t": null,
+   "t_end": null,
+   "detail": "",
+   "fix": {},
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "text_overlap",
+   "what": "Two text blocks overlap",
+   "t": 0.5,
+   "t_end": 4.0,
+   "detail": "clockLbl & hookT",
+   "fix": {
+    "type": "manual"
+   },
+   "box": {
+    "x": 792,
+    "y": 497,
+    "w": 122,
+    "h": 19
+   },
+   "target": "clockLbl & hookT"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read (9× — also at 0:14.5, 0:50.5, 0:52.5, 0:54.5, 0:56.5 …)",
+   "t": 12.5,
+   "t_end": 14.0,
+   "detail": "contrast 1.15:1 — \"TF\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 797,
+    "y": 669,
+    "w": 95,
+    "h": 91
+   },
+   "target": "poster"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "character_clipped",
+   "what": "Character partly off-screen",
+   "t": 20,
+   "t_end": 30.0,
+   "detail": "94% outside the frame",
+   "fix": {
+    "type": "manual"
+   },
+   "box": {
+    "x": -894,
+    "y": -3851,
+    "w": 4785,
+    "h": 7338
+   },
+   "target": "harsh"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "unsafe_zone",
+   "what": "Text sits under the Reels/Shorts UI (unsafe zone) (2× — also at 0:51.5)",
+   "t": 20.5,
+   "t_end": 22.0,
+   "detail": "chhote-chhote",
+   "fix": {
+    "type": "manual",
+    "hint": "auto-fix reverted (caused a new problem)"
+   },
+   "box": {
+    "x": 296,
+    "y": 1572,
+    "w": 488,
+    "h": 80
+   },
+   "target": "cap"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 29,
+   "t_end": 30.0,
+   "detail": "contrast 2.98:1 — \"Ha\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 121,
+    "y": 158,
+    "w": 48,
+    "h": 50
+   },
+   "target": "tile0"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 29,
+   "t_end": 30.0,
+   "detail": "contrast 2.44:1 — \"hd\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 374,
+    "y": 334,
+    "w": 42,
+    "h": 45
+   },
+   "target": "tile5"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 29,
+   "t_end": 30.0,
+   "detail": "contrast 2.45:1 — \"ay\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 622,
+    "y": 298,
+    "w": 45,
+    "h": 48
+   },
+   "target": "tile6"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 37,
+   "t_end": 42.0,
+   "detail": "contrast 2.22:1 — \"2:00 AM\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 1010,
+    "y": 98,
+    "w": 353,
+    "h": 98
+   },
+   "target": "clockLbl"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 39.5,
+   "t_end": 42.5,
+   "detail": "contrast 1.92:1 — \"in 1 second\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 731,
+    "y": 685,
+    "w": 218,
+    "h": 49
+   },
+   "target": "counterSub"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "unsafe_zone",
+   "what": "Text sits under the Reels/Shorts UI (unsafe zone)",
+   "t": 62.5,
+   "t_end": 64.0,
+   "detail": "MESSAGES · nowRiya: Thank you yaar!! Best wish ever ♥",
+   "fix": {
+    "type": "manual",
+    "hint": "auto-fix tried and did not clear it"
+   },
+   "box": {
+    "x": 130,
+    "y": 198,
+    "w": 820,
+    "h": 95
+   },
+   "target": "notif"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 62.5,
+   "t_end": 64.5,
+   "detail": "contrast 2.66:1 — \"♥\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 869,
+    "y": 244,
+    "w": 41,
+    "h": 49
+   },
+   "target": "notif"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "word_unclear",
+   "what": "Word(s) not heard clearly: लिफ़ाफ़े",
+   "t": 20.449,
+   "t_end": 28.097,
+   "detail": "script: तुम्हारा मैसेज छोटे-छोटे टुकड़ों में बँट जाता है... और उनमें से एक मैं हूँ। मुझे एक लॉक वाले लिफ़ाफ़े में बंद करके राउटर की तरफ़ भेजा जाता है। | heard: तुम्हारा मैसेज छोटे छोटे टुकडों में बैंट जाता है और उनमें से एक मैं हूँ, मुझे एक लॉक वाले लिफ़े में बंद करके राउटर की तरफ भेजा जाता है",
+   "fix": {
+    "type": "regen-voice",
+    "line": "b06_inside"
+   },
+   "box": null,
+   "target": "b06_inside"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "mispronounced",
+   "what": "Voice may not say the script clearly (match 84%)",
+   "t": 42.336,
+   "t_end": 49.266,
+   "detail": "script: सर्वर पहचानता है कि ये तुम ही हो, और मुझे दो अलग इमारतों में सेव कर देता है। एक ख़राब भी हो जाए, तो दूसरी है ना! | heard: सर्वर पहचानता है कि ये तुम ही हो और मुझे दो अलग-अलग डेटा सेंटर के सर्वरों में सेव कर देता है, एक खराब भी हो जाए, तो दूसरा है ना.",
+   "fix": {
+    "type": "regen-voice",
+    "line": "b10_server"
+   },
+   "box": null,
+   "target": "b10_server"
+  }
+ ],
+ "sheets": {
+  "key": [
+   "rep_save/review_keyframes_1.jpg",
+   "rep_save/review_keyframes_2.jpg"
+  ],
+  "flagged": "rep_save/qa_flagged_frames.jpg"
+ }
+}

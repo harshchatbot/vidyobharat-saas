@@ -1,0 +1,104 @@
+{
+  "id": "bit",
+  "name": "Bit",
+  "version": "1.2.0",
+  "created": "2026-11-27",
+  "role": "Recurring JACK mascot and first-person narrator: a single bit of the viewer's data, travelling through the system being explained.",
+  "personality": [
+    "curious",
+    "upbeat",
+    "a little cheeky",
+    "never condescending"
+  ],
+  "catchphrases": [
+    "Hi, I'm Bit!",
+    "Follow me.",
+    "That's me!",
+    "Follow for part two!"
+  ],
+  "voice": {
+    "engine": "kokoro-onnx",
+    "voice": "am_fenrir",
+    "speed": 1.1,
+    "post": "rubberband=pitch=1.16:formant=preserved, highpass 90 Hz, compressor -18 dB 3:1",
+    "notes": "am_fenrir had the widest pitch range of 5 Kokoro voices measured. Swap to Gemini/ElevenLabs when available but keep the slightly higher, bright tone."
+  },
+  "visual": {
+    "file": "bit.svg",
+    "module": "bit.mjs",
+    "native_size": [
+      200,
+      220
+    ],
+    "palette": {
+      "body": [
+        "#fff1c2",
+        "#f6bd55",
+        "#c2701a"
+      ],
+      "visor": "#1b1306",
+      "eyes": "#9ff7e0",
+      "cheeks": "#ff8a6a",
+      "lock": "#3fbf8f"
+    },
+    "moods": [
+      "neutral",
+      "smile",
+      "grin",
+      "o",
+      "wink",
+      "sad",
+      "think",
+      "love",
+      "scared",
+      "shocked",
+      "determined",
+      "relieved",
+      "proud"
+    ],
+    "props": [
+      "lock (TLS/secure)",
+      "label text on belly (default 0101; can show a value)",
+      "waving right arm"
+    ],
+    "motion_defaults": "bob sin(t*5)*8px, squash/stretch 3.5%, sway rotate sin(t*2.3)*6deg, blink every 2.6 s, antenna spark pulse",
+    "acting": {
+      "scared": "eyes shrink, wobbly mouth, body 90% with shiver, arms up, antenna dims",
+      "shocked": "eyes pop, O mouth, body stretches up, arms fly up, antenna flares",
+      "determined": "angled brows, tight mouth, leans in 7deg",
+      "relieved": "eyes close, soft smile, body sinks and breathes",
+      "proud": "happy-closed eyes, wide smile, chin up 5%, arms on hips, antenna glows",
+      "talking": "mouth opening from voice envelope, alternating wide/round shapes"
+    }
+  },
+  "story_rules": [
+    "Introduce Bit in the first 4 seconds: the viewer's data becomes Bit, then Bit says hi.",
+    "Bit narrates in first person once introduced (I'm packed, I'm stored).",
+    "Bit is the moving object in every system diagram: what happens to data happens to Bit.",
+    "Bit appears in the CTA and waves.",
+    "Never put Bit over captions or the kinetic headline zone (y 220-480 and below 1560 in 1080x1920)."
+  ],
+  "licence": "Original character created for RangManch/JACK, 2026-11-27.",
+  "brand": {
+    "name": "The Technology Fiction",
+    "tagline": "Real tech, told as stories",
+    "worldview": "Curious optimism: tech isn't magic and it isn't a monster. People made it, anyone can understand it, and once you do, it works for you.",
+    "role_in_brand": "Lead character and narrator of the daily 'What happens when...' explainers; introduces any new character."
+  },
+  "inner_life": {
+    "want": "to get you what you asked for, safely",
+    "fear": "getting lost, copied by a stranger, or forgotten",
+    "flaw": "overconfident at the start of every trip"
+  },
+  "story_moods": {
+    "stakes": "neutral",
+    "meet": "grin",
+    "journey": "smile",
+    "trouble": "scared",
+    "fix": "determined",
+    "rescued": "relieved",
+    "wow": "shocked",
+    "landing": "proud",
+    "cta": "wink"
+  }
+}

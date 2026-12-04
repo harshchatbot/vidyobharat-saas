@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home GPU data center plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a frank investment memo from an engineer friend; numbers first, no hype
+   IDEA: a build sheet pinned beside a server rack, with a live payback meter
+   PICTURE: the payback calculator as the hero, then a labelled architecture drawing
+   COLOUR and TYPE: steel panel, black ink, white, one alarm red; Inter Tight + Inter
+   LAYOUT: finding + key figures, calculator, stage sheets, then risk, schemes, staffing, plan */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--panel2:light-dark(#eef1f3,#1c2024);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4a535b,#a7b0b8);--line:light-dark(#b9c2c9,#3a4249);--red:#e8251a;--ok:light-dark(#1f6f43,#5fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:22ch}h2{font-size:clamp(24px,3vw,32px);max-width:30ch}h3{font-size:19px}
+p{max-width:70ch;margin:0 0 1em}a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.steel{background:var(--panel)}.soft{background:var(--panel2)}
+.lede{font-size:17px;color:var(--mute);max-width:66ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:2px;margin-top:28px;background:var(--line);border:2px solid var(--line)}
+.kpi{background:var(--bg);padding:16px 18px}.kpi b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}.kpi span{font-size:14px;color:var(--mute)}
+.kpi.alarm b{color:var(--red)}
+nav.scroll{display:flex;gap:6px;flex-wrap:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{text-decoration:none;font-size:14px;padding:10px 12px;border-radius:6px;white-space:nowrap}nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+@media(max-width:480px){.inputs{grid-template-columns:minmax(0,1fr)}}
+label{font-size:14px;font-weight:500;display:flex;flex-direction:column;gap:4px}
+input,select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.chk{flex-direction:row;align-items:center;gap:10px;grid-column:1/-1}.chk input{width:22px;min-height:22px}
+.full{grid-column:1/-1}
+.readout{background:var(--bg);border:2px solid var(--ink);padding:22px}
+.big{font:700 clamp(44px,7vw,76px)/1 "Inter Tight",sans-serif;white-space:nowrap}.big small{font-size:.38em;font-weight:600;color:var(--mute)}
+.verdict{font-weight:600;margin:10px 0 18px}
+.rows{display:grid;gap:8px}.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.bar{height:14px;background:var(--panel)}.bar i{display:block;height:100%;background:var(--ink)}.bar i.neg{background:var(--red)}
+.row .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.emi{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+.note{font-size:13px;color:var(--mute)}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:980px){.stages{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--bg);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column}
+.stage .tot{font:700 28px/1.1 "Inter Tight",sans-serif;margin:4px 0 2px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.yes{background:light-dark(#d6efe0,#173a26);color:var(--ok)}.no{background:light-dark(#fbdad7,#45161a);color:var(--red)}.maybe{background:var(--panel);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}figure svg{width:100%;height:auto;display:block;color:var(--ink)}figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:80ch}
+.diag{background:var(--bg);border:1px solid var(--line);padding:14px}
+ol.plan{padding-left:1.3em;max-width:78ch}ol.plan li{margin-bottom:10px}
+.callout{border-left:4px solid var(--red);padding:12px 16px;background:var(--panel2);max-width:80ch;margin:0 0 18px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.row{grid-template-columns:7.5em minmax(0,1fr) 5.5em}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .35s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band steel"><div class="wrap">
+<h1>Buy one GPU box for your own work first. Renting it out or selling an API won't pay it back on its own.</h1>
+<p class="lede">A plan for an expandable home GPU setup in Rajasthan that runs JACK, RangManch AI renders and your personal work, and later earns from idle hours. Prices are Indian street prices checked in November 2026, including GST. GPU prices are swinging a lot, so get a fresh quote before buying.</p>
+<div class="kpis">
+<div class="kpi"><b>₹7.75 lakh</b><span>Stage 1: one RTX 5090 workstation, room for a second GPU</span></div>
+<div class="kpi"><b>₹4–6k/mo</b><span>Running cost, mostly electricity, inside your budget</span></div>
+<div class="kpi"><b>~3 years</b><span>Payback if you use it ~5 h a day and rent idle hours</span></div>
+<div class="kpi alarm"><b>~7 years</b><span>Payback from GPU rental alone at 40% utilisation, longer than the GPU stays competitive</span></div>
+</div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections"><a href="#calc">Payback calculator</a><a href="#stages">Stages and parts</a><a href="#running">Power and running</a><a href="#arch">Architecture</a><a href="#business">API and rental business</a><a href="#schemes">Subsidies</a><a href="#staff">Do you need an engineer</a><a href="#plan">Recommendation</a><a href="#sources">Sources</a></nav>
+
+<section class="band" id="calc"><div class="wrap">
+<h2>Payback calculator</h2>
+<p class="note">Starts on Stage 1. Change any number; the payback updates as you type.</p>
+<div class="calc">
+<form class="inputs" id="f" autocomplete="off">
+<label class="full">Preset<select id="preset"><option value="s1">Stage 1: 1× RTX 5090 workstation</option><option value="b">Budget: 1× used RTX 3090 build</option><option value="s2">Stage 2: 4× RTX 5090 server</option></select></label>
+<label>Hardware cost, ₹ incl GST<input id="capex" type="number" inputmode="numeric" min="0" step="1000"></label>
+<label>Number of GPUs<input id="n" type="number" min="1" max="8" step="1"></label>
+<label>Your own GPU-hours a month<input id="own" type="number" min="0" step="10"></label>
+<label>Cloud price you'd otherwise pay, ₹/h<input id="cloud" type="number" min="0" step="1"></label>
+<label>Idle hours rented out, %<input id="util" type="number" min="0" max="100" step="5"></label>
+<label>Your rental take, ₹ per GPU-hour<input id="rate" type="number" min="0" step="1"></label>
+<label>Electricity, ₹ per kWh all-in<input id="tariff" type="number" min="0" step="0.5"></label>
+<label>GPU power at load, kW<input id="kw" type="number" min="0" step="0.05"></label>
+<label>Loan interest, % a year<input id="loan" type="number" min="0" step="0.5"></label>
+<label>Loan tenure, months<input id="ten" type="number" min="1" step="1"></label>
+<label class="chk"><input id="itc" type="checkbox"> Buy through TechFiLabs and claim back the 18% GST</label>
+</form>
+<div class="readout" aria-live="polite">
+<div class="note">Payback</div>
+<div class="big" id="pb">–</div>
+<div class="verdict" id="verdict"></div>
+<div class="rows" id="rows"></div>
+<div class="emi" id="emi"></div>
+<p class="note" style="margin-top:12px">Model: own-use hours are valued at what a cloud GPU would cost you; rental counts only idle hours; power includes a 150 W base, idle draw, and 30% extra for cooling with more than one GPU. Multi-GPU adds ₹12k a month for fixed charges, second ISP and a freelance admin. It ignores resale value and GPU wear.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band soft" id="stages"><div class="wrap">
+<h2>Build in three stages, and only move up when the current box is busy</h2>
+<p>Each stage reuses what came before. Stage 1 is chosen so a second GPU drops in later: a board that splits PCIe x8/x8, a 1600 W supply and a big airflow case.</p>
+<div class="stages" id="stagecards"></div>
+<p class="note" style="margin-top:14px">RAM and SSD prices in India rose sharply in 2026 because of AI demand, so those lines may move. Buy GPUs with Indian warranty; grey imports are cheaper but have no local RMA.</p>
+</div></section>
+
+<section class="band" id="running"><div class="wrap">
+<h2>Power, cooling, UPS and internet</h2>
+<div class="two">
+<div>
+<h3>Electricity</h3>
+<p>An RTX 5090 draws up to 575 W; the whole box about 750–800 W at full load and ~100 W idle. In Rajasthan, your extra units fall in the top domestic slab (₹7.95 a unit) plus the ₹1 regulatory surcharge, duty and fuel charge, so budget about <b>₹10 a unit</b>.</p>
+<table class="stack"><thead><tr><th>Setup</th><th class="n">Units a month</th><th class="n">Cost a month</th></tr></thead><tbody>
+<tr><td>Stage 1, mixed use, 24/7</td><td class="n">300–450</td><td class="n">₹3,000–4,500</td></tr>
+<tr><td>Stage 1 in May–June with room AC</td><td class="n">+200–350</td><td class="n">+₹2,000–3,500</td></tr>
+<tr><td>Stage 2, four GPUs + AC</td><td class="n">1,300–1,800</td><td class="n">₹15,000–22,000</td></tr>
+</tbody></table>
+<p style="margin-top:12px">Stage 2 at 2.5–3 kW needs a load extension, likely a 3-phase 10 kW connection and a dedicated circuit. If the box is used commercially, the DISCOM can bill it at the non-domestic tariff (₹8–9 a unit plus a fixed ₹270–330 per kW a month).</p>
+<p><b>Rooftop solar is the best power hack here.</b> A 3 kW system under PM Surya Ghar gets ₹78,000 central subsidy and produces roughly 400–450 units a month in Rajasthan, about what Stage 1 uses.</p>
+</div>
+<div>
+<h3>Cooling and UPS</h3>
+<p>Rajasthan summer room temperatures make GPUs throttle. Stage 1 is fine in a ventilated room most of the year; plan on AC in summer. Stage 2 needs a closed room with a 1.5–2 ton inverter AC running all year.</p>
+<p>Use an <b>online UPS</b>, not a home inverter: GPUs pull sudden power spikes and an inverter's switchover can crash the box. A 3 kVA online UPS (Stage 1) or 10 kVA with a battery bank (Stage 2) gives 10–20 minutes, enough to finish a job and shut down cleanly. Long outages need a generator, which is a Stage 3 problem.</p>
+<h3>Internet</h3>
+<p>Your 150–200 Mbps Jio Fiber is enough for your own work and an API, because text and audio responses are small. Jio home plans sit behind CGNAT, so you can't open ports. Use <b>Cloudflare Tunnel</b> (free) to publish the API and <b>Tailscale</b> (free tier) to reach the box from your laptop or phone. Renting on Vast.ai needs a public IP with open ports, which means a business plan with a static IP. At Stage 2, add a second ISP (Airtel) and a dual-WAN router so one outage doesn't take you offline.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band steel" id="arch"><div class="wrap">
+<h2>Sample architecture: one box, your jobs first, cloud as backup</h2>
+<div class="diag"><figure>
+<svg viewBox="0 0 1000 560" role="img" aria-label="Clients reach the home GPU box through Cloudflare and an outbound tunnel; a gateway queues jobs to GPU workers, sends overflow to cloud providers, and Vast.ai renters connect separately over a static IP.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g font-family="Inter,sans-serif" fill="none" stroke="currentColor" stroke-width="1.5">
+<rect x="450" y="30" width="530" height="510" rx="12" stroke-dasharray="6 5"/>
+<line x1="432" y1="20" x2="432" y2="545" stroke-dasharray="2 5"/>
+<rect x="20" y="60" width="180" height="44" rx="6"/><rect x="20" y="120" width="180" height="44" rx="6"/><rect x="20" y="180" width="180" height="44" rx="6"/>
+<rect x="20" y="318" width="180" height="44" rx="6"/><rect x="20" y="400" width="180" height="44" rx="6"/>
+<rect x="250" y="110" width="160" height="70" rx="6"/>
+<rect x="250" y="250" width="160" height="60" rx="6" stroke-dasharray="5 4"/>
+<rect x="470" y="115" width="120" height="60" rx="6"/>
+<rect x="620" y="100" width="160" height="90" rx="6"/>
+<rect x="810" y="100" width="150" height="90" rx="6"/>
+<rect x="470" y="230" width="115" height="56" rx="6"/><rect x="598" y="230" width="115" height="56" rx="6"/><rect x="726" y="230" width="115" height="56" rx="6"/><rect x="854" y="230" width="106" height="56" rx="6"/>
+<rect x="470" y="330" width="240" height="56" rx="6" stroke="#e8251a" stroke-width="2.5"/>
+<rect x="730" y="330" width="230" height="56" rx="6" stroke-dasharray="5 4"/>
+<rect x="470" y="410" width="150" height="50" rx="6"/><rect x="640" y="410" width="150" height="50" rx="6"/><rect x="810" y="410" width="150" height="50" rx="6"/>
+<rect x="470" y="485" width="490" height="38" rx="6"/>
+<path d="M200 82 L250 130" marker-end="url(#ar)"/><path d="M200 142 L250 145" marker-end="url(#ar)"/><path d="M200 202 L250 160" marker-end="url(#ar)"/>
+<path d="M410 145 L470 145" marker-end="url(#ar)"/>
+<path d="M590 145 L620 145" marker-end="url(#ar)"/>
+<path d="M780 145 L810 145" marker-end="url(#ar)"/>
+<path d="M885 190 L885 210 M527 210 L907 210 M527 210 L527 230 M655 210 L655 230 M783 210 L783 230 M907 210 L907 230"/>
+<path d="M590 286 L590 330" marker-end="url(#ar)"/>
+<path d="M620 182 L440 182 L440 280 L410 280" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+<path d="M200 422 L470 435" marker-end="url(#ar)"/>
+<path d="M545 410 L545 386" marker-end="url(#ar)"/>
+<path d="M200 340 L450 340" marker-end="url(#ar)"/>
+</g>
+<g font-family="Inter,sans-serif" fill="currentColor" font-size="13" text-anchor="middle">
+<text x="715" y="52" font-weight="600">Your GPU box (home office)</text>
+<text x="432" y="14" font-size="11">Jio Fiber, CGNAT</text>
+<text x="110" y="87">RangManch AI</text><text x="110" y="147">JACK pipeline</text><text x="110" y="207">Paid API customers</text>
+<text x="110" y="345">You (laptop, phone)</text><text x="110" y="427">Vast.ai renters</text>
+<text x="330" y="140" font-weight="600">Cloudflare</text><text x="330" y="160" font-size="11">DNS, WAF, rate limits</text>
+<text x="330" y="276" font-weight="600">Cloud fallback</text><text x="330" y="294" font-size="11">RunPod, FAL, DeepInfra</text>
+<text x="335" y="240" font-size="11">overflow when busy or down</text>
+<text x="530" y="142" font-weight="600">cloudflared</text><text x="530" y="160" font-size="11">outbound tunnel</text>
+<text x="700" y="135" font-weight="600">API gateway</text><text x="700" y="155" font-size="11">keys, metering</text><text x="700" y="171" font-size="11">billing, logs</text>
+<text x="885" y="135" font-weight="600">Redis queue</text><text x="885" y="155" font-size="11">your jobs first,</text><text x="885" y="171" font-size="11">then paid API</text>
+<text x="527" y="255" font-weight="600">vLLM</text><text x="527" y="273" font-size="11">LLM API</text>
+<text x="655" y="255" font-weight="600">ComfyUI</text><text x="655" y="273" font-size="11">image, video</text>
+<text x="783" y="255" font-weight="600">IndicF5</text><text x="783" y="273" font-size="11">voice</text>
+<text x="907" y="255" font-weight="600">HyperFrames</text><text x="907" y="273" font-size="11">FFmpeg render</text>
+<text x="590" y="355" font-weight="600">GPU 1: RTX 5090, 32 GB</text><text x="590" y="374" font-size="11">CUDA, NVENC</text>
+<text x="845" y="355" font-weight="600">GPU 2 slot</text><text x="845" y="374" font-size="11">drop-in later</text>
+<text x="545" y="432" font-weight="600">Vast host agent</text><text x="545" y="449" font-size="11">rents a whole GPU</text>
+<text x="715" y="432" font-weight="600">NVMe + NAS</text><text x="715" y="449" font-size="11">models, projects</text>
+<text x="885" y="432" font-weight="600">Grafana + DCGM</text><text x="885" y="449" font-size="11">alerts to phone</text>
+<text x="715" y="509">Grid + rooftop solar → online UPS → 1600 W PSU</text>
+<text x="225" y="128" font-size="11">HTTPS</text>
+<text x="325" y="333" font-size="11">Tailscale, admin</text>
+<text x="330" y="418" font-size="11">static IP, open ports</text>
+<text x="700" y="224" font-size="11">dispatch</text>
+<text x="612" y="312" font-size="11" text-anchor="start">CUDA</text>
+</g>
+</svg>
+<figcaption>Everything public enters through Cloudflare and an outbound tunnel, so nothing on your home network is exposed. The gateway puts your own JACK and RangManch jobs ahead of paying API calls and sends overflow to cloud providers, which keeps the "fallback chain for every model call" rule. A GPU rented on Vast.ai is exclusive to the renter, so it can't run your jobs at the same time.</figcaption>
+</figure></div>
+<p class="note" style="margin-top:12px">Software stack: Ubuntu 24.04 LTS, NVIDIA driver + container toolkit, Docker Compose, vLLM, ComfyUI, LiteLLM or a small FastAPI gateway with Redis, Prometheus + Grafana + DCGM exporter, Uptime Kuma. All free.</p>
+</div></section>
+
+<section class="band" id="business"><div class="wrap">
+<h2>Selling a per-call API or renting GPUs: possible, but not as the reason to buy</h2>
+<div class="callout"><b>Why:</b> renters and API customers pay global prices, but you buy the GPU at Indian street prices of ₹4.3–5.7 lakh, about double its ₹2.1 lakh launch price. US hosts on the same marketplaces paid half as much, so they can undercut you and still profit.</div>
+<div class="two">
+<div>
+<h3>What the market pays today</h3>
+<table class="stack"><thead><tr><th>Offering</th><th>Price</th><th>What it means for you</th></tr></thead><tbody>
+<tr><td>RTX 5090 on Vast.ai</td><td class="n">$0.37–0.78/h</td><td>Median ~$0.63; after fees you keep roughly ₹40–45 an hour</td></tr>
+<tr><td>RTX 5090 on RunPod</td><td class="n">$0.69–0.99/h</td><td>What you'd pay to rent one: the value of your own use</td></tr>
+<tr><td>RTX PRO 6000 at E2E / CloudPe</td><td class="n">₹180–186/h</td><td>Indian cloud with GST invoices, data centres, SLAs</td></tr>
+<tr><td>H100 on IndiaAI portal</td><td class="n">₹65–92/h</td><td>Subsidised for approved Indian startups; hard to beat</td></tr>
+<tr><td>Llama 3.1 8B on DeepInfra</td><td class="n">$0.02 / $0.04</td><td>Per million tokens in/out; Together is ~$0.18</td></tr>
+</tbody></table>
+<p style="margin-top:12px">A single 5090 serving an 8B model flat out (around 3,000 tokens a second with batching, an estimate) produces ~7.8 billion tokens a month. At DeepInfra's price that is about <b>₹27,000 a month at 100% load</b>, and no API runs at 100%. A generic token API doesn't work at home scale.</p>
+</div>
+<div>
+<h3>Where it can work</h3>
+<p><b>Niche APIs priced per result, not per token.</b> Hinglish and Indic voice (per minute of audio), voice cloning with consent, Indic captions, or short-video renders, billed in rupees with UPI and a GST invoice, and data that stays in India. Big providers don't serve this well.</p>
+<p><b>Your first customer is RangManch AI.</b> Every render you move off FAL or cloud GPUs onto your box is saved money, which is the surest return.</p>
+<p><b>Uptime is the catch.</b> Paid APIs expect 99.9% (43 minutes down a month). A home box with grid cuts and one ISP manages about 98–99%. Keep the cloud fallback in the gateway so customers never see your outage. Vast.ai also ranks hosts by reliability, so a flaky box gets fewer rentals.</p>
+<h3>Legal and tax</h3>
+<table class="stack"><thead><tr><th>Topic</th><th>What to do</th></tr></thead><tbody>
+<tr><td>GST</td><td>Registration is mandatory past ₹20 lakh turnover. Indian customers pay 18%. Payouts from Vast.ai for foreign renters are generally an export of services, zero-rated under a LUT; confirm with your CA.</td></tr>
+<tr><td>Buying through the company</td><td>TechFiLabs can claim back the 18% GST on hardware if GST-registered, and depreciate computers at 40% a year.</td></tr>
+<tr><td>Model licences</td><td>Qwen, Wan 2.x, Mistral small models, FLUX.1 schnell and Kokoro: Apache 2.0, fine to sell. Llama: commercial use allowed with attribution and an acceptable-use policy. FLUX.1 dev: non-commercial unless licensed. LTX-Video has its own licence terms. Original F5-TTS weights are CC-BY-NC, so check IndicF5's licence before selling voice.</td></tr>
+<tr><td>Content and data</td><td>Keep consent for every cloned voice, label AI-generated media under India's IT Rules, and follow the DPDP Act for customer data. Your terms of service must ban misuse.</td></tr>
+</tbody></table>
+</div>
+</div>
+</div></section>
+
+<section class="band soft" id="schemes"><div class="wrap">
+<h2>Subsidies: no scheme pays for GPUs in a home, but four are worth using</h2>
+<table class="stack"><thead><tr><th>Scheme</th><th>What it gives</th><th>Fits you?</th><th>When</th></tr></thead><tbody id="schemes-body"></tbody></table>
+<p class="note" style="margin-top:12px">Scheme terms change; confirm amounts and eligibility with the District Industries Centre, iStart Rajasthan or your bank before counting on any of them.</p>
+</div></section>
+
+<section class="band" id="staff"><div class="wrap">
+<h2>Do you need a server engineer? Not until Stage 3</h2>
+<table class="stack"><thead><tr><th>Stage</th><th>Who runs it</th><th class="n">Cost</th></tr></thead><tbody>
+<tr><td>Stage 1</td><td>You. Ubuntu, Docker, NVIDIA drivers, Tailscale and Cloudflare Tunnel are a weekend of learning, and I can write the setup scripts. Optionally a freelancer for the first install.</td><td class="n">₹0–25,000 once</td></tr>
+<tr><td>Stage 2</td><td>You plus a freelance Linux/GPU admin on retainer for updates, monitoring and emergencies; an electrician for the 3-phase work; AC servicing.</td><td class="n">₹10,000–20,000/mo</td></tr>
+<tr><td>Stage 3</td><td>Colocation "remote hands" for physical work plus one DevOps/SRE engineer; 24/7 on-call if you sell SLAs.</td><td class="n">₹8–15 lakh/yr each</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band steel" id="plan"><div class="wrap">
+<h2>Recommendation: validate for two weeks, buy one box, grow only on proven demand</h2>
+<ol class="plan">
+<li><b>Weeks 1–2: rent before you buy.</b> Run IndicF5, HyperFrames renders, image and video models and one vLLM model on a rented RTX 5090 (RunPod, about ₹90 an hour). Log GPU-hours a day. Budget ₹5,000–10,000.</li>
+<li><b>If you use more than ~150 GPU-hours a month, buy Stage 1 through TechFiLabs</b> for the GST credit and depreciation. Pay cash or use a Mudra/CGTMSE business loan rather than a consumer EMI: a 24-month EMI on ₹7.75 lakh is about ₹37,000 a month, double what the box saves or earns.</li>
+<li><b>If the 5090 is still above ~₹3.5 lakh,</b> build the same expandable platform with a used RTX 3090 24 GB (₹70,000–1 lakh) or a 4090, and add the 5090 when prices fall. Use under ~150 hours a month? Keep renting; it's cheaper.</li>
+<li><b>Add 3 kW rooftop solar</b> with the PM Surya Ghar subsidy to cancel most of the electricity bill.</li>
+<li><b>Rent idle hours on Vast.ai only after your own pipeline is stable,</b> and treat it as bonus income.</li>
+<li><b>For a paid API, start with one niche</b> (Hinglish voice is the obvious one) on cloud GPUs with fallback, and get 10 paying customers before you buy hardware for it.</li>
+<li><b>Stage 2 only when Stage 1 is over 70% busy for three months</b> with paying demand. Stage 3 only with signed contracts, and in a colocation facility, not at home.</li>
+</ol>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+<h2>Sources and assumptions</h2>
+<p class="note">Prices checked 27 November 2026 from trackers and retailer pages, which disagree; ranges are shown where they do. $1 = ₹88. Throughput and colocation figures are estimates, marked as such.</p>
+<ul class="note">
+<li>RTX 5090 India: <a href="https://getpc.co.in/parts/gpu/rtx-5090-32gb">GetPC</a>, <a href="https://gpuprix.com/india/gpus/geforce-rtx-5090">GPUprix</a>, <a href="https://elitehubs.com/blogs/graphic-card-guide/nvidia-rtx-5000-series-india-price-release-date-and-why-theyre-a-big-deal">EliteHubs (launch price)</a></li>
+<li>Used RTX 3090: <a href="https://techenclave.com/t/what-are-the-current-market-rates-for-used-rtx-3090/444047">TechEnclave</a>. RTX PRO 6000: <a href="https://zortexcomputer.com/products/nvidia_rtx_pro_6000_96gb_graphics_card">Zortex</a>, <a href="https://mdcomputers.in/product/nvidia-rtx-pro-6000-blackwell-server-gpu-900-2g153-0000-000">MD Computers</a>, <a href="https://www.e2enetworks.com/gpus/nvidia-rtx-pro-6000">E2E</a></li>
+<li>Rental: <a href="https://markaicode.com/pricing/vast-ai-pricing/">Vast.ai pricing tracker</a>, <a href="https://www.runpod.io/gpu-models/rtx-5090">RunPod RTX 5090</a>, <a href="https://www.e2enetworks.com/gpus/nvidia-h100.md">E2E H100</a></li>
+<li>Tokens: <a href="https://markaicode.com/pricing/deepinfra-pricing/">DeepInfra pricing</a>, <a href="https://computeprices.com/providers/together-ai/models/llama-3-1-8b">Together Llama 3.1 8B</a></li>
+<li>IndiaAI compute: <a href="https://www.goodreturns.in/news/gpus-available-at-rs-67-per-hour-on-indiaai-portal-011-1410451.html">GoodReturns</a>, <a href="https://www.digitalindia.gov.in/press_release/indiaai-mission-expands-ai-ecosystem-with-affordable-compute-and-startup-support/">Digital India</a></li>
+<li>Rajasthan Data Centre Policy 2025: <a href="https://www.drishtiias.com/state-pcs-current-affairs/data-center-policy-2025">Drishti</a>, <a href="https://www.lokmattimes.com/national/rajasthan-data-centre-policy-to-attract-investments-worth-rs-20000-crore-in-5-years-cm">Lokmat</a></li>
+<li>Rajasthan tariff: <a href="https://www.pinkcitypost.com/rajasthan-electricity-rates-unchanged-for-2026-27-ev-charging-fixed-charge-abolished/">Pink City Post</a>, <a href="https://www.nobroker.in/blog/commercial-electricity-rate-per-unit-in-rajasthan">NoBroker (commercial)</a></li>
+</ul>
+</div></section>
+
+<script>
+{
+const P={
+ s1:{capex:775000,n:1,own:150,cloud:87,util:40,rate:42,tariff:10,kw:0.6,loan:14,ten:24,itc:true},
+ b:{capex:250000,n:1,own:150,cloud:30,util:40,rate:15,tariff:10,kw:0.35,loan:14,ten:24,itc:true},
+ s2:{capex:2925000,n:4,own:300,cloud:87,util:40,rate:42,tariff:10.5,kw:0.6,loan:14,ten:36,itc:true}
+};
+const ids=['capex','n','own','cloud','util','rate','tariff','kw','loan','ten'];
+const $=id=>document.getElementById(id);
+const inr=v=>(v<0?'−':'')+'₹'+Math.round(Math.abs(v)).toLocaleString('en-IN');
+const load=k=>{const p=P[k];ids.forEach(i=>$(i).value=p[i]);$('itc').checked=p.itc;calc()};
+function calc(){
+ const g=i=>Math.max(0,parseFloat($(i).value)||0);
+ const capex=g('capex'),n=Math.max(1,Math.round(g('n'))),own=Math.min(g('own'),n*720),cloud=g('cloud'),util=Math.min(g('util'),100)/100,rate=g('rate'),tariff=g('tariff'),kw=g('kw'),loan=g('loan'),ten=Math.max(1,g('ten'));
+ const eff=$('itc').checked?capex/1.18:capex;
+ const idle=n*720-own,rent=idle*util,active=own+rent;
+ let kwh=active*kw+(n>1?0.3:0.15)*720+(n*720-active)*0.03;if(n>1)kwh*=1.3;
+ const ownV=own*cloud,rentV=rent*rate,power=kwh*tariff,fixed=n>1?12000:1500;
+ const net=ownV+rentV-power-fixed;
+ const pb=net>0?eff/net:Infinity;
+ $('pb').innerHTML=isFinite(pb)?(pb<24?Math.round(pb)+' <small>months</small>':(pb/12).toFixed(1)+' <small>years</small>'):'Never';
+ $('verdict').textContent=!isFinite(pb)?'Costs exceed the value. Rent cloud GPUs instead.':pb<=30?'Good: pays back well inside the GPU\'s useful life.':pb<=42?'Fair: pays back in about the GPU\'s competitive life (3–4 years).':'Weak: the GPU will be outdated before it pays back.';
+ const items=[['Own use value',ownV,0],['Rental income',rentV,0],['Electricity',-power,1],['Fixed costs',-fixed,1],['Net a month',net,net<0?1:0]];
+ const mx=Math.max(...items.map(x=>Math.abs(x[1])),1);
+ $('rows').innerHTML=items.map(([l,v,neg])=>'<div class="row"><span>'+l+'</span><span class="bar"><i class="'+(neg?'neg':'')+'" style="width:'+(Math.abs(v)/mx*100).toFixed(1)+'%"></i></span><span class="v">'+inr(v)+'</span></div>').join('');
+ const r=loan/1200,emi=r>0?capex*r*(1+r)**ten/((1+r)**ten-1):capex/ten;
+ $('emi').innerHTML='If you borrow the full '+inr(capex)+': EMI <b>'+inr(emi)+'</b> a month for '+Math.round(ten)+' months, so your cash flow is <b>'+inr(net-emi)+'</b> a month during the loan. Power uses about '+Math.round(kwh).toLocaleString('en-IN')+' units a month.';
+}
+$('preset').addEventListener('change',e=>load(e.target.value));
+$('f').addEventListener('input',e=>{if(e.target.id!=='preset')calc()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+load('s1');
+
+const S=[
+ {t:'Stage 1: expandable workstation',tot:'₹7.75 lakh',sub:'1 GPU now, slot and power for a second. Runs at home, 24/7. Budget version with a used RTX 3090: about ₹2.5 lakh.',rows:[['GPU: RTX 5090 32 GB, Indian warranty',450000],['CPU: Ryzen 9 9950X, 16 cores',55000],['Board: X870E with x8/x8 PCIe',45000],['RAM: 128 GB DDR5',62000],['SSD: 2 TB + 4 TB NVMe',45000],['PSU: 1600 W ATX 3.1 Platinum',40000],['Case + 360 mm cooler',25000],['3 kVA online UPS',45000],['Router, cabling',8000]],run:'Running: ₹4–6k a month'},
+ {t:'Stage 2: 4-GPU server room',tot:'₹29–30 lakh',sub:'Closed, air-conditioned room, 3-phase power. Swap 4× 5090 for 2× RTX PRO 6000 96 GB (₹10.5–20 lakh each) if you need big models.',rows:[['4× RTX 5090 32 GB',1800000],['Threadripper CPU + TRX50 board',230000],['256 GB ECC DDR5',200000],['NVMe + 20 TB NAS',120000],['2× 1600 W PSUs',90000],['4U GPU chassis, risers',80000],['10 kVA online UPS + batteries',250000],['1.5–2 ton inverter AC',55000],['3-phase load extension, wiring',60000],['Second ISP, dual-WAN, 10 GbE',40000]],run:'Running: ₹30–35k a month incl. freelance admin'},
+ {t:'Stage 3: rack in a colocation facility',tot:'₹3–4 crore',sub:'Not at home: one 8-GPU server draws 5–10 kW and needs precision cooling, a generator and fire suppression. Host it in a Tier III data centre in Jaipur, NCR or Mumbai.',rows:[['2× 8-GPU servers (RTX PRO 6000, dual EPYC)',30000000],['42U rack, PDUs, 25/100 GbE switch, firewall',1200000],['Colocation set-up and cross-connects',300000]],run:'Running: ₹3–5 lakh a month (colocation power and space, an estimate to quote, plus staff)'}
+];
+const fmt=v=>'₹'+v.toLocaleString('en-IN');
+$('stagecards').innerHTML=S.map(s=>'<article class="stage"><h3>'+s.t+'</h3><div class="tot">'+s.tot+'</div><p class="note">'+s.sub+'</p><table><thead><tr><th>Part</th><th class="n">Approx.</th></tr></thead><tbody>'+s.rows.map(r=>'<tr><td>'+r[0]+'</td><td class="n">'+fmt(r[1])+'</td></tr>').join('')+'</tbody></table><p class="note" style="margin-top:auto;padding-top:12px"><b>'+s.run+'</b></p></article>').join('');
+
+const SC=[
+ ['Rajasthan Data Centre Policy 2025','Asset creation incentive, 5% interest subsidy for 5 years, exemptions on electricity charges, stamp duty, banking and wheeling charges','no','Built for crore-scale, MW data centres. Revisit only at Stage 3, with the Bureau of Investment Promotion'],
+ ['RIPS 2024 (Rajasthan Investment Promotion Scheme)','Interest subvention and tax reimbursements for registered MSME and service enterprises','maybe','Stage 2–3, once the business runs from registered premises; ask the District Industries Centre'],
+ ['iStart Rajasthan','State startup recognition, funding programmes, incubation','yes','Now, for TechFiLabs; supports the company, not hardware'],
+ ['Udyam (MSME) registration','Free. Unlocks CGTMSE collateral-free loans and priority-sector lending','yes','Now, before any hardware loan'],
+ ['PM Mudra Yojana','Collateral-free business loans up to ₹20 lakh, usually cheaper than a consumer EMI','yes','Stage 1–2 financing'],
+ ['Startup India (DPIIT)','Tax holiday under 80-IAC (needs approval), Seed Fund grants up to ₹20 lakh via incubators','yes','Now; grants pay for proof-of-concept work, not a GPU purchase'],
+ ['IndiaAI Compute Portal','H100-class GPU hours at about ₹65–92 an hour for approved Indian startups','yes','Now, for big training or batch jobs; may make buying unnecessary'],
+ ['PM Surya Ghar rooftop solar','₹78,000 subsidy on a 3 kW home system','yes','Stage 1; offsets most GPU electricity'],
+ ['PLI for IT hardware','Incentives for manufacturers','no','Not for buyers of hardware']
+];
+const tg={yes:'<span class="tag yes">Yes</span>',no:'<span class="tag no">No</span>',maybe:'<span class="tag maybe">Maybe later</span>'};
+$('schemes-body').innerHTML=SC.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+tg[r[2]]+'</td><td>'+r[3]+'</td></tr>').join('');
+}
+</script>
+</body>
+</html>

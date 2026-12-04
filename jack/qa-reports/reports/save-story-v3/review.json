@@ -1,0 +1,6 @@
+[
+ {"stage":"visual","severity":"info","code":"semantic_mismatch","t":47.5,"what":"Tick was too small to see (fixed)","detail":"The tick on the phone was hidden under the caption","fix":{"type":"manual","hint":"Big 'Saved on server' tick card added above Harsh and re-rendered"}},
+ {"stage":"visual","severity":"info","code":"other","t":9.9,"what":"Close-ups crop the top of Harsh's hair","detail":"camera at about 1.8x on Harsh","fix":{"type":"manual","hint":"acceptable"}},
+ {"stage":"script","severity":"info","code":"fact","t":34.7,"what":"Light-speed claim simplified","detail":"Light in a vacuum circles Earth about 7.5 times a second; in fibre it is about 5 times, so 'paanch chakkar' is right for a cable","fix":{"type":"manual","hint":"fine"}},
+ {"stage":"script","severity":"info","code":"hinglish","t":0,"what":"Hinglish reads naturally","detail":"No bookish words; banter flows Harsh-Bit-Harsh","fix":{"type":"manual","hint":"none"}}
+]

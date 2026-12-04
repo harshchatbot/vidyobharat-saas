@@ -1,0 +1,116 @@
+# JACK autopilot: daily runbook
+
+This is what the scheduled daily session (6:00 AM IST) does, start to finish, with no human in the loop until the
+approval gate. Creative steps (topic choice, script, vision review) are done by Claude in that session; everything
+else is a command. Target: post queued by ~9:00 AM IST for the playbook slot (weekdays 7 PM, Sat 12 PM, Sun 8:30 PM).
+
+## 0. Setup (each fresh cloud session, ~2 min)
+
+```bash
+cd <repo> && git fetch origin feature/content-autopilot-v1 && git checkout -B autopilot-run origin/feature/content-autopilot-v1
+pip install -q numpy scipy soundfile httpx -r jack/library/qa/requirements.txt
+python3 jack/autopilot/autopilot.py brief > /tmp/brief.json && cat /tmp/brief.json
+```
+
+If `already_queued_today` is not empty, stop: today is done.
+
+**Learn from the last posts first (2 min).** The brief carries `learnings` (the rules file) and `recent_posts`
+(IG/FB/YT views, hold = avg watch / length, saves per 1k, views vs channel median). If a post has a new 48h or 7d
+reading since the last log line in `learnings_file`, add one line to its **Log**: numbers, vs median, and the most
+likely reason (topic, hook, length, character, slot). Move a **Testing** rule to **In force** only when 2+ posts
+back it; never invent a rule without numbers. Write the file in the project folder (`$JACK_AUTOPILOT_HOME/learnings.md`).
+
+Start the cloned-voice engine install in the background right away (~10 min, runs while you pick the topic and write
+the script). Harsh and Anu always speak in their own cloned voices (user, 29 Nov 2026); Sarvam is only the fallback.
+
+```bash
+(python3 -m venv ~/f5env && ~/f5env/bin/pip install -q git+https://github.com/ai4bharat/IndicF5.git \
+  && ~/f5env/bin/pip install -q "pyarrow<20" "transformers<4.50" "datasets<3.3" && echo F5_READY) > /tmp/f5_install.log 2>&1 &
+pip install -q praat-parselmouth faster-whisper scipy soundfile   # energetic voice polish + take checks (4 Dec 2026)
+```
+
+Wait for `F5_READY` in /tmp/f5_install.log before the voice stage. The model (~1.4 GB, gated, Hugging Face access is
+already set up) downloads on first use. CPU speed is ~18x slower than real time: ~5-8 min for a video's Harsh/Anu lines.
+
+## 1. Topic (5 min)
+
+1. Run trend research: `python3 apps/api/scripts/jack_hyperframes/trend_research.py run --topics apps/api/scripts/jack_hyperframes/trend_topics.json --out $RUN/trend_report.json`, then `select --report ... --history <avoid list>`.
+2. Pick the top candidate that fits today's **pillar**, is not in `avoid_topics_last_30_days`, and has one real-world
+   Indian moment (money, family, work, travel, study) plus one useful takeaway. Apply every **In force** rule in the
+   learnings (e.g. a real panic or loss beats "here is a tool"; for a tool/repo pillar, open on the panic it fixes).
+   In `$RUN/topic.md` note why, which learnings you applied, and which **Testing** item this video tests (one at most).
+3. `RUN=$JACK_AUTOPILOT_HOME/runs/<date>-<slug>`; `mkdir -p $RUN`.
+
+## 2. Script -> episode.json (10 min)
+
+Write `$RUN/episode.json` in the scene-kit format (`jack/kit/README.md`; full example `jack/kit/examples/upi-demo/`).
+Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
+
+- Harsh's real moment -> doubt -> Bit's "Kabhi socha hai...?" -> "Chalo andar chalte hain" -> visual explanation
+  (machine / steps / number / versus scenes) -> Harsh reaction with a laugh beat -> **one** takeaway (tip scene) -> CTA (today's `cta`) -> endcard.
+- Natural Hinglish captions (Roman), Devanagari voice text with English tech words in Latin. Phrases <= 8 words.
+  Aim for 30-38 s (~80-95 words), hard max 45 s. Follow the script rules in the learnings (save-worthy step-list
+  takeaway with "save kar lo", last line + first comment end on a one-word-answer question).
+  `make.py` prints `WARNING:` lines for pacing (over 38 s, no twist/joke/reveal by 15 s): fix them unless the
+  story truly needs it, and say why in topic.md.
+- **Harsh and Anu lines also need `voice_clone`** whenever `voice` has any Latin letters: the same line fully in
+  Devanagari (scan -> स्कैन, second -> सेकंड, follow -> फ़ॉलो, UPI -> यूपीआई). The clone garbles Latin words; validate fails without it.
+  Lines under 6 words are the clone's weak spot: give Harsh/Anu fuller lines.
+- **Write for the ear, not the page** (user, 4 Dec 2026: lines still sound read out). Read every line aloud in your
+  head as Harsh/Anu would say it to a friend:
+  - Spoken Hindi only: इस्तेमाल not उपयोग, मदद not सहायता, बस not केवल, ज़रूरी not आवश्यक (make.py warns on bookish words).
+  - One thought per line, 6-12 words, a pause mark (, ! ? ...) at least every 8 words: that is where the voice breathes.
+  - Start reactions with a real interjection (अरे!, हाहा!, उफ़्फ़!, अच्छा?, देखो!) and put the punch word last.
+  - Use spoken glue: ना, यार, मतलब, तो, बस, अरे, हाँ; questions back to the other character; no full formal sentences.
+  - Use "..." only for a real thinking beat (it becomes the longest pause, ~0.45 s).
+  - Fix every `WARNING:` from the timeline stage about long stretches, long lines or bookish words before rendering.
+- Max 2 side characters from cast.json, only when the story needs them. One-off characters must be voiced.
+- Every number or "sabse" claim needs a source URL in `sources`. If you cannot source it, cut it.
+- Set `beat` on hook/doubt/question/concept/reveal/aha/tip/cta lines so SFX land on meaning.
+
+Then: `python3 jack/kit/make.py $RUN --stages validate,voice,timeline` and
+`python3 jack/library/qa/jack_qa.py script --run $RUN --timeline $RUN/composition/timeline.json`. Fix errors (max 3 rounds).
+
+## 3. Produce (10-15 min)
+
+```bash
+python3 jack/kit/make.py $RUN --stages compose --preview 2,8,14,20,26,32,38   # look at the frames, fix layout
+python3 jack/autopilot/autopilot.py produce $RUN                                 # voice..render..qa
+```
+
+Check `clone_fallback_lines` in `$RUN/state.json` after the voice stage. If it is not empty, Harsh/Anu got the
+Sarvam fallback: read the WARNING line, fix (install finished? `JACK_F5_PYTHON`?), delete those lines' `composition/voice/<id>.json`
+and re-run the voice stage once. If it still falls back, carry on (never miss the slot) but say so in the run summary.
+
+After the QA loop, do the vision review it asks for: read `qa/review_prompt.md` and the `qa/review_keyframes_*.jpg`
+sheets, write `qa/review.json`, re-run `jack_qa.py check --run $RUN --script $RUN/script.md --review $RUN/qa/review.json`.
+Then write the sign-off `qa/signoff.json` (queue refuses without it; the QA score can't see a missing head or an empty
+stage): `{"checks": {"faces_whole": true, "speaker_on_screen": true, "staging_makes_sense": true, "voice_clear": true,
+"captions_readable": true, "new_toon_cast": true}, "notes": "..."}`. Any false means fix and re-render, never post.
+If the score is under `qa_min` (90): fix the episode (shorter lines, layout, missing beats) and run `produce` again,
+max `max_produce_rounds` (3). Still under 90: record `--status draft`, send the user the draft + `qa_report.md`, stop.
+Never post under 90. After writing qa/signoff.json, re-run `jack_qa.py check` so the sign-off counts in the score (a failed sign-off check is an error).
+
+## 4. Post pack (3 min)
+
+Write `$RUN/post-pack.md` in the publish format (`apps/api/tests/fixtures/jack_publish/post-pack.md`):
+two IG/FB caption options, 3-5 hashtags, YouTube title (<= 100 chars, ends `#shorts`) and description with sources,
+pinned comment with today's CTA. Never mention rangmanchai.com.
+
+## 5. Queue + gate (1 min)
+
+```bash
+python3 jack/autopilot/autopilot.py queue $RUN       # queues IG + FB + YT at today's slot, applies policy.json
+python3 jack/autopilot/autopilot.py record $RUN --status queued
+```
+
+- Gate `ask` (or auto-post not yet allowed): send the user the MP4, cover, caption A and the QA score with a one-tap
+  OK card. On their OK: `python3 -m app.services.jack_publish approve <item> --by <name>` (from `apps/api`).
+- Gate `auto`: already approved by `autopilot`; send the user the links/summary for information.
+- If the publish store is not configured in this environment, put the MP4, cover and post pack in the project folder
+  and tell the user (manual posting fallback).
+
+## 6. Report
+
+One short message: topic, QA score, slot, platforms, and what the user needs to do (OK or nothing). Update the
+content calendar / tracker row for the day.

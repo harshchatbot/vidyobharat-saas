@@ -1,0 +1,842 @@
+{
+ "pack": "neon-glass-v1",
+ "count": 44,
+ "palette": {
+  "gold": "#ffd27a",
+  "teal": "#9ff7e0",
+  "green": "#3fbf8f",
+  "red": "#ff6b6b",
+  "ink": "#0d1a1b"
+ },
+ "assets": [
+  {
+   "id": "cpu",
+   "style": "neon-glass",
+   "tags": [
+    "cpu",
+    "processor",
+    "chip",
+    "hardware",
+    "compute"
+   ],
+   "svg": "svg/cpu.svg",
+   "png": "png/cpu.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "ram",
+   "style": "neon-glass",
+   "tags": [
+    "ram",
+    "memory",
+    "dimm",
+    "hardware"
+   ],
+   "svg": "svg/ram.svg",
+   "png": "png/ram.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "ssd",
+   "style": "neon-glass",
+   "tags": [
+    "ssd",
+    "storage",
+    "disk",
+    "nand",
+    "flash"
+   ],
+   "svg": "svg/ssd.svg",
+   "png": "png/ssd.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "server",
+   "style": "neon-glass",
+   "tags": [
+    "server",
+    "rack",
+    "datacenter",
+    "backend",
+    "api"
+   ],
+   "svg": "svg/server.svg",
+   "png": "png/server.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "database",
+   "style": "neon-glass",
+   "tags": [
+    "database",
+    "db",
+    "sql",
+    "storage",
+    "table"
+   ],
+   "svg": "svg/database.svg",
+   "png": "png/database.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "gpu",
+   "style": "neon-glass",
+   "tags": [
+    "gpu",
+    "graphics",
+    "ai",
+    "compute",
+    "cuda"
+   ],
+   "svg": "svg/gpu.svg",
+   "png": "png/gpu.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "router",
+   "style": "neon-glass",
+   "tags": [
+    "router",
+    "wifi",
+    "network",
+    "home"
+   ],
+   "svg": "svg/router.svg",
+   "png": "png/router.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "wifi",
+   "style": "neon-glass",
+   "tags": [
+    "wifi",
+    "wireless",
+    "signal",
+    "network"
+   ],
+   "svg": "svg/wifi.svg",
+   "png": "png/wifi.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "cable",
+   "style": "neon-glass",
+   "tags": [
+    "cable",
+    "wire",
+    "fiber",
+    "ethernet",
+    "signal"
+   ],
+   "svg": "svg/cable.svg",
+   "png": "png/cable.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "phone",
+   "style": "neon-glass",
+   "tags": [
+    "phone",
+    "mobile",
+    "app",
+    "device",
+    "smartphone"
+   ],
+   "svg": "svg/phone.svg",
+   "png": "png/phone.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "laptop",
+   "style": "neon-glass",
+   "tags": [
+    "laptop",
+    "computer",
+    "developer",
+    "device"
+   ],
+   "svg": "svg/laptop.svg",
+   "png": "png/laptop.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "cloud",
+   "style": "neon-glass",
+   "tags": [
+    "cloud",
+    "server",
+    "hosting",
+    "internet",
+    "aws"
+   ],
+   "svg": "svg/cloud.svg",
+   "png": "png/cloud.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "globe",
+   "style": "neon-glass",
+   "tags": [
+    "internet",
+    "globe",
+    "web",
+    "world",
+    "network"
+   ],
+   "svg": "svg/globe.svg",
+   "png": "png/globe.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "browser",
+   "style": "neon-glass",
+   "tags": [
+    "browser",
+    "website",
+    "web page",
+    "ui",
+    "frontend"
+   ],
+   "svg": "svg/browser.svg",
+   "png": "png/browser.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "search",
+   "style": "neon-glass",
+   "tags": [
+    "search",
+    "google",
+    "query",
+    "find",
+    "search bar"
+   ],
+   "svg": "svg/search.svg",
+   "png": "png/search.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "json",
+   "style": "neon-glass",
+   "tags": [
+    "json",
+    "request",
+    "payload",
+    "api",
+    "data"
+   ],
+   "svg": "svg/json.svg",
+   "png": "png/json.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "terminal",
+   "style": "neon-glass",
+   "tags": [
+    "terminal",
+    "code",
+    "cli",
+    "command",
+    "developer"
+   ],
+   "svg": "svg/terminal.svg",
+   "png": "png/terminal.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "code",
+   "style": "neon-glass",
+   "tags": [
+    "code",
+    "function",
+    "programming",
+    "source"
+   ],
+   "svg": "svg/code.svg",
+   "png": "png/code.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "api",
+   "style": "neon-glass",
+   "tags": [
+    "api",
+    "endpoint",
+    "rest",
+    "http",
+    "backend"
+   ],
+   "svg": "svg/api.svg",
+   "png": "png/api.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "user",
+   "style": "neon-glass",
+   "tags": [
+    "user",
+    "person",
+    "avatar",
+    "customer",
+    "you"
+   ],
+   "svg": "svg/user.svg",
+   "png": "png/user.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "chat",
+   "style": "neon-glass",
+   "tags": [
+    "chat",
+    "question",
+    "message",
+    "prompt",
+    "bubble"
+   ],
+   "svg": "svg/chat.svg",
+   "png": "png/chat.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "document",
+   "style": "neon-glass",
+   "tags": [
+    "document",
+    "file",
+    "page",
+    "pdf",
+    "doc"
+   ],
+   "svg": "svg/document.svg",
+   "png": "png/document.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "doc_stack",
+   "style": "neon-glass",
+   "tags": [
+    "documents",
+    "files",
+    "corpus",
+    "knowledge base"
+   ],
+   "svg": "svg/doc_stack.svg",
+   "png": "png/doc_stack.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "chunks",
+   "style": "neon-glass",
+   "tags": [
+    "chunks",
+    "split",
+    "tokens",
+    "rag",
+    "segments"
+   ],
+   "svg": "svg/chunks.svg",
+   "png": "png/chunks.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "embedding",
+   "style": "neon-glass",
+   "tags": [
+    "embedding",
+    "vector",
+    "numbers",
+    "semantic",
+    "ai"
+   ],
+   "svg": "svg/embedding.svg",
+   "png": "png/embedding.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "vector_space",
+   "style": "neon-glass",
+   "tags": [
+    "vector search",
+    "clusters",
+    "similarity",
+    "nearest neighbour"
+   ],
+   "svg": "svg/vector_space.svg",
+   "png": "png/vector_space.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "llm",
+   "style": "neon-glass",
+   "tags": [
+    "llm",
+    "ai",
+    "model",
+    "gpt",
+    "neural"
+   ],
+   "svg": "svg/llm.svg",
+   "png": "png/llm.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "lock",
+   "style": "neon-glass",
+   "tags": [
+    "lock",
+    "secure",
+    "tls",
+    "https",
+    "encryption",
+    "security"
+   ],
+   "svg": "svg/lock.svg",
+   "png": "png/lock.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "shield",
+   "style": "neon-glass",
+   "tags": [
+    "shield",
+    "auth",
+    "security",
+    "protection",
+    "verified"
+   ],
+   "svg": "svg/shield.svg",
+   "png": "png/shield.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "key",
+   "style": "neon-glass",
+   "tags": [
+    "key",
+    "token",
+    "api key",
+    "auth",
+    "password"
+   ],
+   "svg": "svg/key.svg",
+   "png": "png/key.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "stopwatch",
+   "style": "neon-glass",
+   "tags": [
+    "latency",
+    "time",
+    "speed",
+    "fast",
+    "milliseconds",
+    "timer"
+   ],
+   "svg": "svg/stopwatch.svg",
+   "png": "png/stopwatch.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "check",
+   "style": "neon-glass",
+   "tags": [
+    "success",
+    "check",
+    "ok",
+    "passed",
+    "hit"
+   ],
+   "svg": "svg/check.svg",
+   "png": "png/check.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "cross",
+   "style": "neon-glass",
+   "tags": [
+    "error",
+    "fail",
+    "miss",
+    "wrong",
+    "denied"
+   ],
+   "svg": "svg/cross.svg",
+   "png": "png/cross.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "warning",
+   "style": "neon-glass",
+   "tags": [
+    "warning",
+    "alert",
+    "danger",
+    "caution"
+   ],
+   "svg": "svg/warning.svg",
+   "png": "png/warning.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "cache_pyramid",
+   "style": "neon-glass",
+   "tags": [
+    "cache",
+    "memory hierarchy",
+    "l1",
+    "l2",
+    "l3",
+    "ram"
+   ],
+   "svg": "svg/cache_pyramid.svg",
+   "png": "png/cache_pyramid.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "bar_chart",
+   "style": "neon-glass",
+   "tags": [
+    "chart",
+    "stats",
+    "comparison",
+    "bars",
+    "numbers"
+   ],
+   "svg": "svg/bar_chart.svg",
+   "png": "png/bar_chart.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "hero_number",
+   "style": "neon-glass",
+   "tags": [
+    "hero number",
+    "stat",
+    "big number",
+    "metric"
+   ],
+   "svg": "svg/hero_number.svg",
+   "png": "png/hero_number.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "magnifier",
+   "style": "neon-glass",
+   "tags": [
+    "search",
+    "inspect",
+    "crawl",
+    "analyze",
+    "zoom"
+   ],
+   "svg": "svg/magnifier.svg",
+   "png": "png/magnifier.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "gear",
+   "style": "neon-glass",
+   "tags": [
+    "settings",
+    "process",
+    "engine",
+    "config",
+    "pipeline"
+   ],
+   "svg": "svg/gear.svg",
+   "png": "png/gear.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "bell",
+   "style": "neon-glass",
+   "tags": [
+    "notification",
+    "bell",
+    "alert",
+    "push"
+   ],
+   "svg": "svg/bell.svg",
+   "png": "png/bell.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "ranked_list",
+   "style": "neon-glass",
+   "tags": [
+    "results",
+    "ranking",
+    "search results",
+    "top 3",
+    "list"
+   ],
+   "svg": "svg/ranked_list.svg",
+   "png": "png/ranked_list.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "crawler",
+   "style": "neon-glass",
+   "tags": [
+    "crawler",
+    "spider",
+    "bot",
+    "indexing",
+    "scraper"
+   ],
+   "svg": "svg/crawler.svg",
+   "png": "png/crawler.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "arrow",
+   "style": "neon-glass",
+   "tags": [
+    "arrow",
+    "flow",
+    "next",
+    "direction",
+    "transfer"
+   ],
+   "svg": "svg/arrow.svg",
+   "png": "png/arrow.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  },
+  {
+   "id": "packet",
+   "style": "neon-glass",
+   "tags": [
+    "packet",
+    "data",
+    "request",
+    "message",
+    "payload"
+   ],
+   "svg": "svg/packet.svg",
+   "png": "png/packet.png",
+   "size": [
+    800,
+    800
+   ],
+   "licence": "original, created for RangManch/JACK 2026-11-27",
+   "approved": true
+  }
+ ]
+}

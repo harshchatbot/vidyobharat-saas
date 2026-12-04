@@ -1,0 +1,124 @@
+{
+  "dimensions": {
+    "spatial_depth": 45,
+    "typography": 62,
+    "semantic_storytelling": 55,
+    "captions": 60,
+    "visual_continuity": 78,
+    "camera_parallax": null,
+    "object_animation": null,
+    "sfx_sync": null,
+    "reference_similarity": null
+  },
+  "coverage": "5 of 9 dimensions, still-frame proxies only",
+  "overall_score": null,
+  "gate": "manual_review_required",
+  "technical_errors": [],
+  "visual_review": {
+    "score": 58,
+    "issues": [
+      "Text clipping: in the comparison panels (frames at about 38-41s and 22s) the left card text has no inner padding, so 'OpenMontage: AGPL' is cut to 'penMontage: / GPL'.",
+      "Empty frame: the sample at about 27s shows only the header, caption and grid; the shot between 'Job Three' and 'Build Video Like Web' has no visual content.",
+      "Workflow cards mid-reveal: at about 24s the third step card of 'Job Three: Assemble' is an empty placeholder box, so the key 'Assemble' item is missing when the narration says it.",
+      "Under-used canvas: all content sits in the top 45% of the 9:16 frame; the lower half is an empty grid until the caption, which makes the frames feel sparse and small on a phone.",
+      "Graphic labels in the network and signal diagrams (Agents, Models, Helios, 1x H100 GPU, Apache 2.0) are tiny, roughly 8-10px at this size, and unreadable on mobile.",
+      "Repository cards are generic: the 'GITHUB / REPOSITORY' card never shows the repository name or owner (PKU-YuanGroup/Helios, omerbt/TokenFlow), only a detail line, so repository identity is weak.",
+      "Low visual variety: 13 shots reuse three layouts (title + network, numbered list, card) with the same camera height; the semantic storyboard's subjects (tile cloud splitting into pillars, film strip, GPU chip, before/after frames) are not visible.",
+      "Caption accent highlights land on filler words ('is', 'and', 'next') rather than the key term.",
+      "Creative bible palette (amber #FFB547 and teal #4FD1C5 on #0B1020) is not applied; the render uses the default orange-on-charcoal theme."
+    ],
+    "recommendations": [
+      "Add 16-24px inner padding to comparison cards and enforce a text-fit check before export.",
+      "Never cut to a shot before its primary element is visible; delay the transition or start the reveal earlier so no sampled frame is empty.",
+      "Scale the content block to use the middle 60% of the frame: larger headline (about 1.4x), larger cards, and diagrams at least 40% of frame width with 24px+ labels.",
+      "Show owner/repo name and licence badge on every github_reveal card.",
+      "Implement at least the three-pillar home-base set from the storyboard so 'Job one/two/three' reads as one continuous place.",
+      "Pick the caption accent word from the shot's accent_word or the key noun, not the current word.",
+      "Apply the creative bible palette and typography to the composition, or record it as not executed."
+    ],
+    "dimensions": {
+      "spatial_depth": 45,
+      "typography": 62,
+      "semantic_storytelling": 55,
+      "captions": 60,
+      "visual_continuity": 78,
+      "camera_parallax": null,
+      "object_animation": null,
+      "sfx_sync": null,
+      "reference_similarity": null
+    },
+    "reference_style": {
+      "depth": 45,
+      "lighting": 50,
+      "typography": 60,
+      "composition": 48
+    }
+  },
+  "duration": 45.666667,
+  "human_review_required": true,
+  "publish_authorized": false,
+  "sampled_frames": 16,
+  "temporal_audio": {
+    "temporal": {
+      "static_runs_over_one_second": [],
+      "sample_fps": 10,
+      "frames": 457,
+      "mean_frame_change": 1.4398561124011007,
+      "near_static_timestamps": [
+        10.3,
+        10.8,
+        11.3,
+        21.2,
+        21.7,
+        31.2,
+        42.6
+      ],
+      "large_change_timestamps": [
+        41.5,
+        45.6
+      ],
+      "interpretation": "Frame differences are motion proxies, not camera or animation quality scores."
+    },
+    "audio": {
+      "silence_starts_seconds": [
+        45.0616
+      ],
+      "integrated_lufs": -15.94,
+      "true_peak_dbtp": -1.39,
+      "loudness_range_lu": 1.3,
+      "cue_count": 27,
+      "scheduled_cues_within_200ms_of_visual_anchor": 16,
+      "cue_offsets_ms": [
+        66.66666666666667,
+        200.0,
+        66.66666666666667,
+        366.6666666666667,
+        600.0,
+        333.3333333333333,
+        66.66666666666667,
+        0.0,
+        66.66666666666667,
+        366.6666666666667,
+        266.6666666666667,
+        166.66666666666666,
+        66.66666666666667,
+        566.6666666666666,
+        866.6666666666666,
+        66.66666666666667,
+        366.6666666666667,
+        233.33333333333334,
+        0.0,
+        133.33333333333334,
+        366.6666666666667,
+        166.66666666666666,
+        66.66666666666667,
+        66.66666666666667,
+        0.0,
+        0.0,
+        600.0
+      ],
+      "interpretation": "Scheduled alignment only; audible onset, masking and perceptual suitability require further review."
+    },
+    "issues": []
+  }
+}

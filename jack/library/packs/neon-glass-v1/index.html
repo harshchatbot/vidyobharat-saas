@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b1416;font-family:Inter,system-ui;color:#f1eee8;width:2000px}
+h1{font:900 64px Inter;margin:40px 60px 0}h1 em{font-family:'Instrument Serif',Georgia;font-weight:400;color:#ffd27a}
+p{margin:8px 60px 30px;font:500 26px Inter;color:#8fb3ae}
+#g{display:grid;grid-template-columns:repeat(8,1fr);gap:18px;padding:0 60px 60px}
+.c{background:radial-gradient(circle at 50% 40%,#1f4446,#0f2022);border:2px solid #61938a44;border-radius:22px;padding:10px 10px 14px;text-align:center}
+.c svg{width:100%;height:auto}.c span{font:700 17px 'JetBrains Mono',monospace;color:#e8c68e;letter-spacing:.06em}
+#solo{position:absolute;left:0;top:0;width:400px;height:400px}
+</style></head><body><h1>JACK asset pack · <em>Neon Glass</em> v1</h1><p id="sub"></p><div id="g"></div><div id="solo"></div>
+<script type="module">
+import {DEFS,ASSETS} from './assets.mjs';
+const wrap=(inner)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><defs>${DEFS}</defs>${inner}</svg>`;
+const names=Object.keys(ASSETS); document.getElementById('sub').textContent=names.length+' original SVG assets · transparent · tagged · 400×400 (export any size)';
+for(const n of names){const c=document.createElement('div');c.className='c';c.innerHTML=wrap(ASSETS[n].svg())+`<span>${n}</span>`;g.append(c);}
+window.svgOf=n=>wrap(ASSETS[n].svg()); window.names=names; window.tags=Object.fromEntries(names.map(n=>[n,ASSETS[n].tags]));
+window.solo=n=>{document.getElementById('solo').innerHTML=wrap(ASSETS[n].svg());}; window.ready=1;
+</script></body></html>

@@ -1,0 +1,389 @@
+{
+ "version": "v1",
+ "created": "2026-11-28",
+ "status": "User locked ratan (Pandit ji), kavitha (Mou di), suhani (Neelu) on 2026-11-28. Sallu/Aditi/Patel Sir on Claude's picks, not yet confirmed.",
+ "rules": {
+  "language": "Natural Hinglish for everyone. Each side character adds 1-2 signature words from their region per scene (never full sentences in the regional language, viewers must follow).",
+  "voice_text": "Voice text in Devanagari; English tech words in Latin script inside it (Sarvam says them better). Captions in Roman Hinglish.",
+  "accent": "Accent comes from Sarvam target_language_code (bn-IN, te-IN, mr-IN, gu-IN give a regional accent to Hindi text) plus signature words. Rajasthani/Himachali have no code: hi-IN + words.",
+  "use": "Pick side characters only where the story needs them (a doctor for a health/sleep topic, Patel Sir for money/free-vs-paid, Pandit ji for family/tradition meets tech). Max 2 side characters per video so viewers learn faces. Same name, look, voice and quirks every time.",
+  "takes": "2 takes per line, keep the higher Whisper match (>=0.85)."
+ },
+ "main": [
+  {
+   "id": "harsh",
+   "name": "Harsh",
+   "role": "lead, lives the real-world moment",
+   "voice": "user's IndicF5 clone or Sarvam rehan (decide one)",
+   "rig": "jack-library/characters/harsh/harsh.mjs",
+   "toon": {
+    "poses_dir": "jack-library/characters/toon-cast/harsh/poses/",
+    "poses": [
+     "neutral",
+     "laugh",
+     "shocked",
+     "angry_point",
+     "wink_wave",
+     "phone",
+     "panic"
+    ],
+    "canvas": [
+     563,
+     1275
+    ],
+    "sheet": "jack-library/characters/toon-cast/harsh/sheet.png"
+   }
+  },
+  {
+   "id": "bit",
+   "name": "Bit",
+   "role": "narrator inside the machine",
+   "voice": {
+    "engine": "sarvam bulbul:v3",
+    "speaker": "aayan",
+    "target_language_code": "hi-IN",
+    "pace": 1.1,
+    "temperature": 0.7
+   },
+   "rig": "jack-library/characters/bit/bit.mjs"
+  },
+  {
+   "id": "anu",
+   "name": "Anu",
+   "role": "chatty storyteller, 'Arre yaar, sun na!'",
+   "voice": {
+    "engine": "sarvam bulbul:v3",
+    "speaker": "pooja",
+    "target_language_code": "hi-IN",
+    "pace": 1.05,
+    "temperature": 0.7,
+    "alt": "IndicF5 clone of user's wife"
+   },
+   "rig": "jack-library/characters/anu/anu.mjs",
+   "toon": {
+    "poses_dir": "jack-library/characters/toon-cast/anu/poses/",
+    "poses": [
+     "neutral",
+     "laugh",
+     "shocked",
+     "angry",
+     "point",
+     "wave",
+     "phone",
+     "panic"
+    ],
+    "canvas": [
+     477,
+     1249
+    ],
+    "sheet": "jack-library/characters/toon-cast/anu/sheet.png"
+   }
+  },
+  {
+   "id": "riya",
+   "name": "Riya",
+   "role": "calm, sarcastic friend",
+   "voice": {
+    "engine": "sarvam bulbul:v3",
+    "speaker": "priya",
+    "target_language_code": "hi-IN",
+    "pace": 1.0,
+    "temperature": 0.7
+   },
+   "rig": "jack-library/characters/riya/riya.mjs",
+   "toon": {
+    "poses_dir": "jack-library/characters/toon-cast/riya/poses/",
+    "poses": [
+     "neutral",
+     "laugh",
+     "shocked",
+     "angry",
+     "point",
+     "wave",
+     "phone",
+     "panic"
+    ],
+    "canvas": [
+     588,
+     1255
+    ],
+    "sheet": "jack-library/characters/toon-cast/riya/sheet.png"
+   }
+  }
+ ],
+ "side": [
+  {
+   "id": "panditji",
+   "name": "Pandit Girdhari Lal Sharma",
+   "called": "Pandit ji",
+   "gender": "M",
+   "age": 62,
+   "from": "Pushkar, Rajasthan",
+   "job": "Temple pandit, does muhurat and pujas, secretly loves WhatsApp and UPI",
+   "personality": "Wise, witty, warm. Mixes shastra with tech, gives blessings and practical advice in one breath. Comic beat: forwards every 'good morning' image, then asks Harsh if it's a virus.",
+   "signature": [
+    "jajmaan",
+    "padharo sa",
+    "hukum",
+    "khamma ghani",
+    "shubh muhurat"
+   ],
+   "emotional_role": "Tradition meets tech; the elder who is curious, not scared.",
+   "look": "White dhoti-kurta, saffron gamchha, tilak, small choti, round glasses, rudraksha mala, old phone with a cracked screen guard",
+   "voice": {
+    "engine": "sarvam bulbul:v3",
+    "speaker": "ratan",
+    "target_language_code": "hi-IN",
+    "pace": 0.95,
+    "temperature": 0.7
+   },
+   "alt_voice": "anand",
+   "voice_locked": "2026-11-28 by user",
+   "toon": {
+    "poses_dir": "jack-library/characters/toon-cast/pandit/poses/",
+    "poses": [
+     "neutral",
+     "laugh",
+     "shocked",
+     "angry",
+     "wave_point",
+     "phone",
+     "panic"
+    ],
+    "canvas": [
+     534,
+     1230
+    ],
+    "sheet": "jack-library/characters/toon-cast/pandit/sheet.png"
+   }
+  },
+  {
+   "id": "sallu",
+   "name": "Saleem 'Sallu' Qureshi",
+   "called": "Sallu",
+   "gender": "M",
+   "age": 27,
+   "from": "Hyderabad, Telangana",
+   "job": "Runs his family's biryani joint + food reels on the side",
+   "personality": "Harsh's funniest friend. Overconfident, dramatic, big heart. Always has a jugaad that half works. Comic relief in most videos; the one who falls for scams/clickbait so Bit can explain.",
+   "signature": [
+    "hau",
+    "nakko",
+    "kaiku",
+    "miyan",
+    "kirrak",
+    "baigan",
+    "hallu hallu"
+   ],
+   "emotional_role": "Loyalty and laughter; says what the viewer is thinking.",
+   "look": "Checked shirt over tee, skull cap sometimes, trimmed beard, gold chain, phone always on selfie mode",
+   "voice": {
+    "engine": "sarvam bulbul:v3",
+    "speaker": "shubh",
+    "target_language_code": "te-IN",
+    "pace": 1.1,
+    "temperature": 0.7
+   },
+   "alt_voice": "sunny (hi-IN)",
+   "toon": {
+    "poses_dir": "jack-library/characters/toon-cast/sallu/poses/",
+    "poses": [
+     "neutral",
+     "laugh",
+     "shocked",
+     "angry_point",
+     "wave",
+     "phone",
+     "panic"
+    ],
+    "canvas": [
+     560,
+     1231
+    ],
+    "sheet": "jack-library/characters/toon-cast/sallu/sheet.png"
+   }
+  },
+  {
+   "id": "aditi",
+   "name": "Aditi Kulkarni",
+   "called": "Aditi",
+   "gender": "F",
+   "age": 29,
+   "from": "Pune, Maharashtra",
+   "job": "Senior software engineer in Hinjewadi IT park",
+   "personality": "Sharp, Puneri sarcasm, punctual, hates wasted time. Explains office tech (VPN, Teams, AI tools, layoffs) with dry humour. Soft spot: misses home food.",
+   "signature": [
+    "kay re",
+    "ho na",
+    "mhanje",
+    "bas kar",
+    "chal"
+   ],
+   "emotional_role": "Corporate stress and work-life balance; the realistic voice.",
+   "look": "Kurti over jeans, ID card lanyard, laptop bag, specs, short hair, Activa key",
+   "voice": {
+    "engine": "sarvam bulbul:v3",
+    "speaker": "tanya",
+    "target_language_code": "mr-IN",
+    "pace": 1.05,
+    "temperature": 0.7
+   },
+   "alt_voice": "shreya (mr-IN)",
+   "toon": {
+    "poses_dir": "jack-library/characters/toon-cast/aditi/poses/",
+    "poses": [
+     "neutral",
+     "laugh",
+     "shocked",
+     "angry",
+     "point",
+     "wave",
+     "phone",
+     "panic"
+    ],
+    "canvas": [
+     491,
+     969
+    ],
+    "sheet": "jack-library/characters/toon-cast/aditi/sheet.png"
+   }
+  },
+  {
+   "id": "moudi",
+   "name": "Dr. Moumita Chatterjee",
+   "called": "Mou di",
+   "gender": "F",
+   "age": 38,
+   "from": "Kolkata, West Bengal",
+   "job": "Doctor (general physician)",
+   "personality": "Caring but scolds like an elder sister. Loves fish, adda and Rabindra sangeet. Brings health angles: screen time, sleep, fake health forwards, health apps and data privacy.",
+   "signature": [
+    "baba re",
+    "ki holo",
+    "dada",
+    "shono",
+    "ekdom"
+   ],
+   "emotional_role": "Care; the one who makes people stop and look after themselves.",
+   "look": "Cotton saree with red border under a white coat, stethoscope, big round bindi, specs on a chain",
+   "voice": {
+    "engine": "sarvam bulbul:v3",
+    "speaker": "kavitha",
+    "target_language_code": "bn-IN",
+    "pace": 1.0,
+    "temperature": 0.7
+   },
+   "alt_voice": "roopa (hi-IN)",
+   "voice_locked": "2026-11-28 by user",
+   "toon": {
+    "poses_dir": "jack-library/characters/toon-cast/moudi/poses/",
+    "poses": [
+     "neutral",
+     "laugh",
+     "shocked",
+     "angry",
+     "point",
+     "phone",
+     "panic"
+    ],
+    "canvas": [
+     542,
+     1186
+    ],
+    "sheet": "jack-library/characters/toon-cast/moudi/sheet.png"
+   }
+  },
+  {
+   "id": "patelsir",
+   "name": "Hemant Patel",
+   "called": "Patel Sir",
+   "gender": "M",
+   "age": 50,
+   "from": "Ahmedabad, Gujarat",
+   "job": "Maths teacher, coaching classes in the evening",
+   "personality": "Counts everything in rupees, loves a good deal, calm teacher energy. Owns free-vs-paid, money, UPI and scam videos. Comic beat: negotiates even with chatbots.",
+   "signature": [
+    "kem chho",
+    "su thayu",
+    "bhai",
+    "majama",
+    "aavjo"
+   ],
+   "emotional_role": "Money sense and teaching; the trusted explainer of value.",
+   "look": "Half-sleeve shirt, pens in pocket, moustache, chalk-dust sleeves, scooter, tiffin",
+   "voice": {
+    "engine": "sarvam bulbul:v3",
+    "speaker": "vijay",
+    "target_language_code": "gu-IN",
+    "pace": 1.0,
+    "temperature": 0.7
+   },
+   "alt_voice": "amit (hi-IN)",
+   "toon": {
+    "poses_dir": "jack-library/characters/toon-cast/patel/poses/",
+    "poses": [
+     "neutral",
+     "laugh",
+     "shocked",
+     "angry_point",
+     "wave",
+     "phone",
+     "panic"
+    ],
+    "canvas": [
+     609,
+     1119
+    ],
+    "sheet": "jack-library/characters/toon-cast/patel/sheet.png"
+   }
+  },
+  {
+   "id": "neelu",
+   "name": "Neelu Thakur",
+   "called": "Neelu",
+   "gender": "F",
+   "age": 24,
+   "from": "Shimla, Himachal Pradesh",
+   "job": "Runs her family's homestay + travel vlogger",
+   "personality": "Calm, warm, nature lover, gentle humour. Owns travel, maps, weak-network, offline tools and digital-detox videos.",
+   "signature": [
+    "ji",
+    "aao ji",
+    "pahad",
+    "thand",
+    "chai pi lo"
+   ],
+   "emotional_role": "Peace and wonder; slows the story down for the emotional beat.",
+   "look": "Himachali topi (maroon/green border), woollen jacket, scarf, rosy cheeks, braid, mountain backdrop",
+   "voice": {
+    "engine": "sarvam bulbul:v3",
+    "speaker": "suhani",
+    "target_language_code": "hi-IN",
+    "pace": 1.0,
+    "temperature": 0.7
+   },
+   "alt_voice": "simran",
+   "voice_locked": "2026-11-28 by user",
+   "toon": {
+    "poses_dir": "jack-library/characters/toon-cast/neelu/poses/",
+    "poses": [
+     "neutral",
+     "laugh",
+     "shocked",
+     "angry",
+     "point",
+     "wave",
+     "phone",
+     "panic"
+    ],
+    "canvas": [
+     492,
+     1125
+    ],
+    "sheet": "jack-library/characters/toon-cast/neelu/sheet.png"
+   }
+  }
+ ],
+ "free_voices": "Unused Sarvam v3 voices for future one-off roles: male aditya, ashutosh, rahul, rohan, dev, manan, sumit, kabir, advait, tarun, mani, gokul, soham, varun, sunny, ratan; female ritu, neha, simran, kavya, ishita, shreya, shruti, rupali, roopa.",
+ "toon_status": "2026-11-28: toon pose sets cut for all 9 humans (toon-cast/). Anu sheet off-prompt (pending regenerate), Riya has a bun not ponytail."
+}

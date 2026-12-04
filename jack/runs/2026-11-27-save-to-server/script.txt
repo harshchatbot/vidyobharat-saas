@@ -1,0 +1,1 @@
+You tap Save. Here is what happens next. Your app packs the note into a small JSON message, locks it with HTTPS, and sends it across the internet. A server checks who you are and validates the data. The database writes it to disk, and often copies it to a backup machine. Only then does the server reply: two hundred, OK. And your phone shows Saved.

@@ -1,0 +1,375 @@
+{
+ "meta": {
+  "name": "2026-11-27-save-story-v3",
+  "video": "/mnt/project-files/jack-runs/2026-11-27-save-story-v3/save-story-v3.mp4",
+  "composition": "/mnt/project-files/jack-runs/2026-11-27-save-story-v3/composition",
+  "when": "2026-11-27 18:02",
+  "script": "/mnt/project-files/jack-scripts/save-story-v3.md",
+  "duration": 62.933333,
+  "audio_stats": "Summary:\n\n  Integrated loudness:\n    I:         -14.3 LUFS\n    Threshold: -24.6 LUFS\n\n  Loudness range:\n    LRA:         2.3 LU\n    Threshold: -34.5 LUFS\n    LRA low:   -15.7 LUFS\n    LRA high:  -13.4 LUFS\n\n  True peak:\n    Peak:       -3.6 dBFS"
+ },
+ "status": "PASS",
+ "score": 52,
+ "history": [],
+ "issues": [
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "too_fast",
+   "what": "Speech rate 4.3 words/s (max 3.6)",
+   "t": null,
+   "t_end": null,
+   "detail": "Shorter lines, more pauses.",
+   "fix": {
+    "type": "rewrite"
+   },
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "hook_long",
+   "what": "Hook line has 14 words (≤12 lands harder)",
+   "t": 0.35,
+   "t_end": null,
+   "detail": "Ek chhota sa save... aur ek second mein, sab kuch gaayab hone wala tha!",
+   "fix": {
+    "type": "rewrite",
+    "line": "b00_hook"
+   },
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "9-word phrase (≤8 keeps the voice punchy)",
+   "t": 18.551,
+   "t_end": null,
+   "detail": "Tumhara message chhote-chhote tukdon mein bant jaata hai",
+   "fix": {
+    "type": "rewrite",
+    "line": "b06_inside"
+   },
+   "box": null,
+   "target": "b06_insideTumhara mess"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "9-word phrase (≤8 keeps the voice punchy)",
+   "t": 28.921,
+   "t_end": null,
+   "detail": "Tumhare phone ne ek copy sambhaal kar rakhi thi",
+   "fix": {
+    "type": "rewrite",
+    "line": "b08_copy"
+   },
+   "box": null,
+   "target": "b08_copy Tumhare pho"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "10-word phrase (≤8 keeps the voice punchy)",
+   "t": 34.746,
+   "t_end": null,
+   "detail": "ki ek second mein dharti ke paanch chakkar laga loon",
+   "fix": {
+    "type": "rewrite",
+    "line": "b09_light"
+   },
+   "box": null,
+   "target": "b09_light ki ek secon"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "long_phrase",
+   "what": "14-word phrase (≤8 keeps the voice punchy)",
+   "t": 39.785,
+   "t_end": null,
+   "detail": "Aur mujhe do alag-alag data centre ke servers mein save kar deta hai",
+   "fix": {
+    "type": "rewrite",
+    "line": "b10_server"
+   },
+   "box": null,
+   "target": "b10_server Aur mujhe d"
+  },
+  {
+   "stage": "script",
+   "severity": "warn",
+   "code": "jargon",
+   "what": "Jargon \"router\" not explained nearby",
+   "t": 18.551,
+   "t_end": null,
+   "detail": "Tumhara message chhote-chhote tukdon mein bant jaata hai... aur unmein se ek, main hoon! Mujhe ek lock waale lifaafe mein band karke, router ki taraf bheja jaata hai!",
+   "fix": {
+    "type": "rewrite",
+    "line": "b06_inside"
+   },
+   "box": null,
+   "target": "router"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "facts_no_links",
+   "what": "Facts section has no source links (fine for common knowledge; add links for numbers/records)",
+   "t": null,
+   "t_end": null,
+   "detail": "",
+   "fix": {},
+   "box": null,
+   "target": null
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read (9× — also at 0:14.5, 0:48.5, 0:50.5, 0:52.5, 0:54.5 …)",
+   "t": 12.5,
+   "t_end": 14.0,
+   "detail": "contrast 1.15:1 — \"TF\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 797,
+    "y": 668,
+    "w": 95,
+    "h": 91
+   },
+   "target": "poster"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "character_clipped",
+   "what": "Character partly off-screen",
+   "t": 17.5,
+   "t_end": 18.5,
+   "detail": "32% outside the frame",
+   "fix": {
+    "type": "manual"
+   },
+   "box": {
+    "x": 858,
+    "y": 172,
+    "w": 326,
+    "h": 359
+   },
+   "target": "bit"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 26.5,
+   "t_end": 27.5,
+   "detail": "contrast 2.68:1 — \"hd\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 374,
+    "y": 340,
+    "w": 42,
+    "h": 45
+   },
+   "target": "tile5"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 26.5,
+   "t_end": 27.5,
+   "detail": "contrast 2.64:1 — \"ay\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 622,
+    "y": 296,
+    "w": 45,
+    "h": 48
+   },
+   "target": "tile6"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 30,
+   "t_end": 34.0,
+   "detail": "contrast 1.15:1 — \"COPY\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 220,
+    "y": 1303,
+    "w": 130,
+    "h": 54
+   },
+   "target": "memChip"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read (2× — also at 0:38.5)",
+   "t": 37,
+   "t_end": 38.0,
+   "detail": "contrast 2.12:1 — \"in 1 second\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 731,
+    "y": 685,
+    "w": 218,
+    "h": 49
+   },
+   "target": "counterSub"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "unsafe_zone",
+   "what": "Text sits under the Reels/Shorts UI (unsafe zone)",
+   "t": 60,
+   "t_end": 62.0,
+   "detail": "MESSAGES · nowRiya: Thank you yaar!! Best wish ever ♥",
+   "fix": {
+    "type": "auto-css",
+    "rule": "shift",
+    "group": "notif",
+    "dy": 93
+   },
+   "box": {
+    "x": 130,
+    "y": 117,
+    "w": 820,
+    "h": 95
+   },
+   "target": "notif"
+  },
+  {
+   "stage": "visual",
+   "severity": "warn",
+   "code": "low_contrast",
+   "what": "Low contrast text, hard to read",
+   "t": 60,
+   "t_end": 62.0,
+   "detail": "contrast 2.71:1 — \"♥\"",
+   "fix": {
+    "type": "manual",
+    "hint": "darker text or a solid label behind it"
+   },
+   "box": {
+    "x": 869,
+    "y": 163,
+    "w": 41,
+    "h": 49
+   },
+   "target": "notif"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "word_unclear",
+   "what": "Word(s) not heard clearly: तरफ़",
+   "t": 18.551,
+   "t_end": 25.812,
+   "detail": "script: तुम्हारा मैसेज छोटे-छोटे टुकड़ों में बँट जाता है... और उनमें से एक, मैं हूँ! मुझे एक लॉक वाले लिफ़ाफ़े में बंद करके, राउटर की तरफ़ भेजा जाता है! | heard: तुम्हारा मैसेज छोटे-छोटे टुकड़ों में बैंट जाता है और उनमें से एक मैं हूँ,  मुझे एक लॉक वाले लिफ आफे में बंद करके राउटर की तरह भेजा जाता है,",
+   "fix": {
+    "type": "regen-voice",
+    "line": "b06_inside"
+   },
+   "box": null,
+   "target": "b06_inside"
+  },
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "semantic_mismatch",
+   "what": "Tick was too small to see (fixed)",
+   "t": 47.5,
+   "t_end": null,
+   "detail": "The tick on the phone was hidden under the caption",
+   "fix": {
+    "type": "manual",
+    "hint": "Big 'Saved on server' tick card added above Harsh and re-rendered"
+   },
+   "box": null,
+   "target": "review:47.5semantic_mismatch"
+  },
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "other",
+   "what": "Close-ups crop the top of Harsh's hair",
+   "t": 9.9,
+   "t_end": null,
+   "detail": "camera at about 1.8x on Harsh",
+   "fix": {
+    "type": "manual",
+    "hint": "acceptable"
+   },
+   "box": null,
+   "target": "review:9.9other"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "fact",
+   "what": "Light-speed claim simplified",
+   "t": 34.7,
+   "t_end": null,
+   "detail": "Light in a vacuum circles Earth about 7.5 times a second; in fibre it is about 5 times, so 'paanch chakkar' is right for a cable",
+   "fix": {
+    "type": "manual",
+    "hint": "fine"
+   },
+   "box": null,
+   "target": "review:34.7fact"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "hinglish",
+   "what": "Hinglish reads naturally",
+   "t": 0,
+   "t_end": null,
+   "detail": "No bookish words; banter flows Harsh-Bit-Harsh",
+   "fix": {
+    "type": "manual",
+    "hint": "none"
+   },
+   "box": null,
+   "target": "review:0hinglish"
+  }
+ ],
+ "sheets": {
+  "key": [
+   "/mnt/project-files/jack-qa/reports/save-story-v3/review_keyframes_1.jpg",
+   "/mnt/project-files/jack-qa/reports/save-story-v3/review_keyframes_2.jpg"
+  ],
+  "flagged": "/mnt/project-files/jack-qa/reports/save-story-v3/qa_flagged_frames.jpg"
+ }
+}

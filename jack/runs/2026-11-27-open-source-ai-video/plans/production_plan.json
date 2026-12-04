@@ -1,0 +1,541 @@
+{
+  "shots": [
+    {
+      "template": "hero_title",
+      "headline": "Open-Source AI Video",
+      "detail": "One crowded space, many repos",
+      "items": [],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_slam",
+      "camera": "dolly_in",
+      "motion_graphic": "network",
+      "graphic_labels": [
+        "Models",
+        "Editors",
+        "Agents"
+      ],
+      "transition": "cut",
+      "effect": "none",
+      "accent_word": 4,
+      "sfx": "deep_hit",
+      "anchor": {
+        "from_word": 0
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "frame": 2,
+          "type": "pulse",
+          "sfx": "soft_impact"
+        },
+        {
+          "at": {
+            "word": 4
+          },
+          "type": "pulse",
+          "sfx": "deep_hit",
+          "frame": 46
+        }
+      ],
+      "start_frame": 0,
+      "end_frame": 70
+    },
+    {
+      "template": "workflow",
+      "headline": "Three Jobs, Not One",
+      "detail": "Sort tools by the job they do",
+      "items": [
+        "Generate clips",
+        "Edit footage",
+        "Assemble the cut"
+      ],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_reveal",
+      "camera": "pull_back",
+      "motion_graphic": "none",
+      "graphic_labels": [],
+      "transition": "zoom",
+      "effect": "glow",
+      "accent_word": 11,
+      "sfx": "riser",
+      "anchor": {
+        "from_word": 6
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "frame": 72,
+          "type": "pulse",
+          "sfx": "short_whoosh"
+        },
+        {
+          "frame": 81,
+          "type": "pulse",
+          "sfx": "interface_click"
+        },
+        {
+          "frame": 88,
+          "type": "pulse",
+          "sfx": "interface_click"
+        },
+        {
+          "at": {
+            "word": 11
+          },
+          "type": "pulse",
+          "sfx": "riser",
+          "frame": 138
+        }
+      ],
+      "start_frame": 70,
+      "end_frame": 187
+    },
+    {
+      "template": "github_reveal",
+      "headline": "Helios Generates Long Clips",
+      "detail": "README claim: minute-long video",
+      "items": [],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "highlight_wipe",
+      "camera": "dolly_in",
+      "motion_graphic": "none",
+      "graphic_labels": [],
+      "transition": "whip",
+      "effect": "glow",
+      "accent_word": 14,
+      "sfx": "digital_ping",
+      "anchor": {
+        "from_word": 14
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "at": {
+            "word": 14
+          },
+          "type": "pulse",
+          "sfx": "digital_ping",
+          "frame": 189
+        }
+      ],
+      "start_frame": 187,
+      "end_frame": 277
+    },
+    {
+      "template": "hero_title",
+      "headline": "Check The Hardware",
+      "detail": "Speed measured on one H100 GPU",
+      "items": [],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_reveal",
+      "camera": "static",
+      "motion_graphic": "signal",
+      "graphic_labels": [
+        "Helios",
+        "1x H100 GPU"
+      ],
+      "transition": "cut",
+      "effect": "none",
+      "accent_word": 28,
+      "sfx": "interface_click",
+      "anchor": {
+        "from_word": 20
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "at": {
+            "word": 28
+          },
+          "type": "pulse",
+          "sfx": "interface_click",
+          "frame": 368
+        }
+      ],
+      "start_frame": 277,
+      "end_frame": 391
+    },
+    {
+      "template": "workflow",
+      "headline": "Job Two: Edit",
+      "detail": "Budget GPUs, then edit footage",
+      "items": [
+        "Generate clips",
+        "Edit footage",
+        "Assemble the cut"
+      ],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_reveal",
+      "camera": "pan_right",
+      "motion_graphic": "none",
+      "graphic_labels": [],
+      "transition": "whip",
+      "effect": "none",
+      "accent_word": 33,
+      "sfx": "short_whoosh",
+      "anchor": {
+        "from_word": 30
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "frame": 393,
+          "type": "pulse",
+          "sfx": "short_whoosh"
+        },
+        {
+          "frame": 402,
+          "type": "pulse",
+          "sfx": "interface_click"
+        },
+        {
+          "frame": 409,
+          "type": "pulse",
+          "sfx": "interface_click"
+        },
+        {
+          "at": {
+            "word": 33
+          },
+          "type": "pulse",
+          "sfx": "short_whoosh",
+          "frame": 422
+        }
+      ],
+      "start_frame": 391,
+      "end_frame": 497
+    },
+    {
+      "template": "github_reveal",
+      "headline": "TokenFlow Restyles Footage",
+      "detail": "Edit a video with a text prompt",
+      "items": [],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "highlight_wipe",
+      "camera": "dolly_in",
+      "motion_graphic": "none",
+      "graphic_labels": [],
+      "transition": "zoom",
+      "effect": "glow",
+      "accent_word": 39,
+      "sfx": "digital_ping",
+      "anchor": {
+        "from_word": 38
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "frame": 499,
+          "type": "pulse",
+          "sfx": "short_whoosh"
+        },
+        {
+          "at": {
+            "word": 39
+          },
+          "type": "pulse",
+          "sfx": "digital_ping",
+          "frame": 522
+        }
+      ],
+      "start_frame": 497,
+      "end_frame": 606
+    },
+    {
+      "template": "comparison",
+      "headline": "Same Motion, New Look",
+      "detail": "No retraining needed",
+      "items": [
+        "Original layout",
+        "Restyled, same layout"
+      ],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_reveal",
+      "camera": "static",
+      "motion_graphic": "none",
+      "graphic_labels": [],
+      "transition": "mask",
+      "effect": "none",
+      "accent_word": 52,
+      "sfx": "paper_swipe",
+      "anchor": {
+        "from_word": 46
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "at": {
+            "word": 52
+          },
+          "type": "pulse",
+          "sfx": "paper_swipe",
+          "frame": 682
+        }
+      ],
+      "start_frame": 606,
+      "end_frame": 708
+    },
+    {
+      "template": "workflow",
+      "headline": "Job Three: Assemble",
+      "detail": "Put the final cut together",
+      "items": [
+        "Generate clips",
+        "Edit footage",
+        "Assemble the cut"
+      ],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_reveal",
+      "camera": "pan_right",
+      "motion_graphic": "none",
+      "graphic_labels": [],
+      "transition": "whip",
+      "effect": "none",
+      "accent_word": 55,
+      "sfx": "short_whoosh",
+      "anchor": {
+        "from_word": 53
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "frame": 710,
+          "type": "pulse",
+          "sfx": "short_whoosh"
+        },
+        {
+          "frame": 719,
+          "type": "pulse",
+          "sfx": "interface_click"
+        },
+        {
+          "frame": 726,
+          "type": "pulse",
+          "sfx": "interface_click"
+        },
+        {
+          "at": {
+            "word": 55
+          },
+          "type": "pulse",
+          "sfx": "short_whoosh",
+          "frame": 733
+        }
+      ],
+      "start_frame": 708,
+      "end_frame": 813
+    },
+    {
+      "template": "workflow",
+      "headline": "Build Video Like Web",
+      "detail": "HyperFrames renders web code",
+      "items": [
+        "HTML + CSS",
+        "Animation",
+        "Render"
+      ],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_reveal",
+      "camera": "dolly_in",
+      "motion_graphic": "none",
+      "graphic_labels": [],
+      "transition": "mask",
+      "effect": "none",
+      "accent_word": 61,
+      "sfx": "interface_click",
+      "anchor": {
+        "from_word": 60
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "frame": 817,
+          "type": "pulse",
+          "sfx": "interface_click"
+        },
+        {
+          "frame": 824,
+          "type": "pulse",
+          "sfx": "interface_click"
+        },
+        {
+          "frame": 831,
+          "type": "pulse",
+          "sfx": "interface_click"
+        }
+      ],
+      "start_frame": 813,
+      "end_frame": 911
+    },
+    {
+      "template": "hero_title",
+      "headline": "Deterministic MP4 Output",
+      "detail": "Apache 2.0 licensed framework",
+      "items": [],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_slam",
+      "camera": "snap_zoom",
+      "motion_graphic": "orbit",
+      "graphic_labels": [
+        "HyperFrames",
+        "MP4",
+        "Apache 2.0"
+      ],
+      "transition": "cut",
+      "effect": "punch",
+      "accent_word": 66,
+      "sfx": "soft_impact",
+      "anchor": {
+        "from_word": 66
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "at": {
+            "word": 66
+          },
+          "type": "pulse",
+          "sfx": "soft_impact",
+          "frame": 913
+        }
+      ],
+      "start_frame": 911,
+      "end_frame": 1019
+    },
+    {
+      "template": "github_reveal",
+      "headline": "OpenMontage Runs Production",
+      "detail": "Your coding agent scripts and edits",
+      "items": [],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "highlight_wipe",
+      "camera": "dolly_in",
+      "motion_graphic": "none",
+      "graphic_labels": [],
+      "transition": "whip",
+      "effect": "glow",
+      "accent_word": 70,
+      "sfx": "digital_ping",
+      "anchor": {
+        "from_word": 70
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "at": {
+            "word": 70
+          },
+          "type": "pulse",
+          "sfx": "digital_ping",
+          "frame": 1021
+        }
+      ],
+      "start_frame": 1019,
+      "end_frame": 1137
+    },
+    {
+      "template": "comparison",
+      "headline": "Mind The License",
+      "detail": "AGPL terms, then pick per job",
+      "items": [
+        "OpenMontage: AGPL",
+        "One tool per job"
+      ],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_reveal",
+      "camera": "pull_back",
+      "motion_graphic": "none",
+      "graphic_labels": [],
+      "transition": "mask",
+      "effect": "none",
+      "accent_word": 79,
+      "sfx": "glitch_tick",
+      "anchor": {
+        "from_word": 78
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "at": {
+            "word": 79
+          },
+          "type": "pulse",
+          "sfx": "glitch_tick",
+          "frame": 1152
+        }
+      ],
+      "start_frame": 1137,
+      "end_frame": 1246
+    },
+    {
+      "template": "hero_title",
+      "headline": "Check, Then Save This",
+      "detail": "Hardware and license first",
+      "items": [],
+      "product_asset": "none",
+      "overlay_asset": "none",
+      "background_asset": "none",
+      "typography": "word_reveal",
+      "camera": "static",
+      "motion_graphic": "network",
+      "graphic_labels": [
+        "Hardware",
+        "License",
+        "Save"
+      ],
+      "transition": "light",
+      "effect": "none",
+      "accent_word": 93,
+      "sfx": "sparkle",
+      "anchor": {
+        "from_word": 88
+      },
+      "mascot": "hidden",
+      "events": [
+        {
+          "frame": 1248,
+          "type": "pulse",
+          "sfx": "sparkle"
+        },
+        {
+          "at": {
+            "word": 93
+          },
+          "type": "pulse",
+          "sfx": "sparkle",
+          "frame": 1305
+        }
+      ],
+      "start_frame": 1246,
+      "end_frame": 1370
+    }
+  ],
+  "needs_review": true,
+  "ready_to_publish": false,
+  "render_ready": false,
+  "publish_authorized": false
+}
