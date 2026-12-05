@@ -33,7 +33,7 @@ export function T(ref) {
 export const pop = (t, ref, dur = .45, fn = ease.back) => fn(clamp((t - T(ref))/dur));
 export function lineAt(t) { return TL.lines.find(l => t >= l.start - .05 && t <= l.end + .2) ?? null; }
 export function env(who, t) { return TL.env[who]?.[Math.round(t*FPS)] ?? 0; }
-export const asset = (pack, id) => `assets/${pack}/${id}.png`;
+export const asset = (pack, id) => `assets/${pack}/${id}.${pack === 'ws' ? 'svg' : 'png'}`;   // ws = world-space-v1 SVG props
 
 const COLORS = { harsh: '#ffb347', bit: '#5ff2d8', anu: '#ff8fc7', riya: '#c5a3ff' };
 const NAMES = { harsh: 'HARSH', bit: 'BIT', anu: 'ANU', riya: 'RIYA', panditji: 'PANDIT JI', sallu: 'SALLU', aditi: 'ADITI',
@@ -164,7 +164,18 @@ const scenes = EP.scenes.map((sc, i) => {
   const cam = document.createElement('div'); cam.className = 'cam'; el.appendChild(cam); root.appendChild(el);
   const t0 = i === 0 ? 0 : Math.max(0, T(sc.from) - (sc.lead ?? .3));
   const st = MODULES[sc.type].mount(cam, sc.params ?? {}, api, sc) ?? {};
-  return { sc, el, cam, t0, st };
+  // day -> night inside a scene (scene option "night_at": time ref), like the old hand-built videos: the sky darkens,
+  // stars come out, warm windows glow
+  let night = null;
+  if (sc.night_at !== undefined) {
+    night = document.createElement('div'); night.className = 'abs';
+    night.style.cssText = 'inset:0;pointer-events:none;opacity:0;background:linear-gradient(#0a0f35ee,#1a1450aa 45%,#0b0a2266);mix-blend-mode:multiply';
+    const stars = document.createElement('div'); stars.className = 'abs'; stars.style.cssText = 'inset:0;pointer-events:none;opacity:0';
+    stars.innerHTML = Array.from({ length: 40 }, (_, k) => { const r = x => { const v = Math.sin(x*127.1 + k*311.7)*43758.5; return v - Math.floor(v); };
+      return `<div class="abs" style="left:${r(1)*1080}px;top:${r(2)*700}px;width:${3 + 4*r(3)}px;height:${3 + 4*r(3)}px;border-radius:50%;background:#fff"></div>`; }).join('');
+    el.appendChild(night); el.appendChild(stars); night.stars = stars;
+  }
+  return { sc, el, cam, t0, st, night };
 });
 for (const s of scenes) s.st.cast = await mountCast(s.cam, s.sc.cast);
 
@@ -267,6 +278,8 @@ function draw(t) {
     s.cam.style.transform = camera(s, t);
     const local = t - s.t0, u = clamp(local/Math.max(.1, s.t1 - s.t0));
     MODULES[s.sc.type].draw(t, { local, u, t0: s.t0, t1: s.t1 }, s.st, api, s.sc);
+    if (s.night) { const n = ease.inOut(clamp((t - T(s.sc.night_at))/1.4)); s.night.style.opacity = n;
+      s.night.stars.style.opacity = n*(.6 + .4*Math.sin(t*3)); }
     drawCast(s.st.cast, t);
     const l = lineAt(t);
     s.el.style.filter = l?.freeze ? 'saturate(.35) brightness(.8)' : '';

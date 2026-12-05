@@ -1,6 +1,6 @@
 // street: warm real-world Indian street. params:
 //   time: day | evening | night      traffic: true|false (moving vehicles)    jam: true (vehicles crawl)
-//   props: [{id, x, y, w, at}]       real-world-v1 asset ids, placed by their bottom-centre
+//   props: [{id, x, y, w, at, pack}] real-world-v1 ids (pack 'ws' = world-space-v1 SVG: cow, motorbike, scooter_ride...)
 //   sign: {text, x, y}               a shop/poster sign      clock: "6:40 PM" chip top-left
 //   footpath: true (default when people are in the cast): a pavement in front from y 1290, so the toon cast stands
 //     on it (feet y 1385) instead of in the middle of the road; traffic then runs in the two lanes behind them
@@ -36,7 +36,7 @@ export default {
       return { img, w, lane: i % 2, off: i*420, speed: (p.jam ? 25 : 150) + (i % 3)*20 };
     });
     const items = (p.props ?? []).map(pr => {
-      const img = document.createElement('img'); img.className = 's'; img.src = api.asset('rw', pr.id);
+      const img = document.createElement('img'); img.className = 's'; img.src = api.asset(pr.pack ?? 'rw', pr.id);
       img.style.width = (pr.w ?? 260) + 'px'; img.style.left = (pr.x - (pr.w ?? 260)/2) + 'px';
       img.style.bottom = (1920 - pr.y) + 'px'; props.appendChild(img); return { img, at: pr.at };
     });

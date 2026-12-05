@@ -49,7 +49,7 @@ OUTRO = 2.4
 
 # Locked Sarvam voices (user, 28 Nov 2026). For Harsh and Anu these are only the fallback for CLONE below.
 LOCKED = {"harsh": {"speaker": "rehan", "target_language_code": "hi-IN", "pace": 1.05, "temperature": 0.7},
-          "bit": {"speaker": "aayan", "target_language_code": "hi-IN", "pace": 1.1, "temperature": 0.7},
+          "bit": {"speaker": "aayan", "target_language_code": "hi-IN", "pace": 0.98, "temperature": 0.7},
           "anu": {"speaker": "pooja", "target_language_code": "hi-IN", "pace": 1.05, "temperature": 0.7}}
 # Cloned voices (user, 29 Nov 2026): Harsh and Anu always speak in their own IndicF5 clones; Sarvam is only the
 # fallback when the clone engine is unavailable or fails. The fallback is recorded in voice/engines.json and state.json.
@@ -79,11 +79,11 @@ LATIN = re.compile(r"[A-Za-z]")
 TOON_DIR = {"harsh": "harsh", "anu": "anu", "riya": "riya", "panditji": "pandit", "patelsir": "patel", "moudi": "moudi", "sallu": "sallu", "aditi": "aditi", "neelu": "neelu"}
 RIG_CHARS = {"harsh", "anu", "riya", "bit"}
 SCENE_MOOD = {"set": "play", "street": "tense", "room": "tense", "phone": "tense", "machine": "wonder", "number": "wonder",
-              "title": "wonder", "steps": "play", "versus": "play", "tip": "win", "endcard": "win"}
+              "title": "wonder", "space": "wonder", "worldmap": "wonder", "steps": "play", "versus": "play", "tip": "win", "endcard": "win"}
 
 
 sys.path.insert(0, str(KIT))
-from voice_energy import ACTS  # noqa: E402  (jack/kit)
+from voice_energy import ACTS, SPEED_CAP  # noqa: E402  (jack/kit)
 
 
 class KitError(RuntimeError):
@@ -206,9 +206,11 @@ def validate(ep: dict[str, Any]) -> list[str]:
             probs.append(f"icon '{ic}' not in neon-glass-v1 ({', '.join(sorted(neon))})")
     for sc in scenes:
         for pr in (sc.get("params") or {}).get("props", []):
-            pool = neon if pr.get("pack") == "neon" else rw
+            pack = pr.get("pack", "rw")
+            pool = {"neon": neon, "ws": ws_ids()}.get(pack, rw)
             if pr.get("id") not in pool:
-                probs.append(f"prop '{pr.get('id')}' not in {'neon-glass-v1' if pr.get('pack') == 'neon' else 'real-world-v1'}")
+                probs.append(f"prop '{pr.get('id')}' not in {dict(neon='neon-glass-v1', ws='world-space-v1').get(pack, 'real-world-v1')}"
+                             f" ({', '.join(sorted(pool))})")
     words = sum(len(ln.get("caption", "").split()) for ln in ep.get("lines", []))
     if words > 150:
         probs.append(f"{words} words is too many for {MAX_SECONDS:.0f} s; cut lines")
@@ -476,7 +478,10 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
         for k, temp in enumerate(temps[:takes]):
             try:
                 act_pace = float(ACTS.get(ln.get("act") or "", {}).get("pace", 1.0))
-                raw = sarvam_tts(text, v, temp, v.get("pace", 1.0)*energy*act_pace*(1 - .02*k))
+                pace = v.get("pace", 1.0)*energy*act_pace
+                if ln["who"] in SPEED_CAP and "pace" not in ep.get("voices", {}).get(ln["who"], {}):
+                    pace = min(pace, v.get("pace", 1.0))   # acts never speed Bit up (user 5 Dec: too fast)
+                raw = sarvam_tts(text, v, temp, pace*(1 - .02*k))
                 a, sr = sf.read(io.BytesIO(raw), dtype="float32")
             except KitError:
                 tmp = vdir / f".{ln['id']}_fallback.wav"
@@ -781,7 +786,21 @@ def stage_compose(run: Path, ep: dict[str, Any]) -> None:
         if cid in TOON_DIR:
             shutil.copytree(LIB / f"characters/toon-cast/{TOON_DIR[cid]}/poses", comp / f"assets/toon/{TOON_DIR[cid]}",
                             dirs_exist_ok=True)
+    # world-space-v1 pack (Google Maps video, 27 Nov 2026): globe, starfield, India/world maps and SVG props
+    ws = LIB / "packs/world-space-v1"
+    shutil.copytree(ws, comp / "ws", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.png", "README.md"))
+    (comp / "assets/ws").mkdir(parents=True, exist_ok=True)
+    subprocess.run(["node", "--input-type=module", "-e",
+                    "import { A } from '" + (comp / "ws/assets.mjs").as_uri() + "'; import fs from 'fs';"
+                    " for (const [k, v] of Object.entries(A)) fs.writeFileSync(process.argv[1] + '/' + k + '.svg',"
+                    " v.replace('<svg ', '<svg xmlns=\"http://www.w3.org/2000/svg\" '));", str(comp / "assets/ws")],
+                   check=True)
     (comp / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=1))
+
+
+def ws_ids() -> set[str]:
+    """Prop ids of the world-space-v1 SVG pack (pack: "ws")."""
+    return set(re.findall(r"^A\.(\w+) =", (LIB / "packs/world-space-v1/assets.mjs").read_text(), re.M))
 
 
 def render_frames(run: Path, out: Path, times: list[float] | None = None, workers: int = 3) -> None:

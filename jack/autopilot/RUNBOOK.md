@@ -75,6 +75,12 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   the footpath) -> shop (`set` place `shop` with a `board` like "SALLU GENERAL STORE") -> home (`set` home or `room`)
   -> office, tapri, atm, park. Pick places that fit the story (ATM topic = atm set). Real-world props
   (`params.props`, real-world-v1 ids) add detail: auto_rickshaw, scooter, kirana_shop, tree, streetlight, tv.
+- **Use the big effects, not only people scenes** (user, 5 Dec 2026: "are we not using those effects anymore?"):
+  every explainer gets at least one "wow" visual from the old hand-built videos: `phone` with `dive` (going inside
+  the mobile, then a `machine` or `space` scene), `space` (zoom out from the city to the Earth, satellites/signals),
+  `worldmap` (plane flight between places), `night_at` (day turns to night: late-night panic stories), `room`
+  `furniture: "bed"` (late night in bed). Use world-space props (`"pack": "ws"`) and real-world props for detail.
+  Example: `jack/kit/examples/gps-offline-skit/`.
 - **Hook + pinned topic tag** (reference-reel review, user approved 5 Dec 2026):
   - `"topic_tag"`: 2-4 words pinned at the top for the whole video, readable muted, ideally promising the twist
     ("ATM Fail ❌ Paisa Safe ✅", "Root Cause Analysis", "Bug ❌ Feature ✅"). Max 28 characters.

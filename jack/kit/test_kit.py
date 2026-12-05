@@ -91,14 +91,14 @@ def test_energize_keeps_length_and_scores() -> None:
     f0 = 140 + 30*np.sin(2*np.pi*1.5*t)                          # a gliding "voice"
     a = (.3*np.sin(2*np.pi*np.cumsum(f0)/sr)*(.6 + .4*np.sin(2*np.pi*4*t))).astype("float32")
     y = voice_energy.energize(a, sr, "bit")
-    assert abs(len(y)/len(a) - 1/1.06) < .05 and np.abs(y).max() <= 1.0
+    assert abs(len(y)/len(a) - 1/voice_energy.settings("bit")["tempo"]) < .05 and np.abs(y).max() <= 1.0
     assert voice_energy.energy_score(y, sr) > 0
 
 
 def test_voice_override() -> None:
     ep = {"voices": {"bit": {"speaker": "aayan_hi_conversational", "model": "bulbul:v4-flash"}}}
     v = make.voice_for("bit", ep)
-    assert v["speaker"] == "aayan_hi_conversational" and v["model"] == "bulbul:v4-flash" and v["pace"] == 1.1
+    assert v["speaker"] == "aayan_hi_conversational" and v["model"] == "bulbul:v4-flash" and v["pace"] == make.LOCKED["bit"]["pace"]
 
 
 def test_spoken_warnings() -> None:
@@ -178,3 +178,13 @@ def test_clone_ref_uses_act_clip_when_recorded(tmp_path, monkeypatch) -> None:  
     (d / "angry.wav").write_bytes(b"x")
     (d / "angry.txt").write_text("गुस्सा")
     assert make.clone_ref(ln) == ("voice/harsh-acts/angry.wav", "voice/harsh-acts/angry.txt")
+
+
+def test_bit_is_never_sped_up_and_old_effect_scenes_exist() -> None:
+    import voice_energy
+    assert voice_energy.settings("bit", "excited")["tempo"] <= 1.0       # user 5 Dec: Bit too fast
+    assert make.LOCKED["bit"]["pace"] <= 1.0
+    ep = json.loads((Path(__file__).parent / "examples/gps-offline-skit/episode.json").read_text())
+    assert make.validate(ep) == []
+    assert {"space", "phone"} <= {s["type"] for s in ep["scenes"]}
+    assert "gps_satellite" in make.ws_ids()

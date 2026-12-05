@@ -103,8 +103,10 @@ notification, scene_change and any word from the SFX manifest's `uses`.
 |---|---|---|
 | `street` | real-world Indian street, traffic | `time` day/evening/night, `traffic`, `jam`, `props` [{id,x,y,w,at}] (real-world-v1), `sign` {text,x,y}, `clock`, `footpath` (default on when people are in the cast) |
 | `set` | painted, softly blurred location behind the toon cast | `place` tapri/home/office/street/shop/atm/park, `board`, `pov`, `props` [{id,x,y,w}], `shots` |
-| `room` | home interior | `palette` warm/cool/night, `window`, `props` (real-world or `pack:"neon"`), `screen` {icon,text,at} |
-| `phone` | app screen with messages/results appearing | `app` chat/search/list/alert, `title`, `items` [{text,sub,at,kind in/out/card/alert/result,icon}] |
+| `room` | home interior | `palette` warm/cool/night, `window`, `furniture` sofa/bed (bedroom), `props` (real-world, `pack:"neon"` or `pack:"ws"`), `screen` {icon,text,at} |
+| `phone` | app screen with messages/results appearing | `app` chat/search/list/alert, `title`, `items` [{text,sub,at,kind in/out/card/alert/result,icon}], `dive` {at,dur}: push into the screen, circuits, white flash ("going inside the mobile") |
+| `space` | camera climbs through the clouds, over the India map, out to the globe; GPS satellites beam down to one city (Maps video) | `city` {lon,lat,label}, `climb` [ref,ref], `sats_at`, `beams_at`, `rings_at`, `found_at`, `label` {text,at,until} |
+| `worldmap` | plane flies a dotted arc between two places, camera follows | `from`/`to` {lon,lat,label}, `at`, `until`, `zoom`, `title` {text,at} |
 | `machine` | inside the machine: fibre/circuit FX, glowing nodes, packets | `fx` fibre/circuit/both, `hue`, `title` {text,at}, `nodes` [{icon,label,at,x,y,size}], `links` |
 | `number` | one hero number counting up | `value`, `prefix`, `suffix`, `label`, `icon`, `at`, `decimals` |
 | `steps` | 2-5 steps revealed one by one | `title`, `steps` [{icon,label,at}] |
@@ -113,13 +115,19 @@ notification, scene_change and any word from the SFX manifest's `uses`.
 | `title` | hook question / chapter card | `text`, `sub`, `icon`, `at`, `style` question/dark/brand/alert |
 | `endcard` | brand outro, Bit waving | `title`, `sub`, `cta`, `handle` |
 
-Icons are neon-glass-v1 ids (`library/packs/neon-glass-v1/manifest.json`), props are real-world-v1 ids. `validate` lists
+Icons are neon-glass-v1 ids (`library/packs/neon-glass-v1/manifest.json`), props are real-world-v1 ids, or
+world-space-v1 SVG props with `"pack": "ws"` (gps_satellite, plane, motorbike, scooter_ride, cow, mobile_tower,
+pink_palace, mountain_road, sun, planets...; `library/packs/world-space-v1/assets.mjs`). `validate` lists
 the valid ids when one is wrong.
 
 `set`, `street` and `room` scenes cut between framings like a sitcom by default when 2+ people are on stage (`params.shots`: `"auto"`,
 `false`, or `[{at, frame}]`): wide on the first line and every fourth line, otherwise a close-up of the speaker, plus a
 cut to the listener's face for the second half of a punch line (beat comedy/twist/reveal/aha) whose `react` mood is strong.
 The POV bar stays outside the camera; with a `topic_tag` it moves under the tag.
+
+Scene option `night_at` (time ref): day turns to night inside the scene (sky darkens, stars come out), as in the
+old hand-built videos. Example of the old effects together: `examples/gps-offline-skit/` (night street -> phone dive
+-> Earth + satellites -> tapri).
 
 Scene options: `transition` fade/slide/up/zoom/flash/cut, `camera` push/pull/drift/none, `zoom`, `lead` (seconds before
 the `from` line that the scene starts, default 0.3), `mood` tense/wonder/play/win (music bed), `companion` {x,y} or false.

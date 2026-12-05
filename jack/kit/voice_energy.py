@@ -28,7 +28,8 @@ from typing import Any
 # their natural voices so regional character is kept.
 DEFAULT = {"expand": 1.25, "lift_st": 0.5, "tempo": 1.06, "presence_target": -12.0}
 PER_WHO: dict[str, dict[str, float]] = {
-    "bit": {"expand": 1.3, "lift_st": 0.7, "tempo": 1.06},
+    # Bit tempo 1.06 -> 1.0 (user 5 Dec 2026: "bit is talking very fast, slow down slightly")
+    "bit": {"expand": 1.3, "lift_st": 0.7, "tempo": 1.0},
     "harsh": {"expand": 1.3, "lift_st": 0.5, "tempo": 1.05},
     "anu": {"expand": 1.25, "lift_st": 0.4, "tempo": 1.05},
     "panditji": {"expand": 1.15, "lift_st": 0.0, "tempo": 1.03},
@@ -57,6 +58,9 @@ ACTS: dict[str, dict[str, Any]] = {
              "persona": False, "pick": "clear"},
 }
 HEATED = {a for a, v in ACTS.items() if v["persona"]}
+# Speed ceilings (post-processing tempo and Sarvam pace x act pace): acting styles may slow these characters down
+# but never speed them past this. Bit read too fast on 5 Dec 2026.
+SPEED_CAP: dict[str, float] = {"bit": 1.0}
 
 
 def settings(who: str, act: str | None = None) -> dict[str, float]:
@@ -65,6 +69,8 @@ def settings(who: str, act: str | None = None) -> dict[str, float]:
     if a:
         s = {**s, "expand": a["expand"], "tempo": s["tempo"]*a["tempo"], "lift_st": s["lift_st"] + a["lift_st"],
              "gain_db": a["gain_db"]}
+    if who in SPEED_CAP:
+        s["tempo"] = min(s["tempo"], SPEED_CAP[who])
     return s
 
 
