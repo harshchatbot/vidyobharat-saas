@@ -130,8 +130,9 @@ def side_cast_plan(items: list[dict[str, Any]]) -> dict[str, Any]:
     due = not known or not known[-1][1]
     used = [c for _, cs in known for c in cs or []]
     return {"side_cast_due": due, "recent_side_cast": last,
-            "rule": "side character every 2nd video (max 2), as the one who causes or argues the problem; "
-                    "rotate, prefer one not used in the last 4 videos" + (" - DUE TODAY" if due else ""),
+            "rule": "3+ speaking characters every video; side character (max 2) in most videos and required when due, "
+                    "as the one who causes or argues the problem; rotate, prefer one not used in the last 4 videos"
+                    + (" - DUE TODAY" if due else ""),
             "used_recently": sorted(set(used))}
 
 

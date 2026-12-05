@@ -60,7 +60,8 @@ Stages are resumable: a voiced line is never re-voiced (delete `composition/voic
 
 **Speakers / cast**: ids from `library/characters/cast/cast.json` (`harsh`, `bit`, `anu`, `riya`, `panditji`, `sallu`,
 `aditi`, `moudi`, `patelsir`, `neelu`). Harsh, Anu, Riya and Bit use the 2.5D rigs; side cast use their toon pose sheets
-(mood picks the pose). Harsh and Anu speak in their own cloned voices
+(mood picks the pose). **Since 5 Dec 2026 everyone speaks in Sarvam by default** (user: "lets use sarvam voice for
+now"; `make.CLONE_DEFAULT`). With `"clone_voices": true`, Harsh and Anu speak in their own cloned voices
 (IndicF5, `clone_tts.py`, refs in `jack/voice/*-clone-2026-11-27/`; needs the venv from `jack/voice/indicf5-handoff.md`,
 or `JACK_F5_PYTHON`; their lines need all-Devanagari `voice_clone` when `voice` has Latin words). Everyone else uses the
 locked Sarvam Bulbul v3 voices (Bit aayan, side cast from cast.json). Whole-line takes, best of 2 when Whisper is installed.
@@ -78,7 +79,7 @@ through them; this is what made lines sound read out) and keeps other dips short
 lines that will sound read out: > 8 words without a pause mark, > 14 words, or bookish Hindi (`make.BOOKISH`). Per-character
 settings live in `voice_energy.PER_WHO`. Try one line: `python3 jack/kit/voice_energy.py in.wav out.wav bit`.
 Script tips that matter as much as the DSP: short bursts with "!" and "?", an interjection up front (अरे!, हाहा!,
-देखो!), the punch word last. `"clone_voices": false` in episode.json forces Sarvam for all. When Bit talks in a scene without Bit on stage, Bit pops in as a corner companion.
+देखो!), the punch word last. `"clone_voices": true` in episode.json brings back the clones. When Bit talks in a scene without Bit on stage, Bit pops in as a corner companion.
 
 **Acting styles** (`"act"`, user approved 5 Dec 2026 after the reference-reel review; `voice_energy.ACTS`):
 `angry`, `excited`, `sarcastic`, `scared`, `timid`, `calm`. Each sets the voice register (semitones up, on top of
@@ -88,8 +89,8 @@ its full pause as the beat before a punchline), Sarvam pace, level after compres
 between two heated lines to .12 s and, for characters whose locked voice has a bulbul:v4-flash persona
 (`make.PERSONA`: rehan, ratan, suhani, shubh), use that persona for all of the character's lines in the video.
 Cloned lines use `jack/voice/<who>-acts/<act>.wav` + `.txt` as the reference when that file exists (record an
-excited/angry clip and the clone copies its mood). The timeline stage warns when no line has an act or there is no
-`topic_tag`.
+excited/angry clip and the clone copies its mood). The timeline stage warns when no line has an act, there is no
+`topic_tag`, fewer than 3 characters speak, or all people scenes are in one place.
 
 **Moods**: neutral, smile, grin, cool, shocked, scared, worried, sad, think, wink, proud, laugh, love.
 
@@ -100,7 +101,8 @@ notification, scene_change and any word from the SFX manifest's `uses`.
 
 | type | use | params |
 |---|---|---|
-| `street` | real-world Indian street, traffic | `time` day/evening/night, `traffic`, `jam`, `props` [{id,x,y,w,at}] (real-world-v1), `sign` {text,x,y}, `clock` |
+| `street` | real-world Indian street, traffic | `time` day/evening/night, `traffic`, `jam`, `props` [{id,x,y,w,at}] (real-world-v1), `sign` {text,x,y}, `clock`, `footpath` (default on when people are in the cast) |
+| `set` | painted, softly blurred location behind the toon cast | `place` tapri/home/office/street/shop/atm/park, `board`, `pov`, `props` [{id,x,y,w}], `shots` |
 | `room` | home interior | `palette` warm/cool/night, `window`, `props` (real-world or `pack:"neon"`), `screen` {icon,text,at} |
 | `phone` | app screen with messages/results appearing | `app` chat/search/list/alert, `title`, `items` [{text,sub,at,kind in/out/card/alert/result,icon}] |
 | `machine` | inside the machine: fibre/circuit FX, glowing nodes, packets | `fx` fibre/circuit/both, `hue`, `title` {text,at}, `nodes` [{icon,label,at,x,y,size}], `links` |
@@ -114,9 +116,9 @@ notification, scene_change and any word from the SFX manifest's `uses`.
 Icons are neon-glass-v1 ids (`library/packs/neon-glass-v1/manifest.json`), props are real-world-v1 ids. `validate` lists
 the valid ids when one is wrong.
 
-`set` scenes cut between framings like a sitcom by default when 2+ people are on stage (`params.shots`: `"auto"`,
+`set`, `street` and `room` scenes cut between framings like a sitcom by default when 2+ people are on stage (`params.shots`: `"auto"`,
 `false`, or `[{at, frame}]`): wide on the first line and every fourth line, otherwise a close-up of the speaker, plus a
-cut to the listener's face for the second half of a line whose `react` mood is strong (shocked, laugh, angry...).
+cut to the listener's face for the second half of a punch line (beat comedy/twist/reveal/aha) whose `react` mood is strong.
 The POV bar stays outside the camera; with a `topic_tag` it moves under the tag.
 
 Scene options: `transition` fade/slide/up/zoom/flash/cut, `camera` push/pull/drift/none, `zoom`, `lead` (seconds before

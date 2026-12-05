@@ -173,11 +173,12 @@ scenes.forEach((s, i) => { s.t1 = i + 1 < scenes.length ? scenes[i + 1].t0 : D; 
 // ------------------------------------------------------------------ shots (sitcom framings inside a set scene)
 // Reference-reel review (5 Dec 2026): one room, three framings (wide, speaker close-up, listener reaction close-up),
 // hard cuts every 3-6 s; the comedy lands on the listener's face. Default for `set` scenes with 2+ people on stage.
+// (PEOPLE scene types: set, street, room)
 const HEATED_REACT = new Set(['shocked', 'scared', 'laugh', 'angry', 'worried', 'panic', 'sad', 'love', 'wink', 'grin']);
 const CLOSE = 1.5;
 function buildShots(s) {
   const humans = s.st.cast.filter(c => c.kind === 'toon' || c.kind === 'rig');
-  const mode = s.sc.params?.shots ?? (s.sc.type === 'set' && humans.length >= 2 ? 'auto' : false);
+  const mode = s.sc.params?.shots ?? (['set', 'street', 'room'].includes(s.sc.type) && humans.length >= 2 ? 'auto' : false);
   if (!mode) return null;
   if (Array.isArray(mode)) return mode.map(x => ({ t: T(x.at), frame: x.frame ?? 'wide' })).sort((a, b) => a.t - b.t);
   const out = [{ t: s.t0, frame: 'wide' }];
@@ -187,8 +188,10 @@ function buildShots(s) {
     let frame = l.shot && l.shot !== 'auto' ? l.shot
       : (i === 0 || !onStage || i % 4 === 3 ? 'wide' : l.who);   // establish, then the speaker; re-establish every 4th line
     out.push({ t: l.start - .08, frame });
-    const r = Object.entries(l.react ?? {}).find(([id, m]) => HEATED_REACT.has(m) && humans.some(c => c.id === id));
-    if (r && !l.shot && l.end - l.start > 1.2) out.push({ t: l.start + (l.end - l.start)*.55, frame: r[0] });  // reaction cutaway
+    // reaction cutaway: only on punch lines (comedy/twist/reveal/aha) shot close, never on an establishing wide
+    const punch = ['comedy', 'twist', 'reveal', 'aha'].includes(l.beat);
+    const r = Object.entries(l.react ?? {}).find(([id, m]) => HEATED_REACT.has(m) && id !== l.who && humans.some(c => c.id === id));
+    if (punch && r && frame !== 'wide' && !l.shot && l.end - l.start > 1.2) out.push({ t: l.start + (l.end - l.start)*.55, frame: r[0] });
   });
   return out;
 }

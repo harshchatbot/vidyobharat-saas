@@ -20,12 +20,12 @@ reading since the last log line in `learnings_file`, add one line to its **Log**
 likely reason (topic, hook, length, character, slot). Move a **Testing** rule to **In force** only when 2+ posts
 back it; never invent a rule without numbers. Write the file in the project folder (`$JACK_AUTOPILOT_HOME/learnings.md`).
 
-Start the cloned-voice engine install in the background right away (~10 min, runs while you pick the topic and write
-the script). Harsh and Anu always speak in their own cloned voices (user, 29 Nov 2026); Sarvam is only the fallback.
+**Voices: Sarvam for everyone** (user, 5 Dec 2026: "lets use sarvam voice for now"; replaces the 29 Nov
+clone rule). Harsh = rehan, Anu = pooja, Bit = aayan, side cast from cast.json; heated acting lines use the v4
+social personas. No IndicF5 install needed. Only if an episode sets `"clone_voices": true` install the clone engine
+(jack/voice/indicf5-handoff.md).
 
 ```bash
-(python3 -m venv ~/f5env && ~/f5env/bin/pip install -q git+https://github.com/ai4bharat/IndicF5.git \
-  && ~/f5env/bin/pip install -q "pyarrow<20" "transformers<4.50" "datasets<3.3" && echo F5_READY) > /tmp/f5_install.log 2>&1 &
 pip install -q praat-parselmouth faster-whisper scipy soundfile   # energetic voice polish + take checks (4 Dec 2026)
 ```
 
@@ -53,7 +53,7 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   takeaway with "save kar lo", last line + first comment end on a one-word-answer question).
   `make.py` prints `WARNING:` lines for pacing (over 38 s, no twist/joke/reveal by 15 s): fix them unless the
   story truly needs it, and say why in topic.md.
-- **Harsh and Anu lines also need `voice_clone`** whenever `voice` has any Latin letters: the same line fully in
+- (Only with `"clone_voices": true`) **Harsh and Anu lines also need `voice_clone`** whenever `voice` has any Latin letters: the same line fully in
   Devanagari (scan -> स्कैन, second -> सेकंड, follow -> फ़ॉलो, UPI -> यूपीआई). The clone garbles Latin words; validate fails without it.
   Lines under 6 words are the clone's weak spot: give Harsh/Anu fuller lines.
 - **Write for the ear, not the page** (user, 4 Dec 2026: lines still sound read out). Read every line aloud in your
@@ -64,10 +64,17 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   - Use spoken glue: ना, यार, मतलब, तो, बस, अरे, हाँ; questions back to the other character; no full formal sentences.
   - Use "..." only for a real thinking beat (it becomes the longest pause, ~0.45 s).
   - Fix every `WARNING:` from the timeline stage about long stretches, long lines or bookish words before rendering.
-- **Side cast every second video** (user, 5 Dec 2026): `brief` prints `side_cast.side_cast_due`. When due, bring
-  in 1-2 side characters from cast.json as the person who **causes or argues** the problem (Patel Sir on money,
-  Sallu at his tapri, Pandit ji on family/tradition, Aditi in office...), rotating to one not in `used_recently`.
-  Never more than 2. One-off characters must be voiced.
+- **3+ characters, side cast in most videos** (user, 5 Dec 2026: "why only 2 characters always, we can use more"):
+  every video has at least 3 speaking characters (Harsh + Anu and/or a side character, plus Bit). `brief` prints
+  `side_cast`; when `side_cast_due` is true a side character is required, otherwise still use one whenever the
+  story allows. The side character **causes or argues** the problem (Patel Sir on money, Sallu at his shop/tapri,
+  Pandit ji on family/tradition, Aditi in office, Mou di on health, Neelu on travel), rotating to one not in
+  `used_recently`. Max 2 side characters. Up to 3 people on stage in one scene (auto spacing). One-off characters must be voiced.
+- **2+ locations per video** (user, 5 Dec 2026: "earlier there were different scenes like on a road, near a shop"):
+  never one background for all people scenes. Move the story: road (`street` scene type: traffic, shops, toon cast on
+  the footpath) -> shop (`set` place `shop` with a `board` like "SALLU GENERAL STORE") -> home (`set` home or `room`)
+  -> office, tapri, atm, park. Pick places that fit the story (ATM topic = atm set). Real-world props
+  (`params.props`, real-world-v1 ids) add detail: auto_rickshaw, scooter, kirana_shop, tree, streetlight, tv.
 - **Hook + pinned topic tag** (reference-reel review, user approved 5 Dec 2026):
   - `"topic_tag"`: 2-4 words pinned at the top for the whole video, readable muted, ideally promising the twist
     ("ATM Fail ❌ Paisa Safe ✅", "Root Cause Analysis", "Bug ❌ Feature ✅"). Max 28 characters.
@@ -95,7 +102,7 @@ python3 jack/kit/make.py $RUN --stages compose --preview 2,8,14,20,26,32,38   # 
 python3 jack/autopilot/autopilot.py produce $RUN                                 # voice..render..qa
 ```
 
-Check `clone_fallback_lines` in `$RUN/state.json` after the voice stage. If it is not empty, Harsh/Anu got the
+(Clone runs only) Check `clone_fallback_lines` in `$RUN/state.json` after the voice stage. If it is not empty, Harsh/Anu got the
 Sarvam fallback: read the WARNING line, fix (install finished? `JACK_F5_PYTHON`?), delete those lines' `composition/voice/<id>.json`
 and re-run the voice stage once. If it still falls back, carry on (never miss the slot) but say so in the run summary.
 

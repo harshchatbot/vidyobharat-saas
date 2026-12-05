@@ -56,6 +56,9 @@ LOCKED = {"harsh": {"speaker": "rehan", "target_language_code": "hi-IN", "pace":
 CLONE = {"harsh": ("voice/harsh-clone-2026-11-27/harsh_reference_8s.wav", "voice/harsh-clone-2026-11-27/harsh_reference_8s.txt"),
          "anu": ("voice/anu-clone-2026-11-27/anu_reference_B_9s.wav", "voice/anu-clone-2026-11-27/anu_reference_B_9s.txt")}
 CLONE_SPEED = 0.8
+# User, 5 Dec 2026: "lets use sarvam voice for now" - every character speaks in Sarvam by default (Harsh rehan, Anu
+# pooja, heated lines on the v4 social personas). "clone_voices": true in episode.json brings the IndicF5 clones back.
+CLONE_DEFAULT = False
 # Per-act clone references (user, 5 Dec 2026): the clone copies the mood of its reference clip, and Harsh's is a calm
 # English explainer. Drop e.g. jack/voice/harsh-acts/angry.wav + angry.txt (transcript) to clone that mood.
 CLONE_ACTS_DIR = "voice/{who}-acts"
@@ -169,7 +172,7 @@ def validate(ep: dict[str, Any]) -> list[str]:
                 probs.append(f"line {ln.get('id')} missing '{k}'")
         if ln.get("who") not in known:
             probs.append(f"line {ln.get('id')}: unknown speaker {ln.get('who')}")
-        if ep.get("clone_voices", True) and ln.get("who") in CLONE and LATIN.search(clone_text(ln)):
+        if ep.get("clone_voices", CLONE_DEFAULT) and ln.get("who") in CLONE and LATIN.search(clone_text(ln)):
             probs.append(f"line {ln.get('id')}: {ln['who']}'s cloned voice needs all-Devanagari text; add 'voice_clone' "
                          f"(English words written in Devanagari, e.g. स्कैन, सेकंड)")
         if len(ln.get("caption", "").split()) > 14:
@@ -380,7 +383,7 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
     takes = int(ep.get("voice_takes", 2))
     scorer = Scorer() if takes > 1 and not dummy else None
     energy = float(ep.get("voice_energy", 1.0))   # pace multiplier; 1.06 read too fast (QA 3.7 words/s, 29 Nov)
-    use_clone = bool(ep.get("clone_voices", True)) and not dummy
+    use_clone = bool(ep.get("clone_voices", CLONE_DEFAULT)) and not dummy
     # "energetic" (user, 4 Dec 2026): hotter Sarvam takes, best take by liveliness among clear ones, then
     # jack/kit/voice_energy.py widens intonation, brightens and compresses each line. "classic" = old behaviour.
     energetic = ep.get("voice_style", VOICE_STYLE) == "energetic" and not dummy
@@ -580,9 +583,19 @@ def spoken_warnings(ep: dict[str, Any]) -> list[str]:
     return out
 
 
+PEOPLE_SCENES = ("set", "street", "room")
+
+
 def hook_warnings(ep: dict[str, Any]) -> list[str]:
-    """Reference-reel rules (user approved 5 Dec 2026): pinned topic tag, acted lines, a side character."""
+    """Reference-reel rules (user approved 5 Dec 2026): pinned topic tag, acted lines, 3+ characters, 2+ places."""
     out = []
+    speakers = {ln.get("who") for ln in ep.get("lines", [])}
+    if len(speakers) < 3:
+        out.append(f"only {len(speakers)} speaking characters; bring in a third (Anu or a side character) - user, 5 Dec 2026")
+    places = {(sc.get("type"), (sc.get("params") or {}).get("place", "")) for sc in ep.get("scenes", [])
+              if sc.get("type") in PEOPLE_SCENES}
+    if len(places) < 2:
+        out.append("all people scenes are in one place; use 2+ locations (street, shop, tapri, home, office, atm, park, room)")
     if not ep.get("topic_tag"):
         out.append("no topic_tag: pin a 2-4 word topic title for the whole video (e.g. 'ATM Fail ❌ Paisa Safe ✅')")
     if not any(ln.get("act") for ln in ep.get("lines", [])):

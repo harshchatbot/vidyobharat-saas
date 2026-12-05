@@ -59,6 +59,7 @@ def test_clone_voice_needs_devanagari_and_refs_exist() -> None:
     ep = json.loads(EX.read_text())
     h01 = next(ln for ln in ep["lines"] if ln["id"] == "h01")
     del h01["voice_clone"]                      # voice text has Latin "scan"
+    ep["clone_voices"] = True                   # clones are opt-in since 5 Dec 2026
     assert any("cloned voice needs all-Devanagari" in p for p in make.validate(ep))
     ep["clone_voices"] = False                  # opt-out = Sarvam for everyone, no rule
     assert make.validate(ep) == []
@@ -138,7 +139,21 @@ def test_heated_gap_and_hook_warnings() -> None:
     assert make.default_gap(prev, {"who": "sallu", "act": "sarcastic"}) < make.default_gap(prev, {"who": "sallu"})
     w = " | ".join(make.hook_warnings({"lines": [{"id": "a"}]}))
     assert "topic_tag" in w and "act" in w
-    assert make.hook_warnings({"topic_tag": "Bug ❌ Feature ✅", "lines": [{"id": "a", "act": "angry"}]}) == []
+    good = {"topic_tag": "Bug ❌ Feature ✅",
+            "lines": [{"id": "a", "who": "harsh", "act": "angry"}, {"id": "b", "who": "sallu"}, {"id": "c", "who": "bit"}],
+            "scenes": [{"type": "street"}, {"type": "set", "params": {"place": "shop"}}]}
+    assert make.hook_warnings(good) == []
+    one_place = {**good, "scenes": [{"type": "set", "params": {"place": "shop"}}, {"type": "machine"},
+                                    {"type": "set", "params": {"place": "shop"}}]}
+    two_people = {**good, "lines": good["lines"][:1] + good["lines"][2:]}
+    assert "one place" in " ".join(make.hook_warnings(one_place))
+    assert "speaking characters" in " ".join(make.hook_warnings(two_people))
+
+
+def test_sarvam_is_the_default_voice() -> None:
+    assert make.CLONE_DEFAULT is False
+    ep = {"lines": [{"id": "h1", "who": "harsh", "caption": "x", "voice": "Hello UPI"}], "scenes": [{"type": "set"}]}
+    assert not any("voice_clone" in p for p in make.validate(ep))     # no Devanagari clone text needed any more
 
 
 def test_heated_act_keeps_only_the_ellipsis_pause_and_lifts_register() -> None:
