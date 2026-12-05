@@ -49,6 +49,8 @@ const MOOD_POSES = {
   point: ['point', 'wave_point', 'angry_point', 'wave'], explain: ['point', 'wave_point', 'wave'],
   think: ['neutral'], smile: ['neutral'], neutral: ['neutral'], cool: ['neutral'], love: ['laugh'],
 };
+// Pose images with drawing errors, never shown (user, 5 Dec 2026: Patel Sir's angry_point has 3 arms, crossed + pointing).
+const TOON_BLOCK = { patel: ['angry_point'] };
 const toonMeta = {};
 async function loadToon(dir) {
   toonMeta[dir] ??= (await (await fetch(`assets/toon/${dir}/poses.json`)).json());
@@ -78,7 +80,7 @@ async function mountCast(host, list) {
       const figH = Math.max(...Object.values(m.poses).map(p => p.size[1]));
       c.height ??= 740;                               // on-screen figure height in px (feet to hair)
       c.s = c.height/figH; c.w = m.canvas[0]*c.s; c.h = m.canvas[1]*c.s; c.scale = 1;
-      c.poses = Object.keys(m.poses); c.kind = 'toon'; c.shadow = shadow;
+      c.poses = Object.keys(m.poses).filter(p => !(TOON_BLOCK[dir] ?? []).includes(p)); c.kind = 'toon'; c.shadow = shadow;
       host.appendChild(shadow); el.className = 'toon'; host.appendChild(el);
       el.style.width = c.w + 'px'; el.style.height = c.h + 'px';
       el.innerHTML = c.poses.map(p => `<img data-pose="${p}" src="assets/toon/${dir}/${p}.png" style="width:${c.w}px;height:${c.h}px;opacity:0">`).join('');
