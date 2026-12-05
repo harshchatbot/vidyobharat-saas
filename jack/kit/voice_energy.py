@@ -13,7 +13,7 @@ Two parts, both used by make.py when episode.json has "voice_style": "energetic"
 
 Needs praat-parselmouth for the PSOLA part; without it, only the EQ/compression/tempo run (ffmpeg).
 
-    python3 jack/kit/voice_energy.py in.wav out.wav [who]     # try it on one line
+    python3 jack/kit/voice_energy.py in.wav out.wav [who] [act]     # try it on one line
 """
 from __future__ import annotations
 
@@ -28,15 +28,50 @@ from typing import Any
 # their natural voices so regional character is kept.
 DEFAULT = {"expand": 1.25, "lift_st": 0.5, "tempo": 1.06, "presence_target": -12.0}
 PER_WHO: dict[str, dict[str, float]] = {
-    "bit": {"expand": 1.3, "lift_st": 0.7, "tempo": 1.06},
+    # Bit tempo 1.06 -> 1.0 (user 5 Dec 2026: "bit is talking very fast, slow down slightly")
+    "bit": {"expand": 1.3, "lift_st": 0.7, "tempo": 1.0},
     "harsh": {"expand": 1.3, "lift_st": 0.5, "tempo": 1.05},
     "anu": {"expand": 1.25, "lift_st": 0.4, "tempo": 1.05},
     "panditji": {"expand": 1.15, "lift_st": 0.0, "tempo": 1.03},
 }
 
 
-def settings(who: str) -> dict[str, float]:
-    return {**DEFAULT, **PER_WHO.get(who, {})}
+# Acting styles per line ("act" in episode.json; user approved 5 Dec 2026 after the reference-reel review).
+# The reference reel's leads speak at 190-250 Hz in a heated argument while our Harsh sat at 98 Hz and every
+# character used the same friendly presenter tone. lift_st is added to the character's own lift (register up = the
+# worked-up voice), expand/tempo replace the character's values, pause scales the comma/!/? breaths (rants run
+# without breaths; "..." keeps its full pause for the punchline), pace multiplies the Sarvam pace, gain_db is the
+# level after compression, persona = use the character's Sarvam v4 "social" voice if it has one (make.PERSONA),
+# pick = "lively" (liveliest clear take) or "clear" (best Whisper match).
+ACTS: dict[str, dict[str, Any]] = {
+    "angry": {"lift_st": 2.5, "expand": 1.35, "tempo": 1.08, "pause": .35, "pace": 1.1, "gain_db": 1.5,
+              "persona": True, "pick": "lively"},
+    "excited": {"lift_st": 2.0, "expand": 1.4, "tempo": 1.07, "pause": .45, "pace": 1.08, "gain_db": 1.0,
+                "persona": True, "pick": "lively"},
+    "sarcastic": {"lift_st": 1.0, "expand": 1.5, "tempo": .98, "pause": .8, "pace": .96, "gain_db": 0.0,
+                  "persona": True, "pick": "lively"},
+    "scared": {"lift_st": 1.5, "expand": 1.2, "tempo": 1.08, "pause": .5, "pace": 1.08, "gain_db": 0.0,
+               "persona": False, "pick": "lively"},
+    "timid": {"lift_st": 0.3, "expand": 1.05, "tempo": .97, "pause": 1.0, "pace": .95, "gain_db": -2.5,
+              "persona": False, "pick": "clear"},
+    "calm": {"lift_st": 0.0, "expand": 1.1, "tempo": 1.0, "pause": 1.0, "pace": 1.0, "gain_db": -1.0,
+             "persona": False, "pick": "clear"},
+}
+HEATED = {a for a, v in ACTS.items() if v["persona"]}
+# Speed ceilings (post-processing tempo and Sarvam pace x act pace): acting styles may slow these characters down
+# but never speed them past this. Bit read too fast on 5 Dec 2026.
+SPEED_CAP: dict[str, float] = {"bit": 1.0}
+
+
+def settings(who: str, act: str | None = None) -> dict[str, float]:
+    s = {**DEFAULT, **PER_WHO.get(who, {})}
+    a = ACTS.get(act or "")
+    if a:
+        s = {**s, "expand": a["expand"], "tempo": s["tempo"]*a["tempo"], "lift_st": s["lift_st"] + a["lift_st"],
+             "gain_db": a["gain_db"]}
+    if who in SPEED_CAP:
+        s["tempo"] = min(s["tempo"], SPEED_CAP[who])
+    return s
 
 
 def band_rel_db(a: Any, sr: int, lo: float, hi: float) -> float:
@@ -101,12 +136,14 @@ def _psola(a: Any, sr: int, expand: float, lift_st: float, tempo: float) -> Any:
     return call(man, "Get resynthesis (overlap-add)").values[0].astype("float32")
 
 
-def energize(a: Any, sr: int, who: str = "", strength: float = 1.0) -> Any:
+def energize(a: Any, sr: int, who: str = "", strength: float = 1.0, act: str | None = None) -> Any:
     """Return an energized copy of mono float audio `a` (same sample rate). strength 0..1 scales the contour,
-    lift and tempo changes (make.py retries at .5 when Whisper reads the polished take worse)."""
+    lift and tempo changes (make.py retries at .5 when Whisper reads the polished take worse). `act` is the line's
+    acting style (ACTS)."""
     import numpy as np
     import soundfile as sf
-    s = settings(who)
+    s = settings(who, act)
+    gain = float(s.get("gain_db", 0.0))
     s = {**s, "expand": 1 + (s["expand"] - 1)*strength, "lift_st": s["lift_st"]*strength,
          "tempo": 1 + (s["tempo"] - 1)*strength}
     tempo_left = s["tempo"]
@@ -119,7 +156,9 @@ def energize(a: Any, sr: int, who: str = "", strength: float = 1.0) -> Any:
     chain = (f"highpass=f=90,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=2600:t=q:w=0.9:g={boost:.1f},"
              f"equalizer=f=5000:t=q:w=1:g={min(4.0, boost/2 + 1.5):.1f},"
              + (f"atempo={tempo_left:.3f}," if abs(tempo_left - 1) > 1e-3 else "")
-             + "acompressor=threshold=-24dB:ratio=4:attack=3:release=60:makeup=3,alimiter=limit=0.9:level=false")
+             + "acompressor=threshold=-24dB:ratio=4:attack=3:release=60:makeup=3,"
+             + (f"volume={gain*strength if gain > 0 else gain:.1f}dB," if gain else "")
+             + "alimiter=limit=0.9:level=false")
     with tempfile.TemporaryDirectory() as td:
         src, dst = Path(td)/"in.wav", Path(td)/"out.wav"
         sf.write(src, y, sr)
@@ -134,8 +173,9 @@ if __name__ == "__main__":
     x, rate = sf.read(sys.argv[1], dtype="float32")
     x = x.mean(1) if x.ndim > 1 else x
     who = sys.argv[3] if len(sys.argv) > 3 else ""
+    act = sys.argv[4] if len(sys.argv) > 4 else None     # e.g. angry, excited, sarcastic (ACTS)
     print("energy before", energy_score(x, rate))
-    z = energize(x, rate, who)
+    z = energize(x, rate, who, act=act)
     print("energy after ", energy_score(z, rate))
     sf.write(sys.argv[2], z, rate)
 
@@ -168,12 +208,14 @@ def _breaks(text: str) -> list[tuple[float, str]]:
     return out
 
 
-def natural_pauses(a: Any, sr: int, text: str, max_other: float = .14) -> Any:
+def natural_pauses(a: Any, sr: int, text: str, max_other: float = .14, scale: float = 1.0) -> Any:
     """Give a whole-line take real breath at its commas, '!' and '?' (TTS tends to run straight through them).
 
     Finds the quiet dips inside the take (20 ms RMS), matches each punctuation mark of `text` to the dip nearest its
     expected position (by share of spoken characters), sets that dip to the mark's pause length (PAUSE), and
     shortens every other dip to `max_other` s so words inside a phrase stay joined.
+    `scale` < 1 shortens the comma/!/? breaths for heated acting (a rant runs on; reference reel: 1.4 pauses over
+    .25 s per minute vs our 5.9); "..." always keeps its full pause, that is the beat before a punchline.
     """
     import numpy as np
     hop = int(sr*.01)
@@ -220,14 +262,14 @@ def natural_pauses(a: Any, sr: int, text: str, max_other: float = .14) -> Any:
                 best = len(dips) - 1
         if best is not None:
             used.add(best)
-            want[best] = PAUSE.get(mark, .2)
+            want[best] = PAUSE.get(mark, .2)*(1.0 if mark == "…" else scale)
     pieces, cur = [], 0
     for k, (s, e) in sorted(enumerate(dips), key=lambda x: x[1][0]):
         s0, e0 = s*hop, e*hop
         pieces.append(a[cur:s0])
         have = (e - s)*.01
         goal = want.get(k, min(have, max_other))
-        if k in want:
+        if k in want and scale >= 1:
             goal = max(goal, min(have, goal + .1))       # never shorter than the mark's pause
         mid = a[s0:e0]
         need = int(goal*sr)

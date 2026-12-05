@@ -4,7 +4,7 @@ export default {
   mount(el, p, api) {
     el.innerHTML = `<div class="abs" style="inset:0;background:linear-gradient(90deg,#2a0f2e 50%,#0f2a2a 50%)"></div>
       <div class="abs" style="left:536px;top:200px;width:8px;height:1300px;background:#fff3"></div>
-      <div class="abs" style="left:470px;top:250px;width:140px;height:140px;border-radius:50%;background:#ffd166;color:#1b1430;font:900 60px/140px Inter;text-align:center;z-index:2">VS</div>`;
+      <div class="abs" style="left:470px;top:${250 + (api.TAG_SHIFT ?? 0)}px;width:140px;height:140px;border-radius:50%;background:#ffd166;color:#1b1430;font:900 60px/140px Inter;text-align:center;z-index:2">VS</div>`;
     const cols = ['left', 'right'].map((side, ci) => {
       const c = p[side] ?? {}, x = ci ? 560 : 20, col = c.color ?? (ci ? '#5ff2d8' : '#ff8fc7');
       const head = document.createElement('div'); head.className = 'abs';

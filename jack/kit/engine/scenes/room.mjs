@@ -2,6 +2,8 @@
 //   palette: warm | cool | night     window: true (sky through the window)
 //   props: [{id, x, y, w, at, pack}]  real-world-v1 (default) or neon (pack:'neon') assets
 //   screen: {icon, text, at}          a TV/laptop screen glow with an icon + text
+//   furniture: sofa (default) | bed   bed = bedroom (headboard, pillows, blanket) for "late night in bed" moments.
+//   (The toon cast has no sitting pose yet, so characters stand beside the bed; pair with palette night / night_at.)
 const PAL = { warm: ['#f6d7b0', '#e9b98a', '#a0603c'], cool: ['#cfe0f2', '#a9c2df', '#5a6b8a'], night: ['#3a3557', '#2a2742', '#1d1a2e'] };
 export default {
   mount(el, p, api) {
@@ -15,8 +17,15 @@ export default {
         <div class="abs" style="left:150px;top:0;width:12px;height:100%;background:#fff8ee"></div></div>` : ''}
       <div class="abs" style="left:80px;top:420px;width:180px;height:230px;border:10px solid #7a4a2c;background:#ffd166;border-radius:6px">
         <div class="abs" style="inset:22px;border-radius:50%;background:radial-gradient(circle,#ff8a5c,#c94f7c)"></div></div>
+      ${p.furniture === 'bed' ? `
+      <div class="abs" style="left:40px;top:760px;width:560px;height:330px;border-radius:40px 40px 8px 8px;background:linear-gradient(#8a5a3c,#5e3a24);box-shadow:0 20px 40px #0004"></div>
+      <div class="abs" style="left:20px;top:980px;width:760px;height:200px;border-radius:30px;background:linear-gradient(#fdf6ec,#e8dccb);box-shadow:0 24px 40px #0004"></div>
+      <div class="abs" style="left:70px;top:925px;width:200px;height:90px;border-radius:45px;background:#fff;box-shadow:0 6px 12px #0002"></div>
+      <div class="abs" style="left:290px;top:925px;width:200px;height:90px;border-radius:45px;background:#fff;box-shadow:0 6px 12px #0002"></div>
+      <div class="abs" style="left:240px;top:1000px;width:560px;height:190px;border-radius:40px 20px 20px 40px;background:linear-gradient(135deg,#ef7a5a,#c94f7c);box-shadow:0 10px 20px #0003"></div>
+      <div class="abs" style="left:40px;top:1170px;width:720px;height:70px;border-radius:0 0 20px 20px;background:#5e3a24"></div>` : `
       <div class="abs" style="left:60px;top:960px;width:960px;height:240px;border-radius:60px 60px 20px 20px;background:linear-gradient(#8b5cf6,#5b3aa8);box-shadow:0 20px 40px #0004"></div>
-      <div class="abs" style="left:100px;top:880px;width:880px;height:150px;border-radius:50px;background:linear-gradient(#a78bfa,#7c5bd6)"></div>
+      <div class="abs" style="left:100px;top:880px;width:880px;height:150px;border-radius:50px;background:linear-gradient(#a78bfa,#7c5bd6)"></div>`}
       <div class="props"></div>
       ${p.screen ? `<div class="abs scr" style="left:330px;top:300px;width:420px;height:280px;border-radius:24px;background:#111;border:14px solid #2b2b33;box-shadow:0 0 80px #5ff2d866">
         <img class="s" src="${api.asset('neon', p.screen.icon ?? 'browser')}" style="left:20px;top:30px;width:180px">

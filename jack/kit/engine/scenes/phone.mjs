@@ -1,6 +1,8 @@
 // phone: a big phone with an app screen; items appear one by one. params:
 //   app: chat | search | list | alert     title: header text     bg: css background behind the phone
 //   items: [{text, at, kind: in|out|card|alert|result, icon}]   icon = neon-glass id
+//   dive: {at, dur=1.4}  "going inside the mobile" (old hand-built videos): the camera pushes into the screen, the app
+//         melts into glowing circuit lines and a white flash hands over to the next scene (put a machine/space scene next)
 export default {
   companion: { x: 860, y: 1180 },
   mount(el, p, api) {
@@ -28,10 +30,36 @@ export default {
       y += (it.icon ? 150 : 120) + Math.floor(it.text.length/26)*46 + 24;
       return { d, at: it.at, isOut };
     });
-    return { items, ph: el.querySelector('.ph') };
+    let dive = null;
+    if (p.dive) {
+      const scr = el.querySelector('.scr');
+      const lines = Array.from({ length: 18 }, (_, k) => {
+        const r = x => { const v = Math.sin(x*91.3 + k*47.9)*43758.5; return v - Math.floor(v); };
+        const y = 60 + r(1)*1000, x0 = r(2)*300, x1 = 300 + r(3)*400;
+        return `<path d="M${x0} ${y} H${x1} l60 ${r(4) > .5 ? 60 : -60} H760" stroke="${r(5) > .5 ? '#3ee6ff' : '#9b7bff'}" stroke-width="6"
+          fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" class="cl"/><circle cx="760" cy="${y + (r(4) > .5 ? 60 : -60)}" r="10" fill="#3ee6ff"/>`;
+      }).join('');
+      const circ = document.createElement('div'); circ.className = 'abs';
+      circ.style.cssText = 'inset:0;opacity:0;background:radial-gradient(circle at 50% 50%,#10224a,#060a1c)';
+      circ.innerHTML = `<svg viewBox="0 0 732 1132" preserveAspectRatio="none" style="width:100%;height:100%;filter:drop-shadow(0 0 10px #3ee6ff)">${lines}</svg>`;
+      scr.appendChild(circ);
+      const flash = document.createElement('div'); flash.className = 'abs';
+      flash.style.cssText = 'inset:0;background:#fff;opacity:0;pointer-events:none'; el.appendChild(flash);
+      dive = { circ, flash, paths: [...circ.querySelectorAll('.cl')], at: p.dive.at, dur: p.dive.dur ?? 1.4 };
+    }
+    return { items, ph: el.querySelector('.ph'), dive };
   },
   draw(t, w, st, api) {
-    st.ph.style.transform = `translateY(${(1 - api.ease.out(api.clamp(w.local/.5)))*120}px)`;
+    let k = 1;
+    if (st.dive) {
+      const u = api.clamp((t - api.T(st.dive.at))/st.dive.dur);
+      k = 1 + 5*api.ease.inOut(u)**2;                       // slow start, then rushes into the screen
+      st.dive.circ.style.opacity = api.clamp(u*2.5);
+      st.dive.paths.forEach((pa, i) => { pa.style.strokeDashoffset = 1 - api.clamp(u*2 - i*.03); });
+      st.dive.flash.style.opacity = api.clamp((u - .75)*4);
+    }
+    st.ph.style.transformOrigin = '390px 590px';
+    st.ph.style.transform = `translateY(${(1 - api.ease.out(api.clamp(w.local/.5)))*120}px) scale(${k})`;
     for (const it of st.items) {
       const u = it.at ? api.pop(t, it.at, .35) : 1;
       it.d.style.opacity = api.clamp(u*1.5); it.d.style.transform = `translateX(${(1 - u)*(it.isOut ? 80 : -80)}px) scale(${.9 + .1*u})`;

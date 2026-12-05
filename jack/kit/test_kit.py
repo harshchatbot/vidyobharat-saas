@@ -59,6 +59,7 @@ def test_clone_voice_needs_devanagari_and_refs_exist() -> None:
     ep = json.loads(EX.read_text())
     h01 = next(ln for ln in ep["lines"] if ln["id"] == "h01")
     del h01["voice_clone"]                      # voice text has Latin "scan"
+    ep["clone_voices"] = True                   # clones are opt-in since 5 Dec 2026
     assert any("cloned voice needs all-Devanagari" in p for p in make.validate(ep))
     ep["clone_voices"] = False                  # opt-out = Sarvam for everyone, no rule
     assert make.validate(ep) == []
@@ -90,14 +91,14 @@ def test_energize_keeps_length_and_scores() -> None:
     f0 = 140 + 30*np.sin(2*np.pi*1.5*t)                          # a gliding "voice"
     a = (.3*np.sin(2*np.pi*np.cumsum(f0)/sr)*(.6 + .4*np.sin(2*np.pi*4*t))).astype("float32")
     y = voice_energy.energize(a, sr, "bit")
-    assert abs(len(y)/len(a) - 1/1.06) < .05 and np.abs(y).max() <= 1.0
+    assert abs(len(y)/len(a) - 1/voice_energy.settings("bit")["tempo"]) < .05 and np.abs(y).max() <= 1.0
     assert voice_energy.energy_score(y, sr) > 0
 
 
 def test_voice_override() -> None:
     ep = {"voices": {"bit": {"speaker": "aayan_hi_conversational", "model": "bulbul:v4-flash"}}}
     v = make.voice_for("bit", ep)
-    assert v["speaker"] == "aayan_hi_conversational" and v["model"] == "bulbul:v4-flash" and v["pace"] == 1.1
+    assert v["speaker"] == "aayan_hi_conversational" and v["model"] == "bulbul:v4-flash" and v["pace"] == make.LOCKED["bit"]["pace"]
 
 
 def test_spoken_warnings() -> None:
@@ -115,3 +116,75 @@ def test_natural_pauses_opens_comma_gap() -> None:
     a = np.concatenate([tone(.8), np.zeros(int(.04*sr), np.float32), tone(.8)])   # "word word" with a tiny dip
     y = voice_energy.natural_pauses(a, sr, "अरे यार, देखो तो")
     assert len(y) - len(a) > int(.1*sr)                 # the comma got a real breath
+
+
+def test_acts_validate_and_persona_swap() -> None:
+    ep = json.loads(EX.read_text())
+    ep["lines"][0]["act"] = "furious"
+    ep["lines"][1]["shot"] = "nobody"
+    ep["topic_tag"] = "this tag is far too long to read on a phone"
+    probs = " | ".join(make.validate(ep))
+    assert "unknown act 'furious'" in probs and "shot must be" in probs and "topic_tag" in probs
+    # a heated line switches that character (all their lines) to the v4 social persona; calm lines don't
+    ep = {"lines": [{"id": "s1", "who": "sallu", "act": "angry"}, {"id": "p1", "who": "panditji", "act": "calm"}]}
+    assert make.voice_for("sallu", ep) == {**make.voice_for("sallu"), "speaker": "shubh_hi_stories_dramatic",
+                                           "model": "bulbul:v4-flash"}
+    assert make.voice_for("panditji", ep)["speaker"] == "ratan"
+    assert make.voice_for("sallu", {**ep, "personas": False})["speaker"] == "shubh"
+    assert make.voice_for("bit", ep)["speaker"] == "aayan"            # no persona for aayan: unchanged
+
+
+def test_heated_gap_and_hook_warnings() -> None:
+    prev = {"who": "harsh", "caption": "Kya!", "act": "angry"}
+    assert make.default_gap(prev, {"who": "sallu", "act": "sarcastic"}) < make.default_gap(prev, {"who": "sallu"})
+    w = " | ".join(make.hook_warnings({"lines": [{"id": "a"}]}))
+    assert "topic_tag" in w and "act" in w
+    good = {"topic_tag": "Bug ❌ Feature ✅",
+            "lines": [{"id": "a", "who": "harsh", "act": "angry"}, {"id": "b", "who": "sallu"}, {"id": "c", "who": "bit"}],
+            "scenes": [{"type": "street"}, {"type": "set", "params": {"place": "shop"}}]}
+    assert make.hook_warnings(good) == []
+    one_place = {**good, "scenes": [{"type": "set", "params": {"place": "shop"}}, {"type": "machine"},
+                                    {"type": "set", "params": {"place": "shop"}}]}
+    two_people = {**good, "lines": good["lines"][:1] + good["lines"][2:]}
+    assert "one place" in " ".join(make.hook_warnings(one_place))
+    assert "speaking characters" in " ".join(make.hook_warnings(two_people))
+
+
+def test_sarvam_is_the_default_voice() -> None:
+    assert make.CLONE_DEFAULT is False
+    ep = {"lines": [{"id": "h1", "who": "harsh", "caption": "x", "voice": "Hello UPI"}], "scenes": [{"type": "set"}]}
+    assert not any("voice_clone" in p for p in make.validate(ep))     # no Devanagari clone text needed any more
+
+
+def test_heated_act_keeps_only_the_ellipsis_pause_and_lifts_register() -> None:
+    import numpy as np
+    import voice_energy
+    sr = 24000
+    tone = lambda s: (.3*np.sin(2*np.pi*150*np.arange(int(s*sr))/sr)).astype("float32")  # noqa: E731
+    a = np.concatenate([tone(.8), np.zeros(int(.04*sr), np.float32), tone(.8)])
+    calm = voice_energy.natural_pauses(a, sr, "अरे यार, देखो तो")
+    rant = voice_energy.natural_pauses(a, sr, "अरे यार, देखो तो", scale=voice_energy.ACTS["angry"]["pause"])
+    beat = voice_energy.natural_pauses(a, sr, "अरे यार... देखो तो", scale=voice_energy.ACTS["angry"]["pause"])
+    assert len(rant) < len(calm) < len(beat) + 1                      # rant breath is short, "..." keeps its pause
+    assert voice_energy.settings("harsh", "angry")["lift_st"] > voice_energy.settings("harsh")["lift_st"] + 2
+
+
+def test_clone_ref_uses_act_clip_when_recorded(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(make, "JACK", tmp_path)
+    ln = {"id": "h1", "who": "harsh", "act": "angry"}
+    assert make.clone_ref(ln) == make.CLONE["harsh"]
+    d = tmp_path / "voice/harsh-acts"
+    d.mkdir(parents=True)
+    (d / "angry.wav").write_bytes(b"x")
+    (d / "angry.txt").write_text("गुस्सा")
+    assert make.clone_ref(ln) == ("voice/harsh-acts/angry.wav", "voice/harsh-acts/angry.txt")
+
+
+def test_bit_is_never_sped_up_and_old_effect_scenes_exist() -> None:
+    import voice_energy
+    assert voice_energy.settings("bit", "excited")["tempo"] <= 1.0       # user 5 Dec: Bit too fast
+    assert make.LOCKED["bit"]["pace"] <= 1.0
+    ep = json.loads((Path(__file__).parent / "examples/gps-offline-skit/episode.json").read_text())
+    assert make.validate(ep) == []
+    assert {"space", "phone"} <= {s["type"] for s in ep["scenes"]}
+    assert "gps_satellite" in make.ws_ids()

@@ -89,3 +89,20 @@ def test_brief_carries_learnings(tmp_path, monkeypatch, capsys) -> None:  # type
     brief = json.loads(capsys.readouterr().out)
     assert "panic beats tool" in brief["learnings"] and brief["learnings_file"].endswith("learnings.md")
     assert brief["recent_posts"] == "stats unavailable: test"
+
+
+def test_side_cast_due_every_second_video(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(autopilot, "HOME", tmp_path)
+
+    def run(name: str, who: list[str]) -> str:
+        d = tmp_path / "runs" / name
+        d.mkdir(parents=True)
+        (d / "episode.json").write_text(json.dumps({"lines": [{"who": w} for w in who], "scenes": []}))
+        return f"/elsewhere/runs/{name}"      # history paths can point at another mount; falls back to HOME/runs
+
+    items = [{"date": "2026-12-01", "status": "queued", "run": run("a", ["harsh", "sallu"])},
+             {"date": "2026-12-02", "status": "queued", "run": run("b", ["harsh", "anu", "bit"])}]
+    plan = autopilot.side_cast_plan(items)
+    assert plan["side_cast_due"] is True and plan["used_recently"] == ["sallu"]
+    items.append({"date": "2026-12-03", "status": "posted", "run": run("c", ["harsh", "patelsir"])})
+    assert autopilot.side_cast_plan(items)["side_cast_due"] is False
