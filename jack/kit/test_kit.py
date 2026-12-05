@@ -115,3 +115,51 @@ def test_natural_pauses_opens_comma_gap() -> None:
     a = np.concatenate([tone(.8), np.zeros(int(.04*sr), np.float32), tone(.8)])   # "word word" with a tiny dip
     y = voice_energy.natural_pauses(a, sr, "अरे यार, देखो तो")
     assert len(y) - len(a) > int(.1*sr)                 # the comma got a real breath
+
+
+def test_acts_validate_and_persona_swap() -> None:
+    ep = json.loads(EX.read_text())
+    ep["lines"][0]["act"] = "furious"
+    ep["lines"][1]["shot"] = "nobody"
+    ep["topic_tag"] = "this tag is far too long to read on a phone"
+    probs = " | ".join(make.validate(ep))
+    assert "unknown act 'furious'" in probs and "shot must be" in probs and "topic_tag" in probs
+    # a heated line switches that character (all their lines) to the v4 social persona; calm lines don't
+    ep = {"lines": [{"id": "s1", "who": "sallu", "act": "angry"}, {"id": "p1", "who": "panditji", "act": "calm"}]}
+    assert make.voice_for("sallu", ep) == {**make.voice_for("sallu"), "speaker": "shubh_hi_stories_dramatic",
+                                           "model": "bulbul:v4-flash"}
+    assert make.voice_for("panditji", ep)["speaker"] == "ratan"
+    assert make.voice_for("sallu", {**ep, "personas": False})["speaker"] == "shubh"
+    assert make.voice_for("bit", ep)["speaker"] == "aayan"            # no persona for aayan: unchanged
+
+
+def test_heated_gap_and_hook_warnings() -> None:
+    prev = {"who": "harsh", "caption": "Kya!", "act": "angry"}
+    assert make.default_gap(prev, {"who": "sallu", "act": "sarcastic"}) < make.default_gap(prev, {"who": "sallu"})
+    w = " | ".join(make.hook_warnings({"lines": [{"id": "a"}]}))
+    assert "topic_tag" in w and "act" in w
+    assert make.hook_warnings({"topic_tag": "Bug ❌ Feature ✅", "lines": [{"id": "a", "act": "angry"}]}) == []
+
+
+def test_heated_act_keeps_only_the_ellipsis_pause_and_lifts_register() -> None:
+    import numpy as np
+    import voice_energy
+    sr = 24000
+    tone = lambda s: (.3*np.sin(2*np.pi*150*np.arange(int(s*sr))/sr)).astype("float32")  # noqa: E731
+    a = np.concatenate([tone(.8), np.zeros(int(.04*sr), np.float32), tone(.8)])
+    calm = voice_energy.natural_pauses(a, sr, "अरे यार, देखो तो")
+    rant = voice_energy.natural_pauses(a, sr, "अरे यार, देखो तो", scale=voice_energy.ACTS["angry"]["pause"])
+    beat = voice_energy.natural_pauses(a, sr, "अरे यार... देखो तो", scale=voice_energy.ACTS["angry"]["pause"])
+    assert len(rant) < len(calm) < len(beat) + 1                      # rant breath is short, "..." keeps its pause
+    assert voice_energy.settings("harsh", "angry")["lift_st"] > voice_energy.settings("harsh")["lift_st"] + 2
+
+
+def test_clone_ref_uses_act_clip_when_recorded(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(make, "JACK", tmp_path)
+    ln = {"id": "h1", "who": "harsh", "act": "angry"}
+    assert make.clone_ref(ln) == make.CLONE["harsh"]
+    d = tmp_path / "voice/harsh-acts"
+    d.mkdir(parents=True)
+    (d / "angry.wav").write_bytes(b"x")
+    (d / "angry.txt").write_text("गुस्सा")
+    assert make.clone_ref(ln) == ("voice/harsh-acts/angry.wav", "voice/harsh-acts/angry.txt")

@@ -152,7 +152,10 @@ const MODULES = {};
 const types = [...new Set(EP.scenes.map(s => s.type))];
 await Promise.all(types.map(async ty => { MODULES[ty] = (await import(`./scenes/${ty}.mjs`)).default; }));
 
-const api = { T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast };
+// With a pinned topic tag (y 204-270), info scenes move their top heading down by TAG_SHIFT (machine, steps, versus).
+const TAG_SHIFT = EP.topic_tag ? 70 : 0;
+const PEOPLE_SCENES = new Set(['set', 'room', 'street']);   // the teaser shows only here; info scenes have headings
+const api = { T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast, TAG_SHIFT };
 const root = document.getElementById('scenes');
 const scenes = EP.scenes.map((sc, i) => {
   const el = document.createElement('div'); el.className = 'scene'; el.style.zIndex = i + 1;
@@ -162,7 +165,44 @@ const scenes = EP.scenes.map((sc, i) => {
   return { sc, el, cam, t0, st };
 });
 for (const s of scenes) s.st.cast = await mountCast(s.cam, s.sc.cast);
+
 scenes.forEach((s, i) => { s.t1 = i + 1 < scenes.length ? scenes[i + 1].t0 : D; });
+
+// ------------------------------------------------------------------ shots (sitcom framings inside a set scene)
+// Reference-reel review (5 Dec 2026): one room, three framings (wide, speaker close-up, listener reaction close-up),
+// hard cuts every 3-6 s; the comedy lands on the listener's face. Default for `set` scenes with 2+ people on stage.
+const HEATED_REACT = new Set(['shocked', 'scared', 'laugh', 'angry', 'worried', 'panic', 'sad', 'love', 'wink', 'grin']);
+const CLOSE = 1.5;
+function buildShots(s) {
+  const humans = s.st.cast.filter(c => c.kind === 'toon' || c.kind === 'rig');
+  const mode = s.sc.params?.shots ?? (s.sc.type === 'set' && humans.length >= 2 ? 'auto' : false);
+  if (!mode) return null;
+  if (Array.isArray(mode)) return mode.map(x => ({ t: T(x.at), frame: x.frame ?? 'wide' })).sort((a, b) => a.t - b.t);
+  const out = [{ t: s.t0, frame: 'wide' }];
+  const lines = TL.lines.filter(l => l.start >= s.t0 - .05 && l.start < s.t1);
+  lines.forEach((l, i) => {
+    const onStage = humans.find(c => c.id === l.who);
+    let frame = l.shot && l.shot !== 'auto' ? l.shot
+      : (i === 0 || !onStage || i % 4 === 3 ? 'wide' : l.who);   // establish, then the speaker; re-establish every 4th line
+    out.push({ t: l.start - .08, frame });
+    const r = Object.entries(l.react ?? {}).find(([id, m]) => HEATED_REACT.has(m) && humans.some(c => c.id === id));
+    if (r && !l.shot && l.end - l.start > 1.2) out.push({ t: l.start + (l.end - l.start)*.55, frame: r[0] });  // reaction cutaway
+  });
+  return out;
+}
+for (const s of scenes) s.shots = buildShots(s);
+function shotTransform(s, t, u) {
+  let cur = s.shots[0];
+  for (const x of s.shots) if (x.t <= t) cur = x;
+  const c = cur.frame !== 'wide' && s.st.cast.find(k => k.id === cur.frame);
+  const push = 1 + .025*clamp((t - cur.t)/3);          // tiny drift inside a shot so it never looks frozen
+  if (!c) return { k: (s.sc.zoom ?? 1)*push, tx: 0, ty: 0 };
+  const k = CLOSE*push, h = c.kind === 'toon' ? c.height : 460*c.scale;
+  const fx = c.x, fy = c.y - h*.62, ox = 540, oy = 900;    // frame the face + hands at (540, 760)
+  const tx = clamp(540 - ox - (fx - ox)*k, 1080 - ox - (1080 - ox)*k, ox*k - ox);
+  const ty = clamp(760 - oy - (fy - oy)*k, 1920 - oy - (1920 - oy)*k, oy*k - oy);
+  return { k, tx, ty };
+}
 
 const XF = .35;
 function transition(s, t) {
@@ -178,6 +218,7 @@ function camera(s, t) {
   const u = clamp((t - s.t0)/Math.max(.1, s.t1 - s.t0)), kind = s.sc.camera ?? 'push';
   const line = lineAt(t), shake = line?.shake && t < line.start + .4 ? Math.sin(t*90)*10*(1 - (t - line.start)/.4) : 0;
   const z = s.sc.zoom ?? 1;
+  if (s.shots) { const f = shotTransform(s, t, u); return `translate(${f.tx + shake}px, ${f.ty}px) scale(${f.k})`; }
   if (kind === 'push') return `translateX(${shake}px) scale(${z*(1 + .06*u)})`;
   if (kind === 'pull') return `translateX(${shake}px) scale(${z*(1.08 - .06*u)})`;
   if (kind === 'drift') return `translateX(${shake + 30*Math.sin(u*Math.PI) - 15}px) scale(${z*1.04})`;
@@ -186,6 +227,9 @@ function camera(s, t) {
 
 // companion Bit: pops in a corner when Bit talks in a scene without Bit on stage
 const compEl = document.getElementById('companion'); const comp = mountBitSafe(compEl);
+const tagEl = document.getElementById('tag'), teaseEl = document.getElementById('tease');
+tagEl.textContent = EP.topic_tag ?? ''; teaseEl.textContent = EP.teaser ?? '';
+const teaseUntil = EP.teaser_until !== undefined ? T(EP.teaser_until) : null;
 const capEl = document.getElementById('cap'), whoEl = document.getElementById('who'), flashEl = document.getElementById('flash');
 let capFor = null;
 
@@ -238,6 +282,11 @@ function draw(t) {
   compEl.style.left = spot.x + 'px'; compEl.style.top = spot.y + 'px';
   compEl.style.opacity = vis; compEl.style.transform = `translateY(${(1 - vis)*-60 + Math.sin(t*3)*8}px) scale(${.9 + .1*vis})`;
   poseBit(comp, t, { mood: want ? (l.mood ?? 'smile') : 'smile', talk: env('bit', t) });
+  // pinned topic tag + teaser: on from frame 0 (works muted), off for the endcard
+  const end = active?.sc.type === 'endcard' ? clamp((t - active.t0)/.3) : 0;
+  tagEl.style.opacity = 1 - end;
+  const people = active && PEOPLE_SCENES.has(active.sc.type) ? clamp((t - active.t0)/.25) : 0;
+  teaseEl.style.opacity = people*(1 - end)*(teaseUntil === null ? 1 : 1 - clamp((t - teaseUntil)/.3));
   caption(t);
 }
 

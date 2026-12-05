@@ -2,6 +2,9 @@
 // in the style of the toon-cast test (2026-11-29). params:
 //   place: tapri | home | office | street      board: text on the sharp sign (e.g. "CHAI ₹20 · BUN MASKA ₹30")
 //   pov: "POV: ..." top bar text (hook scenes)  steam: true (tapri kettle steam)
+//   shots: "auto" (default when 2+ people are on stage) | false | [{at, frame: "wide" | cast id}]
+//     camera framings like a sitcom: wide, speaker close-up, listener reaction close-up (cuts, no camera moves).
+//     Lines can force one with "shot": "wide" | cast id. Engine: shotFor() in engine.mjs.
 import { uniquifyIds } from '../util.mjs';
 // Put the people being talked to in the scene cast: whoever speaks or is spoken to must be on screen.
 const BLUR = '<filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>';
@@ -58,15 +61,20 @@ const PLACES = {
 };
 export default {
   companion: { x: 840, y: 260 },
-  mount(el, p) {
+  mount(el, p, api) {
     const place = PLACES[p.place ?? 'tapri'] ?? PLACES.tapri;
     el.innerHTML = `<svg class="abs bg" viewBox="0 0 1080 1920" style="left:-60px;top:-60px;width:1200px;height:2040px"><defs>${BLUR}</defs>${place}</svg>
       ${p.board ? `<div class="abs board" style="left:50%;top:${p.place === 'tapri' ? 520 : 300}px;transform:translateX(-50%) rotate(-2deg);padding:14px 30px;border-radius:14px;
         background:#1f3b2c;border:6px solid #c9a46a;color:#fff7d6;font:900 46px/1.1 Inter;white-space:nowrap;box-shadow:0 10px 0 #0004">${p.board}</div>` : ''}
       ${p.steam !== false && (p.place ?? 'tapri') === 'tapri' ? '<div class="steam"></div>' : ''}
       <div class="abs" style="inset:0;background:radial-gradient(circle at 50% 55%,#0000 55%,#0005)"></div>
-      ${p.pov ? `<div class="abs pov" style="left:0;right:0;top:0;height:250px;background:#24272c"></div>
-        <div class="abs pov" style="left:40px;top:130px;right:40px;padding:14px 22px;background:#fff;border:6px solid #111;font:800 40px/1.15 Inter;color:#111">${p.pov}</div>` : ''}`;
+      `;
+
+    // POV bar lives outside the camera so speaker close-ups don't zoom it; under the pinned topic tag if there is one
+    if (p.pov) el.parentElement.insertAdjacentHTML('beforeend', api.EP.topic_tag
+      ? `<div class="abs pov" style="left:40px;top:330px;right:40px;padding:12px 20px;background:#fffe;border:5px solid #111;border-radius:14px;font:800 38px/1.15 Inter;color:#111;text-align:center;z-index:2">${p.pov}</div>`
+      : `<div class="abs pov" style="left:0;right:0;top:0;height:250px;background:#24272c;z-index:2"></div>
+        <div class="abs pov" style="left:40px;top:130px;right:40px;padding:14px 22px;background:#fff;border:6px solid #111;font:800 40px/1.15 Inter;color:#111;z-index:2">${p.pov}</div>`);
     uniquifyIds(el.querySelector('.bg'));   // each set copy keeps its own gradients/filters
     const steam = el.querySelector('.steam');
     const puffs = steam ? [0, 1, 2, 3].map(i => { const d = document.createElement('div'); d.className = 'abs';

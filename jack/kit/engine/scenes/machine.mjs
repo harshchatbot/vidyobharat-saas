@@ -11,7 +11,7 @@ export default {
     el.innerHTML = `<canvas width="1080" height="1920" class="abs" style="inset:0;background:#05070f"></canvas>
       <svg class="abs links" viewBox="0 0 1080 1920" style="inset:0;width:1080px;height:1920px"></svg>
       <div class="nodes"></div>
-      ${p.title ? `<div class="abs chip ttlc" style="left:50%;top:240px;transform:translateX(-50%);border-color:#5ff2d8">${p.title.text}</div>` : ''}`;
+      ${p.title ? `<div class="abs chip ttlc" style="left:50%;top:${240 + (api.TAG_SHIFT ?? 0)}px;transform:translateX(-50%);border-color:#5ff2d8">${p.title.text}</div>` : ''}`;
     const n = (p.nodes ?? []).length;
     const nodes = (p.nodes ?? []).map((nd, i) => {
       const x = nd.x ?? (n <= 2 ? 300 + i*480 : i % 2 ? 760 : 320), y = nd.y ?? (n <= 2 ? 820 : 470 + i*(780/Math.max(1, n - 1)));

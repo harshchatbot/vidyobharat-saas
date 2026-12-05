@@ -56,6 +56,14 @@ LOCKED = {"harsh": {"speaker": "rehan", "target_language_code": "hi-IN", "pace":
 CLONE = {"harsh": ("voice/harsh-clone-2026-11-27/harsh_reference_8s.wav", "voice/harsh-clone-2026-11-27/harsh_reference_8s.txt"),
          "anu": ("voice/anu-clone-2026-11-27/anu_reference_B_9s.wav", "voice/anu-clone-2026-11-27/anu_reference_B_9s.txt")}
 CLONE_SPEED = 0.8
+# Per-act clone references (user, 5 Dec 2026): the clone copies the mood of its reference clip, and Harsh's is a calm
+# English explainer. Drop e.g. jack/voice/harsh-acts/angry.wav + angry.txt (transcript) to clone that mood.
+CLONE_ACTS_DIR = "voice/{who}-acts"
+# Sarvam bulbul:v4-flash "social" personas of our locked v3 voices. They speak in a raised, Reel-like register
+# (measured 5 Dec 2026: rehan 131 -> 190 Hz, shubh 105 -> 141 Hz) and are used for every line of a character who has
+# a heated acting line (voice_energy.HEATED) in the episode, so the voice stays the same within a video.
+PERSONA = {"rehan": "rehan_hi_social", "ratan": "ratan_hi_social", "suhani": "suhani_hi_social",
+           "shubh": "shubh_hi_stories_dramatic"}
 # User approved the energetic style for every video on 4 Dec 2026 ("classic" in episode.json = the old voice step)
 VOICE_STYLE = "energetic"
 # Spoken-Hindi check (user, 4 Dec 2026: script still sounds read out in places). Bookish word -> what people say.
@@ -71,10 +79,20 @@ SCENE_MOOD = {"set": "play", "street": "tense", "room": "tense", "phone": "tense
               "title": "wonder", "steps": "play", "versus": "play", "tip": "win", "endcard": "win"}
 
 
+sys.path.insert(0, str(KIT))
+from voice_energy import ACTS  # noqa: E402  (jack/kit)
+
+
 class KitError(RuntimeError):
     def __init__(self, key: str, message: str, recoverable: bool, retry_action: str) -> None:
         super().__init__(message)
         self.payload = {"error": key, "message": message, "recoverable": recoverable, "retry_action": retry_action}
+
+
+def heated_chars(ep: dict[str, Any] | None) -> set[str]:
+    """Characters with at least one heated acting line (angry/excited/sarcastic) in the episode."""
+    from voice_energy import HEATED
+    return {ln["who"] for ln in (ep or {}).get("lines", []) if ln.get("act") in HEATED}
 
 
 def voice_for(who: str, ep: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -82,13 +100,18 @@ def voice_for(who: str, ep: dict[str, Any] | None = None) -> dict[str, Any]:
     over = (ep or {}).get("voices", {}).get(who)
     if isinstance(over, dict) and over.get("speaker"):
         return {**LOCKED.get(who, {"target_language_code": "hi-IN", "pace": 1.0, "temperature": 0.7}), **over}
-    if who in LOCKED:
-        return LOCKED[who]
-    for c in CAST["main"] + CAST["side"]:
-        if c["id"] == who and isinstance(c.get("voice"), dict):
-            v = c["voice"]
-            return {k: v[k] for k in ("speaker", "target_language_code", "pace", "temperature", "model") if k in v}
-    raise KitError("unknown_cast", f"no locked voice for '{who}'", False, "use a cast id from cast.json")
+    v: dict[str, Any] | None = dict(LOCKED[who]) if who in LOCKED else None
+    if v is None:
+        for c in CAST["main"] + CAST["side"]:
+            if c["id"] == who and isinstance(c.get("voice"), dict):
+                cv = c["voice"]
+                v = {k: cv[k] for k in ("speaker", "target_language_code", "pace", "temperature", "model") if k in cv}
+                break
+    if v is None:
+        raise KitError("unknown_cast", f"no locked voice for '{who}'", False, "use a cast id from cast.json")
+    if (ep or {}).get("personas", True) and v.get("speaker") in PERSONA and who in heated_chars(ep):
+        v = {**v, "speaker": PERSONA[v["speaker"]], "model": "bulbul:v4-flash"}
+    return v
 
 
 # ------------------------------------------------------------------ validate
@@ -151,6 +174,12 @@ def validate(ep: dict[str, Any]) -> list[str]:
                          f"(English words written in Devanagari, e.g. स्कैन, सेकंड)")
         if len(ln.get("caption", "").split()) > 14:
             probs.append(f"line {ln['id']}: caption over 14 words, split it")
+        if ln.get("act") and ln["act"] not in ACTS:
+            probs.append(f"line {ln['id']}: unknown act '{ln['act']}' (use {', '.join(ACTS)})")
+        if ln.get("shot") and ln["shot"] not in ("wide", "auto") and ln["shot"] not in known:
+            probs.append(f"line {ln['id']}: shot must be wide, auto or a cast id")
+    if ep.get("topic_tag") and len(str(ep["topic_tag"])) > 28:
+        probs.append(f"topic_tag '{ep['topic_tag']}' is over 28 characters; keep it to 2-4 words")
     scenes = ep.get("scenes", [])
     if not scenes:
         probs.append("no scenes")
@@ -188,6 +217,16 @@ def clone_text(ln: dict[str, Any]) -> str:
     return re.sub(r"\s*\.\.\.\s*", ", ", ln.get("voice_clone") or ln.get("voice", "")).strip(", ")
 
 
+def clone_ref(ln: dict[str, Any]) -> tuple[str, str]:
+    """(reference wav, transcript) for a cloned line: the per-act clip when the user recorded one, else the default."""
+    act = ln.get("act")
+    if act:
+        d = CLONE_ACTS_DIR.format(who=ln["who"])
+        if (JACK / d / f"{act}.wav").exists() and (JACK / d / f"{act}.txt").exists():
+            return f"{d}/{act}.wav", f"{d}/{act}.txt"
+    return CLONE[ln["who"]]
+
+
 def f5_python() -> str | None:
     cand = os.environ.get("JACK_F5_PYTHON") or str(Path.home() / "f5env/bin/python")
     return cand if Path(cand).exists() else None
@@ -203,12 +242,13 @@ def clone_takes(vdir: Path, lines: list[dict[str, Any]], takes: int,
         return {}, "IndicF5 venv not found (set JACK_F5_PYTHON or install ~/f5env, see jack/voice/indicf5-handoff.md)"
     jobs, out = [], {}
     for ln in lines:
-        wav, txt = CLONE[ln["who"]]
+        wav, txt = clone_ref(ln)
         paths = [vdir / f".{ln['id']}_clone{k}.wav" for k in range(takes)]
         out[ln["id"]] = paths
+        sp = speed + (.05 if ln.get("act") in ("angry", "excited", "scared") else 0)
         for k, p in enumerate(paths):   # take 2 a touch slower: short lines are the clone's weak spot
             jobs.append({"text": clone_text(ln), "ref_wav": str(JACK / wav), "ref_text": (JACK / txt).read_text().strip(),
-                         "out": str(p), "speed": round(speed - .05*k, 2)})
+                         "out": str(p), "speed": round(sp - .05*k, 2)})
     jf = vdir / ".clone_jobs.json"
     jf.write_text(json.dumps(jobs, ensure_ascii=False))
     r = subprocess.run([py, str(KIT / "clone_tts.py"), str(jf)], capture_output=True, text=True)
@@ -349,30 +389,37 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
         takes = int(ep.get("voice_takes", 3))
         scorer = scorer or (Scorer() if takes > 1 else None)
 
-    def pick(cands: list[tuple[float, Any]]) -> Any:
-        """cands = [(whisper match, audio)]. Classic: best match. Energetic: liveliest take that is clear."""
-        if not energetic:
+    def pick(cands: list[tuple[float, Any]], act: str | None = None) -> Any:
+        """cands = [(whisper match, audio)]. Classic: best match. Energetic: liveliest take that is clear.
+        Calm/timid acting lines take the clearest take (liveliest would fight the act)."""
+        if not energetic or ACTS.get(act or "", {}).get("pick") == "clear":
             return max(cands, key=lambda c: c[0])[1]
         clear = [c for c in cands if c[0] >= .85 or scorer is None or scorer.model is None]
         pool = clear or [max(cands, key=lambda c: c[0])]
         return max(pool, key=lambda c: energy_score(c[1], SR))[1]
 
-    def polish(a: Any, who: str, text: str) -> Any:
-        """Energetic style: energize the chosen take, but never at the cost of clarity."""
+    def polish(a: Any, who: str, text: str, act: str | None = None) -> Any:
+        """Energetic style: energize the chosen take, but never at the cost of clarity. `act` = acting style."""
         if not energetic:
             return a
-        a = natural_pauses(a, SR, text)      # real breath at , ! ? ... instead of one-go reading (user, 4 Dec)
-        y = energize(a, SR, who)
+        scale = float(ACTS.get(act or "", {}).get("pause", 1.0))
+        # real breath at , ! ? ... instead of one-go reading (user, 4 Dec); heated acts keep only the "..." beat
+        a = natural_pauses(a, SR, text, max_other=.14 if scale >= 1 else .1, scale=scale)
+        y = energize(a, SR, who, act=act)
         if scorer is not None and scorer.model is not None:
             base = scorer.score(a, text)
             if scorer.score(y, text) < base - .08:
-                y = energize(a, SR, who, strength=.5)
+                y = energize(a, SR, who, strength=.5, act=act)
                 if scorer.score(y, text) < base - .08:
-                    y = energize(a, SR, who, strength=0)   # EQ + compression only
+                    y = energize(a, SR, who, strength=0, act=act)   # EQ + compression only
         return y
 
     def key_for(ln: dict[str, Any], engine: str) -> dict[str, Any]:
         k = {"voice": ln["voice"], "who": ln["who"], "dummy": dummy, "energy": energy, "engine": engine}
+        if ln.get("act"):
+            k["act"] = ln["act"]
+            if engine == "clone":
+                k["ref"] = clone_ref(ln)[0]
         if energetic:
             k["style"] = "energetic"
             k["speaker"] = voice_for(ln["who"], ep) if engine != "clone" else None
@@ -401,8 +448,8 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
                 a = tighten(trim(a.mean(1) if a.ndim > 1 else a), SR)
                 cands_c.append((scorer.score(a, clone_text(ln)) if scorer else 0.0, a))
                 p.unlink()
-            best_a = pick(cands_c)
-            sf.write(out, polish(best_a, ln["who"], ln.get("voice_clone") or ln["voice"]), SR)
+            best_a = pick(cands_c, ln.get("act"))
+            sf.write(out, polish(best_a, ln["who"], ln.get("voice_clone") or ln["voice"], ln.get("act")), SR)
             meta.write_text(json.dumps(key_for(ln, "clone"), ensure_ascii=False))
             engines[ln["id"]] = {"who": ln["who"], "engine": "clone"}
             print("voiced (clone)", ln["id"], flush=True)
@@ -425,7 +472,8 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
         temps = [1.0, .9, .95, 1.0] if energetic else [.9, .75, 1.0]
         for k, temp in enumerate(temps[:takes]):
             try:
-                raw = sarvam_tts(text, v, temp, v.get("pace", 1.0)*energy*(1 - .02*k))
+                act_pace = float(ACTS.get(ln.get("act") or "", {}).get("pace", 1.0))
+                raw = sarvam_tts(text, v, temp, v.get("pace", 1.0)*energy*act_pace*(1 - .02*k))
                 a, sr = sf.read(io.BytesIO(raw), dtype="float32")
             except KitError:
                 tmp = vdir / f".{ln['id']}_fallback.wav"
@@ -439,8 +487,8 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
             cands.append((s, a))
             if not energetic and (scorer is None or s >= .93):
                 break
-        best_a = pick(cands)
-        sf.write(out, polish(best_a, ln["who"], ln["voice"]), SR)
+        best_a = pick(cands, ln.get("act"))
+        sf.write(out, polish(best_a, ln["who"], ln["voice"], ln.get("act")), SR)
         meta.write_text(json.dumps(key, ensure_ascii=False))
         engines[ln["id"]] = {"who": ln["who"], "engine": "sarvam-fallback" if want_clone else "sarvam",
                              **({"why": clone_problem or "clone take missing"} if want_clone else {})}
@@ -453,6 +501,8 @@ def default_gap(prev: dict[str, Any] | None, ln: dict[str, Any]) -> float:
     if prev is None:
         return .25
     g = .3 if prev["who"] != ln["who"] else .2   # snappy dialogue, no dead air
+    if ln.get("act") in ("angry", "excited", "sarcastic", "scared") and prev.get("act") in ("angry", "excited", "sarcastic", "scared"):
+        g = .12          # heated back-and-forth: the next one jumps in (reference reel has almost no dead air)
     if prev["caption"].rstrip().endswith("?"):
         g += .1
     if ln.get("beat") in ("reveal", "aha", "twist", "scene_change"):
@@ -530,9 +580,19 @@ def spoken_warnings(ep: dict[str, Any]) -> list[str]:
     return out
 
 
+def hook_warnings(ep: dict[str, Any]) -> list[str]:
+    """Reference-reel rules (user approved 5 Dec 2026): pinned topic tag, acted lines, a side character."""
+    out = []
+    if not ep.get("topic_tag"):
+        out.append("no topic_tag: pin a 2-4 word topic title for the whole video (e.g. 'ATM Fail ❌ Paisa Safe ✅')")
+    if not any(ln.get("act") for ln in ep.get("lines", [])):
+        out.append("no line has an 'act': mark the argument/comedy lines angry, excited, sarcastic, scared, timid or calm")
+    return out
+
+
 def pacing_warnings(ep: dict[str, Any], lines: list[dict[str, Any]], dur: float) -> list[str]:
     """Learnings-based pacing checks (see LEARNINGS.md); never block a render."""
-    out = spoken_warnings(ep)
+    out = spoken_warnings(ep) + hook_warnings(ep)
     if dur > TARGET_SECONDS:
         out.append(f"video is {dur:.1f}s; learnings target is 30-{TARGET_SECONDS:.0f}s (viewers leave early), cut a line")
     beats = {ln["id"]: ln.get("beat") for ln in ep.get("lines", [])}

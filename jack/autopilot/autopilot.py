@@ -107,6 +107,34 @@ def load_scorecard() -> tuple[list[dict[str, Any]], str]:
         return [], f"stats unreadable: {exc}"
 
 
+def side_cast_of(run: str) -> list[str] | None:
+    """Side characters who speak or appear in a run's episode.json (None if the run can't be read)."""
+    side = {c["id"] for c in json.loads((REPO / "jack/library/characters/cast/cast.json").read_text())["side"]}
+    for cand in (Path(run), HOME / "runs" / Path(run).name):
+        ep_p = cand / "episode.json"
+        if ep_p.exists():
+            ep = json.loads(ep_p.read_text())
+            ids = {ln.get("who") for ln in ep.get("lines", [])}
+            for sc in ep.get("scenes", []):
+                ids |= {c if isinstance(c, str) else c.get("id") for c in sc.get("cast", []) or []}
+            return sorted(i for i in ids if i in side)
+    return None
+
+
+def side_cast_plan(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """User, 5 Dec 2026: 5 of 6 videos were only Harsh + Anu + Bit. A side character comes in at least every second
+    video, as the person who causes or argues the problem."""
+    done = [h for h in items if h.get("status") in ("queued", "posted") and h.get("run")]
+    last = [(h["date"], side_cast_of(h["run"])) for h in done[-4:]]
+    known = [x for x in last if x[1] is not None]
+    due = not known or not known[-1][1]
+    used = [c for _, cs in known for c in cs or []]
+    return {"side_cast_due": due, "recent_side_cast": last,
+            "rule": "side character every 2nd video (max 2), as the one who causes or argues the problem; "
+                    "rotate, prefer one not used in the last 4 videos" + (" - DUE TODAY" if due else ""),
+            "used_recently": sorted(set(used))}
+
+
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40]
 
@@ -146,6 +174,7 @@ def cmd_brief(a: argparse.Namespace) -> None:
         "learnings_file": lpath,
         "learnings": ltext,   # apply every rule under "In force" (RUNBOOK step 1-2)
         "recent_posts": cards[-7:] or why,
+        "side_cast": side_cast_plan(history()),
         "already_queued_today": [h for h in recent if h.get("date") == day.isoformat() and h.get("status") in ("queued", "posted")],
     }
     print(json.dumps(brief, indent=1, ensure_ascii=False))

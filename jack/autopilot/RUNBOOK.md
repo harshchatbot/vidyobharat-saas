@@ -64,7 +64,24 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   - Use spoken glue: ना, यार, मतलब, तो, बस, अरे, हाँ; questions back to the other character; no full formal sentences.
   - Use "..." only for a real thinking beat (it becomes the longest pause, ~0.45 s).
   - Fix every `WARNING:` from the timeline stage about long stretches, long lines or bookish words before rendering.
-- Max 2 side characters from cast.json, only when the story needs them. One-off characters must be voiced.
+- **Side cast every second video** (user, 5 Dec 2026): `brief` prints `side_cast.side_cast_due`. When due, bring
+  in 1-2 side characters from cast.json as the person who **causes or argues** the problem (Patel Sir on money,
+  Sallu at his tapri, Pandit ji on family/tradition, Aditi in office...), rotating to one not in `used_recently`.
+  Never more than 2. One-off characters must be voiced.
+- **Hook + pinned topic tag** (reference-reel review, user approved 5 Dec 2026):
+  - `"topic_tag"`: 2-4 words pinned at the top for the whole video, readable muted, ideally promising the twist
+    ("ATM Fail ❌ Paisa Safe ✅", "Root Cause Analysis", "Bug ❌ Feature ✅"). Max 28 characters.
+  - `"teaser"`: one small line under it that makes people wait ("last tip = ₹100/day", "end mein twist 🤣");
+    `"teaser_until"` (a time ref) hides it once paid off.
+  - The first spoken line opens **in the middle of the clash** (an accusation, a panic shout), not a set-up.
+- **Acting styles** (`"act"` on lines): angry, excited, sarcastic, scared, timid, calm. Give every argument, panic
+  and comedy line one. Heated acts (angry/excited/sarcastic) raise the voice's register, run without comma breaths
+  (only "..." keeps its pause: put it right before the punch word), and switch that character to their Sarvam v4
+  "social" voice for the whole video where one exists (`make.PERSONA`). Write lines that **answer** the previous one
+  (mock praise, "Waah! Kya joke hai!", a dumb excuse, then the punch) instead of each character stating facts.
+- **Set scenes cut like a sitcom by default** (wide, speaker close-up, listener reaction close-up). Put a strong
+  `react` mood (shocked, laugh, angry...) on punch lines so the cut lands on the listener's face; force a framing
+  with `"shot": "wide"` or a cast id when needed.
 - Every number or "sabse" claim needs a source URL in `sources`. If you cannot source it, cut it.
 - Set `beat` on hook/doubt/question/concept/reveal/aha/tip/cta lines so SFX land on meaning.
 

@@ -34,8 +34,12 @@ Stages are resumable: a voiced line is never re-voiced (delete `composition/voic
   "voice_style": "classic",                // optional: default "energetic" since 4 Dec 2026; "classic" = old voice step
   "voices": {"bit": {"speaker": "aayan_hi_conversational", "model": "bulbul:v4-flash"}},  // optional per-episode voice override (auditions)
   "music_level": 0.07,
+  "topic_tag": "ATM Fail ❌ Paisa Safe ✅",   // pinned 2-4 word topic title, whole video except the endcard (<= 28 chars)
+  "teaser": "last tip = ₹100/day",          // optional small line under it; "teaser_until": "b10" hides it from then
+  "personas": true,                         // default: heated acting lines switch that character to its Sarvam v4 social voice
   "lines": [                                // the script, in order; audio drives all timing
-    {"id": "h01", "who": "harsh", "mood": "grin", "beat": "hook",
+    {"id": "h01", "who": "harsh", "mood": "grin", "beat": "hook", "act": "angry",   // act: acting style (below)
+     "shot": "wide",                       // optional: force a framing in set scenes (wide | cast id)
      "caption": "Roman Hinglish caption", "voice": "देवनागरी voice text, English tech words in Latin",
      "gap": 0.4,                           // optional pause before the line (default by speaker change / beat)
      "sfx": "digital_ping",                // optional: force an SFX at the line start
@@ -76,6 +80,17 @@ settings live in `voice_energy.PER_WHO`. Try one line: `python3 jack/kit/voice_e
 Script tips that matter as much as the DSP: short bursts with "!" and "?", an interjection up front (अरे!, हाहा!,
 देखो!), the punch word last. `"clone_voices": false` in episode.json forces Sarvam for all. When Bit talks in a scene without Bit on stage, Bit pops in as a corner companion.
 
+**Acting styles** (`"act"`, user approved 5 Dec 2026 after the reference-reel review; `voice_energy.ACTS`):
+`angry`, `excited`, `sarcastic`, `scared`, `timid`, `calm`. Each sets the voice register (semitones up, on top of
+the character's own lift), intonation, tempo, how long comma/!/? breaths are (heated acts run on; "..." always keeps
+its full pause as the beat before a punchline), Sarvam pace, level after compression and how the take is picked
+(calm/timid = clearest, the rest = liveliest clear take). Heated acts (angry/excited/sarcastic) also shorten the gap
+between two heated lines to .12 s and, for characters whose locked voice has a bulbul:v4-flash persona
+(`make.PERSONA`: rehan, ratan, suhani, shubh), use that persona for all of the character's lines in the video.
+Cloned lines use `jack/voice/<who>-acts/<act>.wav` + `.txt` as the reference when that file exists (record an
+excited/angry clip and the clone copies its mood). The timeline stage warns when no line has an act or there is no
+`topic_tag`.
+
 **Moods**: neutral, smile, grin, cool, shocked, scared, worried, sad, think, wink, proud, laugh, love.
 
 **Beats** (drive SFX via `library/sfx/sfx_pick.py`): hook, doubt, question, concept, reveal, aha, twist, tip, cta, error,
@@ -98,6 +113,11 @@ notification, scene_change and any word from the SFX manifest's `uses`.
 
 Icons are neon-glass-v1 ids (`library/packs/neon-glass-v1/manifest.json`), props are real-world-v1 ids. `validate` lists
 the valid ids when one is wrong.
+
+`set` scenes cut between framings like a sitcom by default when 2+ people are on stage (`params.shots`: `"auto"`,
+`false`, or `[{at, frame}]`): wide on the first line and every fourth line, otherwise a close-up of the speaker, plus a
+cut to the listener's face for the second half of a line whose `react` mood is strong (shocked, laugh, angry...).
+The POV bar stays outside the camera; with a `topic_tag` it moves under the tag.
 
 Scene options: `transition` fade/slide/up/zoom/flash/cut, `camera` push/pull/drift/none, `zoom`, `lead` (seconds before
 the `from` line that the scene starts, default 0.3), `mood` tense/wonder/play/win (music bed), `companion` {x,y} or false.
