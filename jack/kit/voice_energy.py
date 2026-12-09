@@ -181,7 +181,8 @@ if __name__ == "__main__":
 
 
 # ------------------------------------------------------------------ natural pauses
-PAUSE = {",": .16, "।": .3, ".": .3, "!": .3, "?": .32, "…": .45, "-": .2}
+# Short breaths only (user, 9 Dec 2026: "keep pauses minimum"); "..." stays the longest beat.
+PAUSE = {",": .1, "।": .18, ".": .18, "!": .18, "?": .2, "…": .3, "-": .12}
 
 
 def _breaks(text: str) -> list[tuple[float, str]]:

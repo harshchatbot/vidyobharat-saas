@@ -57,7 +57,7 @@ CLONE = {"harsh": ("voice/harsh-clone-2026-11-27/harsh_reference_8s.wav", "voice
          "anu": ("voice/anu-clone-2026-11-27/anu_reference_B_9s.wav", "voice/anu-clone-2026-11-27/anu_reference_B_9s.txt")}
 CLONE_SPEED = 0.8
 # User, 5 Dec 2026: "lets use sarvam voice for now" - every character speaks in Sarvam by default (Harsh rehan, Anu
-# pooja, heated lines on the v4 social personas). "clone_voices": true in episode.json brings the IndicF5 clones back.
+# pooja; same voices on every line, v4 social personas only with "personas": true, user 9 Dec 2026). "clone_voices": true in episode.json brings the IndicF5 clones back.
 CLONE_DEFAULT = False
 # Per-act clone references (user, 5 Dec 2026): the clone copies the mood of its reference clip, and Harsh's is a calm
 # English explainer. Drop e.g. jack/voice/harsh-acts/angry.wav + angry.txt (transcript) to clone that mood.
@@ -112,7 +112,7 @@ def voice_for(who: str, ep: dict[str, Any] | None = None) -> dict[str, Any]:
                 break
     if v is None:
         raise KitError("unknown_cast", f"no locked voice for '{who}'", False, "use a cast id from cast.json")
-    if (ep or {}).get("personas", True) and v.get("speaker") in PERSONA and who in heated_chars(ep):
+    if (ep or {}).get("personas", False) and v.get("speaker") in PERSONA and who in heated_chars(ep):
         v = {**v, "speaker": PERSONA[v["speaker"]], "model": "bulbul:v4-flash"}
     return v
 
@@ -349,7 +349,7 @@ def trim(a: Any) -> Any:
     return a[max(0, nz[0] - 240): nz[-1] + 480] if len(nz) else a
 
 
-def tighten(a: Any, sr: int, max_pause: float = .22, window_ms: float = 20, threshold: float = .018) -> Any:
+def tighten(a: Any, sr: int, max_pause: float = .18, window_ms: float = 20, threshold: float = .018) -> Any:
     """Shorten pauses inside a line to at most `max_pause` s. Same energy method as the studio's Auto Edit
     (apps/web/src/app/editor/silenceDetection.ts: 20 ms RMS windows, threshold .018, speech padding kept)."""
     import numpy as np
@@ -506,17 +506,18 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
 
 # ------------------------------------------------------------------ timeline
 def default_gap(prev: dict[str, Any] | None, ln: dict[str, Any]) -> float:
+    # Minimum dead air (user, 9 Dec 2026: "keep pauses minimum"): the next speaker jumps in.
     if prev is None:
-        return .25
-    g = .3 if prev["who"] != ln["who"] else .2   # snappy dialogue, no dead air
+        return .2
+    g = .18 if prev["who"] != ln["who"] else .12
     if ln.get("act") in ("angry", "excited", "sarcastic", "scared") and prev.get("act") in ("angry", "excited", "sarcastic", "scared"):
-        g = .12          # heated back-and-forth: the next one jumps in (reference reel has almost no dead air)
+        g = .08          # heated back-and-forth (reference reel has almost no dead air)
     if prev["caption"].rstrip().endswith("?"):
-        g += .1
+        g += .05
     if ln.get("beat") in ("reveal", "aha", "twist", "scene_change"):
-        g += .35
+        g += .2
     if prev.get("beat") == "tip":
-        g += 1.4          # the takeaway card stays readable before the next line starts
+        g += 1.0          # the takeaway card stays readable before the next line starts
     return g
 
 
@@ -605,6 +606,9 @@ def hook_warnings(ep: dict[str, Any]) -> list[str]:
         out.append("no topic_tag: pin a 2-4 word topic title for the whole video (e.g. 'ATM Fail ❌ Paisa Safe ✅')")
     if not any(ln.get("act") for ln in ep.get("lines", [])):
         out.append("no line has an 'act': mark the argument/comedy lines angry, excited, sarcastic, scared, timid or calm")
+    if not any(sc.get("type") in ("space", "worldmap") for sc in ep.get("scenes", [])):
+        out.append("no map scene: show it on the map where it fits (space = India map/globe/satellites to a city, "
+                   "worldmap = route between places) - user, 9 Dec 2026: use the map often")
     return out
 
 

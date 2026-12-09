@@ -21,8 +21,8 @@ likely reason (topic, hook, length, character, slot). Move a **Testing** rule to
 back it; never invent a rule without numbers. Write the file in the project folder (`$JACK_AUTOPILOT_HOME/learnings.md`).
 
 **Voices: Sarvam for everyone** (user, 5 Dec 2026: "lets use sarvam voice for now"; replaces the 29 Nov
-clone rule). Harsh = rehan, Anu = pooja, Bit = aayan, side cast from cast.json; heated acting lines use the v4
-social personas. No IndicF5 install needed. Only if an episode sets `"clone_voices": true` install the clone engine
+clone rule). Harsh = rehan, Anu = pooja, Bit = aayan, side cast from cast.json. **Keep every character's voice the same as
+decided** (user, 9 Dec 2026): no voice auditions, no `voices` overrides, no `"personas": true`. No IndicF5 install needed. Only if an episode sets `"clone_voices": true` install the clone engine
 (jack/voice/indicf5-handoff.md).
 
 ```bash
@@ -75,6 +75,12 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   the footpath) -> shop (`set` place `shop` with a `board` like "SALLU GENERAL STORE") -> home (`set` home or `room`)
   -> office, tapri, atm, park. Pick places that fit the story (ATM topic = atm set). Real-world props
   (`params.props`, real-world-v1 ids) add detail: auto_rickshaw, scooter, kirana_shop, tree, streetlight, tv.
+- **Use the map often** (user, 9 Dec 2026: "the more visually we explain the better"): whenever the story has a
+  place, a distance, travel, delivery, a signal/network, money moving between cities or "where is it", show it on
+  the map: `space` (city -> India map -> globe, satellites/signals to a city) or `worldmap` (route between places).
+  The timeline stage warns when a video has no map scene; skip it only when nothing in the story has a place.
+- **Minimum pauses** (user, 9 Dec 2026): the kit already keeps breaths short and gaps snappy; don't add `gap`
+  values or "..." except for the one punchline beat.
 - **Use the big effects, not only people scenes** (user, 5 Dec 2026: "are we not using those effects anymore?"):
   every explainer gets at least one "wow" visual from the old hand-built videos: `phone` with `dive` (going inside
   the mobile, then a `machine` or `space` scene), `space` (zoom out from the city to the Earth, satellites/signals),
@@ -89,8 +95,7 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   - The first spoken line opens **in the middle of the clash** (an accusation, a panic shout), not a set-up.
 - **Acting styles** (`"act"` on lines): angry, excited, sarcastic, scared, timid, calm. Give every argument, panic
   and comedy line one. Heated acts (angry/excited/sarcastic) raise the voice's register, run without comma breaths
-  (only "..." keeps its pause: put it right before the punch word), and switch that character to their Sarvam v4
-  "social" voice for the whole video where one exists (`make.PERSONA`). Write lines that **answer** the previous one
+  (only "..." keeps its pause: put it right before the punch word), but keep the character's locked voice. Write lines that **answer** the previous one
   (mock praise, "Waah! Kya joke hai!", a dumb excuse, then the punch) instead of each character stating facts.
 - **Set scenes cut like a sitcom by default** (wide, speaker close-up, listener reaction close-up). Put a strong
   `react` mood (shocked, laugh, angry...) on punch lines so the cut lands on the listener's face; force a framing

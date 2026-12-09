@@ -115,7 +115,7 @@ def test_natural_pauses_opens_comma_gap() -> None:
     tone = lambda s: (.3*np.sin(2*np.pi*150*np.arange(int(s*sr))/sr)).astype("float32")  # noqa: E731
     a = np.concatenate([tone(.8), np.zeros(int(.04*sr), np.float32), tone(.8)])   # "word word" with a tiny dip
     y = voice_energy.natural_pauses(a, sr, "अरे यार, देखो तो")
-    assert len(y) - len(a) > int(.1*sr)                 # the comma got a real breath
+    assert len(y) - len(a) >= int(.05*sr)               # the comma got a short breath (kept minimal, 9 Dec)
 
 
 def test_acts_validate_and_persona_swap() -> None:
@@ -125,8 +125,11 @@ def test_acts_validate_and_persona_swap() -> None:
     ep["topic_tag"] = "this tag is far too long to read on a phone"
     probs = " | ".join(make.validate(ep))
     assert "unknown act 'furious'" in probs and "shot must be" in probs and "topic_tag" in probs
-    # a heated line switches that character (all their lines) to the v4 social persona; calm lines don't
+    # voices stay the locked ones by default (user 9 Dec); with "personas": true a heated line switches that
+    # character (all their lines) to the v4 social persona; calm lines don't
     ep = {"lines": [{"id": "s1", "who": "sallu", "act": "angry"}, {"id": "p1", "who": "panditji", "act": "calm"}]}
+    assert make.voice_for("sallu", ep)["speaker"] == "shubh"
+    ep["personas"] = True
     assert make.voice_for("sallu", ep) == {**make.voice_for("sallu"), "speaker": "shubh_hi_stories_dramatic",
                                            "model": "bulbul:v4-flash"}
     assert make.voice_for("panditji", ep)["speaker"] == "ratan"
@@ -141,13 +144,15 @@ def test_heated_gap_and_hook_warnings() -> None:
     assert "topic_tag" in w and "act" in w
     good = {"topic_tag": "Bug ❌ Feature ✅",
             "lines": [{"id": "a", "who": "harsh", "act": "angry"}, {"id": "b", "who": "sallu"}, {"id": "c", "who": "bit"}],
-            "scenes": [{"type": "street"}, {"type": "set", "params": {"place": "shop"}}]}
+            "scenes": [{"type": "street"}, {"type": "space"}, {"type": "set", "params": {"place": "shop"}}]}
     assert make.hook_warnings(good) == []
     one_place = {**good, "scenes": [{"type": "set", "params": {"place": "shop"}}, {"type": "machine"},
                                     {"type": "set", "params": {"place": "shop"}}]}
     two_people = {**good, "lines": good["lines"][:1] + good["lines"][2:]}
     assert "one place" in " ".join(make.hook_warnings(one_place))
     assert "speaking characters" in " ".join(make.hook_warnings(two_people))
+    no_map = {**good, "scenes": [{"type": "street"}, {"type": "set", "params": {"place": "shop"}}]}
+    assert "map" in " ".join(make.hook_warnings(no_map))
 
 
 def test_sarvam_is_the_default_voice() -> None:

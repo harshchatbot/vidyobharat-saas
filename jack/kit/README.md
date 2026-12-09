@@ -36,7 +36,7 @@ Stages are resumable: a voiced line is never re-voiced (delete `composition/voic
   "music_level": 0.07,
   "topic_tag": "ATM Fail ❌ Paisa Safe ✅",   // pinned 2-4 word topic title, whole video except the endcard (<= 28 chars)
   "teaser": "last tip = ₹100/day",          // optional small line under it; "teaser_until": "b10" hides it from then
-  "personas": true,                         // default: heated acting lines switch that character to its Sarvam v4 social voice
+  "personas": false,                        // default false: every character keeps its locked voice (user, 9 Dec 2026); true = heated lines switch to the Sarvam v4 social voice
   "lines": [                                // the script, in order; audio drives all timing
     {"id": "h01", "who": "harsh", "mood": "grin", "beat": "hook", "act": "angry",   // act: acting style (below)
      "shot": "wide",                       // optional: force a framing in set scenes (wide | cast id)
@@ -86,8 +86,8 @@ Script tips that matter as much as the DSP: short bursts with "!" and "?", an in
 the character's own lift), intonation, tempo, how long comma/!/? breaths are (heated acts run on; "..." always keeps
 its full pause as the beat before a punchline), Sarvam pace, level after compression and how the take is picked
 (calm/timid = clearest, the rest = liveliest clear take). Heated acts (angry/excited/sarcastic) also shorten the gap
-between two heated lines to .12 s and, for characters whose locked voice has a bulbul:v4-flash persona
-(`make.PERSONA`: rehan, ratan, suhani, shubh), use that persona for all of the character's lines in the video.
+between two heated lines to .08 s. Voices stay the locked ones (user, 9 Dec 2026); only with `"personas": true`
+does a character whose locked voice has a bulbul:v4-flash persona (`make.PERSONA`) switch to it for the video.
 Cloned lines use `jack/voice/<who>-acts/<act>.wav` + `.txt` as the reference when that file exists (record an
 excited/angry clip and the clone copies its mood). The timeline stage warns when no line has an act, there is no
 `topic_tag`, fewer than 3 characters speak, or all people scenes are in one place.
