@@ -2,7 +2,7 @@
 html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 #stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif}
 #scenes{position:absolute;inset:0;z-index:0}
-#companion,#who,#cap{z-index:5}
+#companion,#who,#cap,#tag,#tease{z-index:5}
 #flash{z-index:6}
 .scene{position:absolute;inset:0;overflow:hidden;opacity:0}
 .cam{position:absolute;inset:0;transform-origin:540px 900px}
@@ -26,3 +26,10 @@ img.s{position:absolute;display:block}
 .bubble{position:absolute;padding:14px 26px;border-radius:30px;background:#fff;border:6px solid #222;font:900 52px/1 Inter;color:#e53935;white-space:nowrap;opacity:0;transform-origin:50% 100%}
 .card{position:absolute;border-radius:40px;background:#fffdf6;box-shadow:0 30px 60px #0006;padding:40px}
 .shadow{position:absolute;height:28px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.38),rgba(0,0,0,0) 70%)}
+/* pinned topic tag + teaser (reference-reel review, 5 Dec 2026): visible from frame 0, the whole video except the
+   endcard. Top of the QA/Reels safe zone (y >= 200); scene headings near the top move down (engine: TAG_SHIFT). */
+#tag{left:50%;top:204px;transform:translateX(-50%);max-width:960px;padding:8px 24px;border-radius:16px;background:#fff;
+  color:#111;font:900 44px/1.1 Inter;white-space:nowrap;box-shadow:0 6px 0 #0006;border:4px solid #111;opacity:0}
+#tag:empty,#tease:empty{display:none}
+#tease{left:50%;top:282px;transform:translateX(-50%);padding:4px 16px;border-radius:12px;background:#111d;color:#ffd166;
+  font:800 30px/1.1 Inter;white-space:nowrap;opacity:0}

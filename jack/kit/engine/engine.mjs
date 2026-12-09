@@ -33,7 +33,7 @@ export function T(ref) {
 export const pop = (t, ref, dur = .45, fn = ease.back) => fn(clamp((t - T(ref))/dur));
 export function lineAt(t) { return TL.lines.find(l => t >= l.start - .05 && t <= l.end + .2) ?? null; }
 export function env(who, t) { return TL.env[who]?.[Math.round(t*FPS)] ?? 0; }
-export const asset = (pack, id) => `assets/${pack}/${id}.png`;
+export const asset = (pack, id) => `assets/${pack}/${id}.${pack === 'ws' ? 'svg' : 'png'}`;   // ws = world-space-v1 SVG props
 
 const COLORS = { harsh: '#ffb347', bit: '#5ff2d8', anu: '#ff8fc7', riya: '#c5a3ff' };
 const NAMES = { harsh: 'HARSH', bit: 'BIT', anu: 'ANU', riya: 'RIYA', panditji: 'PANDIT JI', sallu: 'SALLU', aditi: 'ADITI',
@@ -49,6 +49,8 @@ const MOOD_POSES = {
   point: ['point', 'wave_point', 'angry_point', 'wave'], explain: ['point', 'wave_point', 'wave'],
   think: ['neutral'], smile: ['neutral'], neutral: ['neutral'], cool: ['neutral'], love: ['laugh'],
 };
+// Pose images with drawing errors, never shown (user, 5 Dec 2026: Patel Sir's angry_point has 3 arms, crossed + pointing).
+const TOON_BLOCK = { patel: ['angry_point'] };
 const toonMeta = {};
 async function loadToon(dir) {
   toonMeta[dir] ??= (await (await fetch(`assets/toon/${dir}/poses.json`)).json());
@@ -78,7 +80,7 @@ async function mountCast(host, list) {
       const figH = Math.max(...Object.values(m.poses).map(p => p.size[1]));
       c.height ??= 740;                               // on-screen figure height in px (feet to hair)
       c.s = c.height/figH; c.w = m.canvas[0]*c.s; c.h = m.canvas[1]*c.s; c.scale = 1;
-      c.poses = Object.keys(m.poses); c.kind = 'toon'; c.shadow = shadow;
+      c.poses = Object.keys(m.poses).filter(p => !(TOON_BLOCK[dir] ?? []).includes(p)); c.kind = 'toon'; c.shadow = shadow;
       host.appendChild(shadow); el.className = 'toon'; host.appendChild(el);
       el.style.width = c.w + 'px'; el.style.height = c.h + 'px';
       el.innerHTML = c.poses.map(p => `<img data-pose="${p}" src="assets/toon/${dir}/${p}.png" style="width:${c.w}px;height:${c.h}px;opacity:0">`).join('');
@@ -152,17 +154,71 @@ const MODULES = {};
 const types = [...new Set(EP.scenes.map(s => s.type))];
 await Promise.all(types.map(async ty => { MODULES[ty] = (await import(`./scenes/${ty}.mjs`)).default; }));
 
-const api = { T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast };
+// With a pinned topic tag (y 204-270), info scenes move their top heading down by TAG_SHIFT (machine, steps, versus).
+const TAG_SHIFT = EP.topic_tag ? 70 : 0;
+const PEOPLE_SCENES = new Set(['set', 'room', 'street']);   // the teaser shows only here; info scenes have headings
+const api = { T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast, TAG_SHIFT };
 const root = document.getElementById('scenes');
 const scenes = EP.scenes.map((sc, i) => {
   const el = document.createElement('div'); el.className = 'scene'; el.style.zIndex = i + 1;
   const cam = document.createElement('div'); cam.className = 'cam'; el.appendChild(cam); root.appendChild(el);
   const t0 = i === 0 ? 0 : Math.max(0, T(sc.from) - (sc.lead ?? .3));
   const st = MODULES[sc.type].mount(cam, sc.params ?? {}, api, sc) ?? {};
-  return { sc, el, cam, t0, st };
+  // day -> night inside a scene (scene option "night_at": time ref), like the old hand-built videos: the sky darkens,
+  // stars come out, warm windows glow
+  let night = null;
+  if (sc.night_at !== undefined) {
+    night = document.createElement('div'); night.className = 'abs';
+    night.style.cssText = 'inset:0;pointer-events:none;opacity:0;background:linear-gradient(#0a0f35ee,#1a1450aa 45%,#0b0a2266);mix-blend-mode:multiply';
+    const stars = document.createElement('div'); stars.className = 'abs'; stars.style.cssText = 'inset:0;pointer-events:none;opacity:0';
+    stars.innerHTML = Array.from({ length: 40 }, (_, k) => { const r = x => { const v = Math.sin(x*127.1 + k*311.7)*43758.5; return v - Math.floor(v); };
+      return `<div class="abs" style="left:${r(1)*1080}px;top:${r(2)*700}px;width:${3 + 4*r(3)}px;height:${3 + 4*r(3)}px;border-radius:50%;background:#fff"></div>`; }).join('');
+    el.appendChild(night); el.appendChild(stars); night.stars = stars;
+  }
+  return { sc, el, cam, t0, st, night };
 });
 for (const s of scenes) s.st.cast = await mountCast(s.cam, s.sc.cast);
+
 scenes.forEach((s, i) => { s.t1 = i + 1 < scenes.length ? scenes[i + 1].t0 : D; });
+
+// ------------------------------------------------------------------ shots (sitcom framings inside a set scene)
+// Reference-reel review (5 Dec 2026): one room, three framings (wide, speaker close-up, listener reaction close-up),
+// hard cuts every 3-6 s; the comedy lands on the listener's face. Default for `set` scenes with 2+ people on stage.
+// (PEOPLE scene types: set, street, room)
+const HEATED_REACT = new Set(['shocked', 'scared', 'laugh', 'angry', 'worried', 'panic', 'sad', 'love', 'wink', 'grin']);
+const CLOSE = 1.5;
+function buildShots(s) {
+  const humans = s.st.cast.filter(c => c.kind === 'toon' || c.kind === 'rig');
+  const mode = s.sc.params?.shots ?? (['set', 'street', 'room'].includes(s.sc.type) && humans.length >= 2 ? 'auto' : false);
+  if (!mode) return null;
+  if (Array.isArray(mode)) return mode.map(x => ({ t: T(x.at), frame: x.frame ?? 'wide' })).sort((a, b) => a.t - b.t);
+  const out = [{ t: s.t0, frame: 'wide' }];
+  const lines = TL.lines.filter(l => l.start >= s.t0 - .05 && l.start < s.t1);
+  lines.forEach((l, i) => {
+    const onStage = humans.find(c => c.id === l.who);
+    let frame = l.shot && l.shot !== 'auto' ? l.shot
+      : (i === 0 || !onStage || i % 4 === 3 ? 'wide' : l.who);   // establish, then the speaker; re-establish every 4th line
+    out.push({ t: l.start - .08, frame });
+    // reaction cutaway: only on punch lines (comedy/twist/reveal/aha) shot close, never on an establishing wide
+    const punch = ['comedy', 'twist', 'reveal', 'aha'].includes(l.beat);
+    const r = Object.entries(l.react ?? {}).find(([id, m]) => HEATED_REACT.has(m) && id !== l.who && humans.some(c => c.id === id));
+    if (punch && r && frame !== 'wide' && !l.shot && l.end - l.start > 1.2) out.push({ t: l.start + (l.end - l.start)*.55, frame: r[0] });
+  });
+  return out;
+}
+for (const s of scenes) s.shots = buildShots(s);
+function shotTransform(s, t, u) {
+  let cur = s.shots[0];
+  for (const x of s.shots) if (x.t <= t) cur = x;
+  const c = cur.frame !== 'wide' && s.st.cast.find(k => k.id === cur.frame);
+  const push = 1 + .025*clamp((t - cur.t)/3);          // tiny drift inside a shot so it never looks frozen
+  if (!c) return { k: (s.sc.zoom ?? 1)*push, tx: 0, ty: 0 };
+  const k = CLOSE*push, h = c.kind === 'toon' ? c.height : 460*c.scale;
+  const fx = c.x, fy = c.y - h*.62, ox = 540, oy = 900;    // frame the face + hands at (540, 760)
+  const tx = clamp(540 - ox - (fx - ox)*k, 1080 - ox - (1080 - ox)*k, ox*k - ox);
+  const ty = clamp(760 - oy - (fy - oy)*k, 1920 - oy - (1920 - oy)*k, oy*k - oy);
+  return { k, tx, ty };
+}
 
 const XF = .35;
 function transition(s, t) {
@@ -178,6 +234,7 @@ function camera(s, t) {
   const u = clamp((t - s.t0)/Math.max(.1, s.t1 - s.t0)), kind = s.sc.camera ?? 'push';
   const line = lineAt(t), shake = line?.shake && t < line.start + .4 ? Math.sin(t*90)*10*(1 - (t - line.start)/.4) : 0;
   const z = s.sc.zoom ?? 1;
+  if (s.shots) { const f = shotTransform(s, t, u); return `translate(${f.tx + shake}px, ${f.ty}px) scale(${f.k})`; }
   if (kind === 'push') return `translateX(${shake}px) scale(${z*(1 + .06*u)})`;
   if (kind === 'pull') return `translateX(${shake}px) scale(${z*(1.08 - .06*u)})`;
   if (kind === 'drift') return `translateX(${shake + 30*Math.sin(u*Math.PI) - 15}px) scale(${z*1.04})`;
@@ -186,6 +243,9 @@ function camera(s, t) {
 
 // companion Bit: pops in a corner when Bit talks in a scene without Bit on stage
 const compEl = document.getElementById('companion'); const comp = mountBitSafe(compEl);
+const tagEl = document.getElementById('tag'), teaseEl = document.getElementById('tease');
+tagEl.textContent = EP.topic_tag ?? ''; teaseEl.textContent = EP.teaser ?? '';
+const teaseUntil = EP.teaser_until !== undefined ? T(EP.teaser_until) : null;
 const capEl = document.getElementById('cap'), whoEl = document.getElementById('who'), flashEl = document.getElementById('flash');
 let capFor = null;
 
@@ -218,6 +278,8 @@ function draw(t) {
     s.cam.style.transform = camera(s, t);
     const local = t - s.t0, u = clamp(local/Math.max(.1, s.t1 - s.t0));
     MODULES[s.sc.type].draw(t, { local, u, t0: s.t0, t1: s.t1 }, s.st, api, s.sc);
+    if (s.night) { const n = ease.inOut(clamp((t - T(s.sc.night_at))/1.4)); s.night.style.opacity = n;
+      s.night.stars.style.opacity = n*(.6 + .4*Math.sin(t*3)); }
     drawCast(s.st.cast, t);
     const l = lineAt(t);
     s.el.style.filter = l?.freeze ? 'saturate(.35) brightness(.8)' : '';
@@ -238,6 +300,11 @@ function draw(t) {
   compEl.style.left = spot.x + 'px'; compEl.style.top = spot.y + 'px';
   compEl.style.opacity = vis; compEl.style.transform = `translateY(${(1 - vis)*-60 + Math.sin(t*3)*8}px) scale(${.9 + .1*vis})`;
   poseBit(comp, t, { mood: want ? (l.mood ?? 'smile') : 'smile', talk: env('bit', t) });
+  // pinned topic tag + teaser: on from frame 0 (works muted), off for the endcard
+  const end = active?.sc.type === 'endcard' ? clamp((t - active.t0)/.3) : 0;
+  tagEl.style.opacity = 1 - end;
+  const people = active && PEOPLE_SCENES.has(active.sc.type) ? clamp((t - active.t0)/.25) : 0;
+  teaseEl.style.opacity = people*(1 - end)*(teaseUntil === null ? 1 : 1 - clamp((t - teaseUntil)/.3));
   caption(t);
 }
 

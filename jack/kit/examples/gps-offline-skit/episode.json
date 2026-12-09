@@ -1,0 +1,34 @@
+{
+ "id": "gps-offline-test",
+ "title": "Net gaya, phir bhi blue dot chal raha hai! (kit test, not for posting)",
+ "pillar": "explainer",
+ "cover_at": "s01@0.5",
+ "clone_voices": false,
+ "topic_tag": "GPS bina Internet 🛰️",
+ "teaser": "end mein Sallu ka jugaad 🤣",
+ "teaser_until": "h07",
+ "sources": ["https://www.gps.gov/systems/gps/space/ (GPS satellites orbit at about 20,200 km; a receiver needs signals from at least four satellites)"],
+ "lines": [
+  {"id": "s01", "who": "sallu", "act": "excited", "mood": "laugh", "beat": "hook", "caption": "Bhai! Raat ke gyarah baje galli mein kya dhoondh rahe ho?", "voice": "भाई! रात के ग्यारह बजे गली में क्या ढूँढ रहे हो?", "react": {"harsh": "shocked"}},
+  {"id": "h02", "who": "harsh", "act": "scared", "mood": "scared", "beat": "doubt", "caption": "Rasta bhool gaya! Aur phone ka net bhi gaya!", "voice": "रास्ता भूल गया! और phone का net भी गया!", "react": {"anu": "worried"}},
+  {"id": "a03", "who": "anu", "act": "sarcastic", "mood": "wink", "beat": "comedy", "caption": "Net gaya? Toh yeh blue dot kaise chal raha hai?", "voice": "Net गया? तो ये blue dot कैसे चल रहा है?", "react": {"harsh": "shocked"}},
+  {"id": "b04", "who": "bit", "act": "excited", "mood": "grin", "beat": "question", "caption": "Kabhi socha hai? Blue dot ko internet chahiye hi nahi!", "voice": "कभी सोचा है? Blue dot को internet चाहिए ही नहीं!"},
+  {"id": "b05", "who": "bit", "mood": "smile", "beat": "concept", "caption": "Bees hazaar kilometre upar, GPS satellites. Har ek bas time bhejta hai.", "voice": "बीस हज़ार किलोमीटर ऊपर, GPS satellites. हर एक बस time भेजता है."},
+  {"id": "b06", "who": "bit", "act": "excited", "mood": "proud", "beat": "aha", "caption": "Chaar satellites ka time milao, phone khud bata deta hai, aap kahan ho!", "voice": "चार satellites का time मिलाओ, phone खुद बता देता है, आप कहाँ हो!"},
+  {"id": "h07", "who": "harsh", "act": "excited", "mood": "happy", "beat": "tip", "caption": "Matlab offline map download karo, GPS phir bhi chalega!", "voice": "मतलब offline map download करो, GPS फिर भी चलेगा!", "react": {"anu": "smile"}},
+  {"id": "s08", "who": "sallu", "act": "sarcastic", "mood": "laugh", "beat": "comedy", "caption": "Haan, bas chai ka rasta mujhse poochna!", "voice": "हाँ, बस चाय का रास्ता मुझसे पूछना!", "react": {"harsh": "laugh", "anu": "laugh"}}
+ ],
+ "scenes": [
+  {"type": "street", "night_at": "s01@0.2", "params": {"time": "day", "pov": "POV: Raat ko rasta bhool gaye"}, "mood": "tense",
+   "cast": [{"id": "harsh", "x": 220}, {"id": "anu", "x": 520}, {"id": "sallu", "x": 840}]},
+  {"type": "phone", "from": "a03@0.3", "transition": "up", "params": {"app": "search", "title": "Maps · Offline", "bg": "radial-gradient(circle at 50% 40%,#2b3a6b,#0b0f2b)",
+   "items": [{"text": "No internet connection", "kind": "alert", "at": "a03@0.4"}, {"text": "📍 You are here", "kind": "result", "sub": "GPS: on", "at": "a03@0.7"}],
+   "dive": {"at": "b04@0.1", "dur": 1.3}}},
+  {"type": "space", "from": "b04@0.62", "transition": "flash", "params": {"city": {"lon": 73.86, "lat": 18.52, "label": "Pune"},
+   "sats_at": "b05@0.35", "beams_at": "b05@0.7", "rings_at": "b06@0.2", "found_at": "b06@0.6", "label": {"text": "20,000 KM", "at": "b05@0.2", "until": "b06@0.15"}},
+   "cast": [{"id": "bit", "x": 860, "y": 1340, "scale": 0.85}]},
+  {"type": "set", "from": "h07", "transition": "flash", "night_at": "h07", "params": {"place": "tapri", "board": "SALLU CHAI"}, "mood": "play",
+   "cast": [{"id": "harsh", "x": 220}, {"id": "anu", "x": 520}, {"id": "sallu", "x": 860}]},
+  {"type": "endcard", "from": "outro", "transition": "fade"}
+ ]
+}

@@ -12,7 +12,7 @@ Cutting fixes applied: poses that touch on the sheet are split along a seam that
 | Pandit ji | 7 | PASS | Cracked phone kept. Wave + point combined in one pose. No choti visible. |
 | Sallu | 7 | PASS | Angry combined with pointing. |
 | Aditi | 8 | PASS | Drawn shorter than the others (scale up ~1.15 in scenes). Bindi appears in some poses only. |
-| Patel Sir | 7 | PASS | Angry is arms crossed + pointing. |
+| Patel Sir | 7 | 6 usable | angry_point is BLOCKED (5 Dec 2026): Gemini drew 3 arms (crossed + pointing); engine TOON_BLOCK hides it until a redrawn angry pose replaces it. |
 | Mou di | 7 | PASS | No wave pose. Faint mirror seam at the saree hem in `panic`. |
 | Neelu | 8 | PASS | Clean. |
 
