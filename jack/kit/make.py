@@ -136,7 +136,7 @@ def _refs(obj: Any) -> list[Any]:
     out: list[Any] = []
     if isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ("at", "from", "enter", "exit"):
+            if k in ("at", "from", "enter", "exit") and not isinstance(v, dict):
                 out.append(v)
             else:
                 out += _refs(v)
