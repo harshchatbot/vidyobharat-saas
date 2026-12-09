@@ -1,0 +1,533 @@
+{
+ "generated": "2026-11-28",
+ "note": "Files kept out of Git. Originals live in the Rangmanch AI project folder (project_path) and mostly on the Mac under ~/Downloads/RangManch-HyperFrames.",
+ "files": [
+  {
+   "repo_path": "jack/library-bundles/jack-library-bit-and-neon-glass-v1.zip",
+   "project_path": "jack-library-bit-and-neon-glass-v1.zip",
+   "bytes": 9263324,
+   "sha256": "61501cb232b7ee7b8bba99e82fe598b76ccadff46a5d205e7680c54f67efcc87",
+   "reason": "zip duplicate of jack/library"
+  },
+  {
+   "repo_path": "jack/library/characters/cast/cast-voices-v1.mp4",
+   "project_path": "jack-library/characters/cast/cast-voices-v1.mp4",
+   "bytes": 3750016,
+   "sha256": "d5906dfcc15221884b08a56221bbd0eb83adf61f374e10fc92d817cb74101505",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/library/characters/harsh-toon/harsh_toon_rig_check.png",
+   "project_path": "jack-library/characters/harsh-toon/harsh_toon_rig_check.png",
+   "bytes": 6013854,
+   "sha256": "d5dbcf7ab28621b7d1dd04e36102b765aded6add2c2c2f10fc4716a277627793",
+   "reason": "generated check/contact image; regenerable"
+  },
+  {
+   "repo_path": "jack/library/characters/harsh-toon/harsh_toon_rig_v2_check.png",
+   "project_path": "jack-library/characters/harsh-toon/harsh_toon_rig_v2_check.png",
+   "bytes": 1838266,
+   "sha256": "b58db381b1d7efdaa26f9f1265c65899b2511f2957802a0605cbda8c89bccc04",
+   "reason": "generated check/contact image; regenerable"
+  },
+  {
+   "repo_path": "jack/library/characters/harsh/harsh_intro_test.mp4",
+   "project_path": "jack-library/characters/harsh/harsh_intro_test.mp4",
+   "bytes": 3118051,
+   "sha256": "31fdf39c831d358ae86eb18ea848f3f6117c6d51aec7897cb9aae71b44368114",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/library/characters/toon-cast/toon_cast_contact.png",
+   "project_path": "jack-library/characters/toon-cast/toon_cast_contact.png",
+   "bytes": 3495313,
+   "sha256": "29695f77e1b191bf64eb5e34ff8cf1626b3966b66740949ca5d768bbf92baa5b",
+   "reason": "generated check/contact image; regenerable"
+  },
+  {
+   "repo_path": "jack/library/fx/wire_fx_test.mp4",
+   "project_path": "jack-library/fx/wire_fx_test.mp4",
+   "bytes": 3927394,
+   "sha256": "b1ad55a259763d604bf218762fd38836b44c21a6c5c16dbc125627df79e0b93c",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/library/sfx/source/super-mario-game-over.mp3",
+   "project_path": "jack-library/sfx/source/super-mario-game-over.mp3",
+   "bytes": 290552,
+   "sha256": "c53ef8e2add63cf613a880b575dfe43f588e7c45f5d0878185c3e81d6075dcf1",
+   "reason": "Nintendo copyrighted audio; kept out of the public repo"
+  },
+  {
+   "repo_path": "jack/library/sfx/source/super-mario-jump.mp3",
+   "project_path": "jack-library/sfx/source/super-mario-jump.mp3",
+   "bytes": 20358,
+   "sha256": "bd21f5c5c4a72cf38ffeca2c2c91396736949b3326c04c5368c549dfd1472e9c",
+   "reason": "Nintendo copyrighted audio; kept out of the public repo"
+  },
+  {
+   "repo_path": "jack/qa-reports/reports/save-story-v3/mix_48k.wav",
+   "project_path": "jack-qa/reports/save-story-v3/mix_48k.wav",
+   "bytes": 12089044,
+   "sha256": "dac96c062b42c116daf41c72c5279573a8a09c9a5c26d5461444ac9ad6945f50",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/qa-reports/reports/wifi-part2-v2/mix_48k.wav",
+   "project_path": "jack-qa/reports/wifi-part2-v2/mix_48k.wav",
+   "bytes": 10405588,
+   "sha256": "0328f67d46c6f7911c61bcfa7bc9752ed7f7e8500c68a7251ec9a3e8b613b76a",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-github-ollama-v1/composition/mix.wav",
+   "project_path": "jack-runs/2026-11-27-github-ollama-v1/composition/mix.wav",
+   "bytes": 12226452,
+   "sha256": "667443a292a10e2306f21effc75d8400ec43f3c414bd69236418c3dea9b63b6a",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-github-ollama-v1/github-ollama-v1.mp4",
+   "project_path": "jack-runs/2026-11-27-github-ollama-v1/github-ollama-v1.mp4",
+   "bytes": 19404597,
+   "sha256": "3b73e831e9625caa3a2693359d3310139171741574e2d75553d3a6d5654b8360",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/google-maps-v1.mp4",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/google-maps-v1.mp4",
+   "bytes": 28559000,
+   "sha256": "4195cdc669a3b6fe55396d303914a8eac8c07f4583ac12cc6a16d30ebc912567",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/qa/mix_48k.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/qa/mix_48k.wav",
+   "bytes": 11638484,
+   "sha256": "b85e794c0259acdafee499ce7a492988001d90d0b95270e8f53bf63aeccdc973",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/01_harsh_aayan.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/01_harsh_aayan.wav",
+   "bytes": 267954,
+   "sha256": "f4d18649361cb53dfd9e4158672cc457bf6f209a9c256484728f842e1f32fadb",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/02_harsh_aditya.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/02_harsh_aditya.wav",
+   "bytes": 304818,
+   "sha256": "0c0527ba776a9d6e4ff8cc3c81967c47f5eb2f800e1cfc5a524434205f007ec9",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/03_harsh_dev.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/03_harsh_dev.wav",
+   "bytes": 362162,
+   "sha256": "603c78fbd0d1e82fdc570c539932e7eab0e79abc2a62a458ef6a0a4c24b97335",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/04_harsh_kabir.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/04_harsh_kabir.wav",
+   "bytes": 284338,
+   "sha256": "f162e57018e109a8016c9f6e2823802256fb34588e358405e0fa604e36e79a87",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/05_harsh_rahul.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/05_harsh_rahul.wav",
+   "bytes": 296626,
+   "sha256": "59db93f045d94ea5516c0d2d36cba946df169459175f55190ccd6549c7bb65e5",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/06_harsh_rohan.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/06_harsh_rohan.wav",
+   "bytes": 300722,
+   "sha256": "d963126f4baa233c92dda1175a6f637f10ae8ab450bbdbd45ddb8b58d9396ebb",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/07_harsh_shubh.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/07_harsh_shubh.wav",
+   "bytes": 288434,
+   "sha256": "381bbe489f04b0990f78960ad952a294d9e8fe124ab364c545276efa83a036dc",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/08_harsh_varun.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/08_harsh_varun.wav",
+   "bytes": 288434,
+   "sha256": "d6e42690304d0d7c70bfe9b10f735c2f4b754a18595bfd7b6dfff73c3bd434d4",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/09_bit_aayan.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/09_bit_aayan.wav",
+   "bytes": 186650,
+   "sha256": "4e1cc177c27a5992d8eb4f30d20e33fa0044ba1ce0123c59614878c1fa40b3a3",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/10_bit_advait.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/10_bit_advait.wav",
+   "bytes": 211482,
+   "sha256": "1b12c5987f23eb1dc352be7097cc655d5373f8d2595f96bb4b06b46059362a4d",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/11_bit_mohit.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/11_bit_mohit.wav",
+   "bytes": 215116,
+   "sha256": "2ce9caf570a26c991b5b74829cc7890238aceb3b7ca9b42a663eb4ce668b7579",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/12_bit_rehan.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/12_bit_rehan.wav",
+   "bytes": 266050,
+   "sha256": "f1fc661e7c85d79c7f014c32b5cdbb2e8a558a9618d4a0da4701fd0e3b057bd4",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/13_bit_shubh.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/13_bit_shubh.wav",
+   "bytes": 230392,
+   "sha256": "128724e8c4265872f025437a51735997f996e0b37a49636dd837180968cf42c4",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/14_bit_sunny.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/14_bit_sunny.wav",
+   "bytes": 240162,
+   "sha256": "393fbd5736976c24fa2463bc37037d8050273e70a95561aea557922d81465d58",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/15_riya_ishita.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/15_riya_ishita.wav",
+   "bytes": 196018,
+   "sha256": "841a4cf74686123af835e5bcf05dfdbd75684217915eb89b1de16d28d34cf4f4",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/16_riya_kavya.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/16_riya_kavya.wav",
+   "bytes": 219564,
+   "sha256": "fd31944f3dcfc1bce1cda0b1add75ec39bc823155324ec9eb32b736975aad7bb",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/17_riya_priya.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/17_riya_priya.wav",
+   "bytes": 208286,
+   "sha256": "0fd4581da39528a55a095814af5947d09e47f9e478cf503e26147f5e718e56f5",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/18_riya_shreya.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/18_riya_shreya.wav",
+   "bytes": 180402,
+   "sha256": "2bf0fc99c73cbdf81108beb59057cab8a5a239752bb3d3ceffb86757b6b4ab5e",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/19_riya_simran.wav",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/19_riya_simran.wav",
+   "bytes": 164786,
+   "sha256": "a21c24df991bba6d5a8b99485a65a2e079a23f5fc706ea134745e9a6ad6f57f3",
+   "reason": "rejected voice audition (cast voices now locked)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-maps-v1/voice-test/sarvam-voice-test.mp4",
+   "project_path": "jack-runs/2026-11-27-google-maps-v1/voice-test/sarvam-voice-test.mp4",
+   "bytes": 1514168,
+   "sha256": "4192206785d469b6a4764a0f8ef03e7a38710fbabfee7ec57c1fb7229967f15a",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-google-search-v1/google-search-v1.mp4",
+   "project_path": "jack-runs/2026-11-27-google-search-v1/google-search-v1.mp4",
+   "bytes": 21690509,
+   "sha256": "855dbb29e7468e779dc270dd0792610c0f6205a20631269cf5ab19196347b709",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-open-source-ai-video/jack-open-source-ai-video.mp4",
+   "project_path": "jack-runs/2026-11-27-open-source-ai-video/jack-open-source-ai-video.mp4",
+   "bytes": 8952447,
+   "sha256": "2bc7620176900d1f85387fe2fad03b36d256a3f8ed0feed1b7d52cc0c156d875",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-save-story-v1/save-story-v1.mp4",
+   "project_path": "jack-runs/2026-11-27-save-story-v1/save-story-v1.mp4",
+   "bytes": 32136896,
+   "sha256": "250f87ee450469014d42c891181a70727d4741dac0bb54829d521f107c897c07",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-save-story-v2/save-story-v2.mp4",
+   "project_path": "jack-runs/2026-11-27-save-story-v2/save-story-v2.mp4",
+   "bytes": 34259161,
+   "sha256": "92971c8f6bb629e9fbd77904075f20a5a6a889de7cce4119ef35ce6eacda6a77",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-save-story-v3/composition/mix.wav",
+   "project_path": "jack-runs/2026-11-27-save-story-v3/composition/mix.wav",
+   "bytes": 12090708,
+   "sha256": "55f4e0dd6a6a4e124ac770175cc9700405bc63c419c62d78ec12c9f8062014b6",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-save-story-v3/save-story-v3.mp4",
+   "project_path": "jack-runs/2026-11-27-save-story-v3/save-story-v3.mp4",
+   "bytes": 33127450,
+   "sha256": "dfd878b148746378fc22d7dbcae022e7078600687313389cae1f26f4df9f8f55",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-save-to-server-hindi/save-hindi.mp4",
+   "project_path": "jack-runs/2026-11-27-save-to-server-hindi/save-hindi.mp4",
+   "bytes": 23682918,
+   "sha256": "a1c3e10052008f6f5831a5678df490e8a4d5dae627007ae11c4ef9c8c9148fd3",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-save-to-server-v2/save-to-server-v2.mp4",
+   "project_path": "jack-runs/2026-11-27-save-to-server-v2/save-to-server-v2.mp4",
+   "bytes": 16142193,
+   "sha256": "cc2b3c6b240874b61ddf205b7c98ef0db79dd227a4f785ea3338cded7ea3b156",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-save-to-server-v3/save-to-server-v3-bit.mp4",
+   "project_path": "jack-runs/2026-11-27-save-to-server-v3/save-to-server-v3-bit.mp4",
+   "bytes": 17413841,
+   "sha256": "0d4447553f7dba9800ac9f94d6bab260f54220f51ac58d42ba031f7c4e4ede24",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-save-to-server-v5/save-v5.mp4",
+   "project_path": "jack-runs/2026-11-27-save-to-server-v5/save-v5.mp4",
+   "bytes": 22028567,
+   "sha256": "27b681a0d1cda995db005369af5bb3f049a3f3088e877119e5fddfcc4e7019e6",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-save-to-server/save-to-server.mp4",
+   "project_path": "jack-runs/2026-11-27-save-to-server/save-to-server.mp4",
+   "bytes": 10543789,
+   "sha256": "1d9aa45947ccca3997de3d85fdb2ca98b70483facce4fb5ebe2937341d91459f",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-wifi-part2-v1/wifi-part2-v1.mp4",
+   "project_path": "jack-runs/2026-11-27-wifi-part2-v1/wifi-part2-v1.mp4",
+   "bytes": 15413202,
+   "sha256": "ab469290b4f5365d3b5244949f547d943498e6334b3f4e99e2aec44fc00b5733",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-wifi-part2-v2/composition/mix.wav",
+   "project_path": "jack-runs/2026-11-27-wifi-part2-v2/composition/mix.wav",
+   "bytes": 10408020,
+   "sha256": "14ac6f49319bb352e983c86b8cb8683b0c85bd3a823eb7022b8db68d464a2bc8",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-27-wifi-part2-v2/wifi-part2-v2.mp4",
+   "project_path": "jack-runs/2026-11-27-wifi-part2-v2/wifi-part2-v2.mp4",
+   "bytes": 16212638,
+   "sha256": "efdbfd1cf8e0c2f23a6fb0303dd773e8e5992b82ea4bb38c32b7ebaba0815c99",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-github-ollama-v2/composition/mix.wav",
+   "project_path": "jack-runs/2026-11-28-github-ollama-v2/composition/mix.wav",
+   "bytes": 12192660,
+   "sha256": "c1abe3c88facb779015c3da7d64cef33181b8508ef7f37cf04a7b30be54a2434",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-github-ollama-v2/github-ollama-v2.mp4",
+   "project_path": "jack-runs/2026-11-28-github-ollama-v2/github-ollama-v2.mp4",
+   "bytes": 18867252,
+   "sha256": "cc704d322e14adc78abaed24f7d6e927d1cfa86186a15e6419d6831d5cfd15c5",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-google-search-toon-10s/google-search-toon-10s.mp4",
+   "project_path": "jack-runs/2026-11-28-google-search-toon-10s/google-search-toon-10s.mp4",
+   "bytes": 6145699,
+   "sha256": "84d082254b819e9fa1d5bab1c597f7d3552067230acdb08e66148c84bcfc75d4",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-harsh-toon-test/audio/mix.wav",
+   "project_path": "jack-runs/2026-11-28-harsh-toon-test/audio/mix.wav",
+   "bytes": 889044,
+   "sha256": "2dcdd62aed2d7bb730c6d25e0e6a3293de5583939179bfbd0f3833baf8423cd4",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-harsh-toon-test/harsh_toon_pov_test_v1.mp4",
+   "project_path": "jack-runs/2026-11-28-harsh-toon-test/harsh_toon_pov_test_v1.mp4",
+   "bytes": 4138362,
+   "sha256": "7e8ef4a141bd7016aa6df3614d9e20c9a6f7f885c753fcacd05f5e33e76e9d24",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-harsh-toon-test/harsh_toon_pov_test_v2.mp4",
+   "project_path": "jack-runs/2026-11-28-harsh-toon-test/harsh_toon_pov_test_v2.mp4",
+   "bytes": 3278148,
+   "sha256": "9dd6dd0cb0b5df06fb8d98fd8d8a7a7a2e6ad55845ed9fecefb7dedb99f7a4f7",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-maps-story-teaser/composition/mix.wav",
+   "project_path": "jack-runs/2026-11-28-maps-story-teaser/composition/mix.wav",
+   "bytes": 3239124,
+   "sha256": "62b7d35c9eb85fbc02ef07b1512c18995e8786ff003350979465898fb70d60f4",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-maps-story-teaser/composition/mix_raw.wav",
+   "project_path": "jack-runs/2026-11-28-maps-story-teaser/composition/mix_raw.wav",
+   "bytes": 1622450,
+   "sha256": "e4727d9106b272a7082644bc52ce6e4c15980bda24d7fe4d5bef452fe4c54640",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-maps-story-teaser/maps-story-teaser.mp4",
+   "project_path": "jack-runs/2026-11-28-maps-story-teaser/maps-story-teaser.mp4",
+   "bytes": 7635556,
+   "sha256": "2b50e437eeff802147fc0218a0889f1b1efb40ea226ca0545d2d98e1eea12d99",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-28-maps-story-teaser/qa/mix_48k.wav",
+   "project_path": "jack-runs/2026-11-28-maps-story-teaser/qa/mix_48k.wav",
+   "bytes": 3237588,
+   "sha256": "824e258b95ed015858b31cb02d5b3d2aa32fe40aba6f6a3ad6c5e219df13c6e4",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-29-toon-cast-test/audio/mix.wav",
+   "project_path": "jack-runs/2026-11-29-toon-cast-test/audio/mix.wav",
+   "bytes": 3096028,
+   "sha256": "99da6b0da6d2ac25f13f1a2988176c42c6e06317d1719ea6dd2f87a84e3d21aa",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-29-toon-cast-test/audio/raw_mix.wav",
+   "project_path": "jack-runs/2026-11-29-toon-cast-test/audio/raw_mix.wav",
+   "bytes": 1550902,
+   "sha256": "8ad73a63d395d8ec6e8a8a9dd12a025cfc806f952eb36674f1ef655b34df803c",
+   "reason": "final audio mix; rebuilt by the run's mix step from voice lines + SFX"
+  },
+  {
+   "repo_path": "jack/runs/2026-11-29-toon-cast-test/toon_cast_test_v1.mp4",
+   "project_path": "jack-runs/2026-11-29-toon-cast-test/toon_cast_test_v1.mp4",
+   "bytes": 11346107,
+   "sha256": "0e1cd3e186fd5ec0877d9f16b10cb0ec94e4d4bdf673ee1af4d99db6eb77eec7",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  },
+  {
+   "repo_path": "jack/voice/cast-voices-2026-11-27/cast-voices.mp4",
+   "project_path": "jack-voice/cast-voices-2026-11-27/cast-voices.mp4",
+   "bytes": 483725,
+   "sha256": "0e9c691112fabf56f009137febc99da20fd56aea77df60c92db4cb22e1f5d48d",
+   "reason": "rendered MP4; kept out of Git to save space (user, 29 Nov)"
+  }
+ ],
+ "generated_dirs_not_listed_per_file": [
+  {
+   "project_dir": "jack-qa/reports/save-story-v3/frames",
+   "files": 22,
+   "bytes": 2870424,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-qa/reports/save-story-v3/probe",
+   "files": 253,
+   "bytes": 31702310,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-qa/reports/save-story-v3/probe_0",
+   "files": 253,
+   "bytes": 31517618,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-qa/reports/save-story-v3/probe_1",
+   "files": 253,
+   "bytes": 31504141,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-qa/reports/wifi-part2-v2/frames",
+   "files": 25,
+   "bytes": 2346535,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-qa/reports/wifi-part2-v2/probe",
+   "files": 219,
+   "bytes": 20652675,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-qa/reports/wifi-part2-v2/probe_0",
+   "files": 219,
+   "bytes": 20652535,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-qa/reports/wifi-part2-v2/probe_1",
+   "files": 219,
+   "bytes": 20350305,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-runs/2026-11-27-google-maps-v1/qa/frames",
+   "files": 23,
+   "bytes": 3235930,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-runs/2026-11-27-google-maps-v1/qa/probe_0",
+   "files": 245,
+   "bytes": 33521826,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-runs/2026-11-27-google-maps-v1/qa/probe_1",
+   "files": 245,
+   "bytes": 33561493,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-runs/2026-11-27-google-maps-v1/qa/probe_2",
+   "files": 245,
+   "bytes": 33835961,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-runs/2026-11-28-maps-story-teaser/qa/frames",
+   "files": 8,
+   "bytes": 1277713,
+   "reason": "generated QA probe/frames"
+  },
+  {
+   "project_dir": "jack-runs/2026-11-28-maps-story-teaser/qa/probe_0",
+   "files": 69,
+   "bytes": 10448909,
+   "reason": "generated QA probe/frames"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#16110d;font-family:Inter,sans-serif}
+#g{display:grid;grid-template-columns:repeat(4,340px);gap:10px 20px;padding:30px 40px;background:radial-gradient(ellipse at 50% 40%,#2a1f19,#120d0a)}
+.c{display:flex;flex-direction:column;align-items:center}.c div{width:300px;height:470px}
+.c b{color:#f4e6d2;font-size:26px;font-weight:700;margin-top:4px}
+</style></head><body><div id="g"></div><script type="module">
+import { mountAnu, poseAnu } from './anu.mjs';
+const P=[['smile','Smile',{}],['excited','Excited "Arre yaar!"',{}],['shocked','Shocked',{}],['grin','Phone check',{phone:1}],
+['worried','Pareshaan (worried)',{phone:1,screenOn:0}],['think','Thinking',{}],['laugh','Laughing',{}],['wink','Wink',{}]];
+const g=document.getElementById('g');
+for(const [m,l,o] of P){const c=document.createElement('div');c.className='c';c.innerHTML='<div></div><b>'+l+'</b>';g.append(c);
+ poseAnu(mountAnu(c.firstChild),0.5,{mood:m,bounce:0,...o});}
+window.done=1;
+</script></body></html>

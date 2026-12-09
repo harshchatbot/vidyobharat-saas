@@ -1,0 +1,218 @@
+{
+  "audience": {
+    "persona": "A developer or technical creator who already uses AI image tools or LLM APIs and wants to add video generation to a side project, content workflow or product without paying per-clip for a closed API.",
+    "skill_level": "Intermediate: comfortable cloning a GitHub repo, installing Python or Node dependencies and reading a README; not necessarily a diffusion-model researcher.",
+    "pain_point": "The open-source video space is crowded and confusing: research code, full models, editors and agent systems all look alike in search results, so it is hard to tell which repo actually fits their job and what hardware or setup it needs.",
+    "desired_outcome": "Know which kind of open-source tool fits which job (generate clips from a prompt, edit existing footage consistently, or programmatically assemble a finished video) and pick one to try this week.",
+    "language_guidance": "Plain, practical English. Name the repo, say what job it does in one line, give one concrete use, then one honest caveat. Use terms like 'text-to-video', 'GPU', 'license' and 'render' but explain anything more specialised in a few words.",
+    "assumptions": [
+      "Viewer has access to a laptop and possibly a consumer or cloud GPU, but this is not evidenced.",
+      "Viewer cares about license terms for commercial use; inferred from the creator audience, not measured.",
+      "Viewer prefers tools that are actively maintained; recency is taken from GitHub push dates."
+    ],
+    "practical_example": "A creator making a 30-second product explainer: generate a short establishing clip with an open video model, keep the style consistent across edited shots, then assemble titles, captions and narration into a final vertical MP4 with a code-driven renderer.",
+    "avoid": [
+      "Unverified quality or speed comparisons between models",
+      "Claims that any tool is free to run without noting GPU or hosting cost",
+      "Research jargon such as DDPM, latent diffusion or temporal attention without explanation",
+      "Hype words like 'insane', 'game-changer' or 'kills Sora'",
+      "Implying a GitHub star count proves quality"
+    ]
+  },
+  "virality": {
+    "hooks": [
+      {
+        "text": "Open-source AI video is really three different jobs, not one.",
+        "payoff": "Sort the repos into generate, edit and assemble, then name one tool for each job and its real cost.",
+        "curiosity": 4,
+        "clarity": 5,
+        "relevance": 5,
+        "evidence_fit": 5,
+        "id": "H1"
+      },
+      {
+        "text": "Stop paying per clip: these open-source repos cover the whole video pipeline.",
+        "payoff": "Show a model for clips, a framework for consistent edits and a renderer for the finished MP4, with GPU and license caveats.",
+        "curiosity": 3,
+        "clarity": 4,
+        "relevance": 5,
+        "evidence_fit": 2,
+        "id": "H2"
+      },
+      {
+        "text": "The most-starred AI video repo here does not generate pixels.",
+        "payoff": "HyperFrames turns HTML into deterministic MP4s; pair it with a generation model like Helios to get finished videos.",
+        "curiosity": 5,
+        "clarity": 3,
+        "relevance": 4,
+        "evidence_fit": 4,
+        "id": "H3"
+      }
+    ],
+    "retention_beats": [
+      "0-5s: hook that reframes the confusion as three jobs",
+      "5-17s: generate clips: Helios minute-scale video, caveat single H100 GPU per README",
+      "17-26s: edit footage: TokenFlow keeps edits consistent across frames without retraining",
+      "26-38s: assemble: HyperFrames renders HTML, CSS and animation into MP4; OpenMontage adds an agent workflow, note AGPL license",
+      "38-45s: takeaway: pick one tool per job, check GPU and license, CTA to save"
+    ],
+    "critic": {
+      "reviews": {
+        "H1": {
+          "curiosity": 4,
+          "clarity": 5,
+          "relevance": 5,
+          "evidence_fit": 5,
+          "reason": "Reframes a confusing category into a simple mental model that the sources directly support: Helios and Sana generate, TokenFlow edits, HyperFrames and OpenMontage assemble. Specific, honest and sets up the whole video."
+        },
+        "H2": {
+          "curiosity": 3,
+          "clarity": 4,
+          "relevance": 5,
+          "evidence_fit": 2,
+          "reason": "'Stop paying per clip' implies free generation, but Helios cites a single H100 GPU and nothing in the evidence supports zero running cost. Generic opener with an unsupported promise."
+        },
+        "H3": {
+          "curiosity": 5,
+          "clarity": 3,
+          "relevance": 4,
+          "evidence_fit": 4,
+          "reason": "Strong curiosity gap and true within this research set (HyperFrames has the most stars), but it depends on a star-count framing the audience profile warns against, and it only pays off one third of the video."
+        }
+      },
+      "winner": "H1"
+    },
+    "selected": {
+      "text": "Open-source AI video is really three different jobs, not one.",
+      "payoff": "Sort the repos into generate, edit and assemble, then name one tool for each job and its real cost.",
+      "curiosity": 4,
+      "clarity": 5,
+      "relevance": 5,
+      "evidence_fit": 5,
+      "id": "H1"
+    }
+  },
+  "trends": {
+    "discussions": [],
+    "discussion_errors": [
+      {
+        "query": "Sana",
+        "error": "URLError",
+        "http_status": null
+      },
+      {
+        "query": "Tune-A-Video",
+        "error": "URLError",
+        "http_status": null
+      },
+      {
+        "query": "Stable-Diffusion",
+        "error": "URLError",
+        "http_status": null
+      },
+      {
+        "query": "Helios",
+        "error": "URLError",
+        "http_status": null
+      },
+      {
+        "query": "TokenFlow",
+        "error": "URLError",
+        "http_status": null
+      }
+    ],
+    "observed_at": "2026-11-26T19:50:55.126807+00:00",
+    "window_start": "2026-10-27",
+    "signals": [
+      {
+        "source_id": 1,
+        "repository": "NVlabs/Sana",
+        "status": "search_snapshot",
+        "stars": 9908,
+        "forks": 816,
+        "pushed_at": "2026-11-25T06:31:38Z",
+        "error": "HTTPError",
+        "http_status": 403,
+        "freshness": "recent"
+      },
+      {
+        "source_id": 2,
+        "repository": "showlab/Tune-A-Video",
+        "status": "search_snapshot",
+        "stars": 4354,
+        "forks": 388,
+        "pushed_at": "2023-10-25T02:00:06Z",
+        "error": "HTTPError",
+        "http_status": 403,
+        "freshness": "outside_window"
+      },
+      {
+        "source_id": 3,
+        "repository": "FurkanGozukara/Stable-Diffusion",
+        "status": "search_snapshot",
+        "stars": 2786,
+        "forks": 375,
+        "pushed_at": "2026-11-20T02:32:06Z",
+        "error": "HTTPError",
+        "http_status": 403,
+        "freshness": "recent"
+      },
+      {
+        "source_id": 4,
+        "repository": "PKU-YuanGroup/Helios",
+        "status": "search_snapshot",
+        "stars": 2286,
+        "forks": 206,
+        "pushed_at": "2026-11-01T09:00:35Z",
+        "error": "HTTPError",
+        "http_status": 403,
+        "freshness": "recent"
+      },
+      {
+        "source_id": 5,
+        "repository": "omerbt/TokenFlow",
+        "status": "search_snapshot",
+        "stars": 1710,
+        "forks": 141,
+        "pushed_at": "2025-02-03T15:34:18Z",
+        "error": "HTTPError",
+        "http_status": 403,
+        "freshness": "outside_window"
+      },
+      {
+        "source_id": 6,
+        "repository": "lucidrains/video-diffusion-pytorch",
+        "status": "search_snapshot",
+        "stars": 1393,
+        "forks": 142,
+        "pushed_at": "2024-05-03T16:58:59Z",
+        "error": "HTTPError",
+        "http_status": 403,
+        "freshness": "outside_window"
+      },
+      {
+        "source_id": 7,
+        "repository": "heygen-com/hyperframes",
+        "status": "search_snapshot",
+        "stars": 90739,
+        "forks": 8469,
+        "pushed_at": "2026-11-26T19:41:19Z",
+        "error": "HTTPError",
+        "http_status": 403,
+        "freshness": "recent"
+      },
+      {
+        "source_id": 8,
+        "repository": "OpenMontageInc/OpenMontage",
+        "status": "search_snapshot",
+        "stars": 83616,
+        "forks": 11405,
+        "pushed_at": "2026-11-16T06:55:27Z",
+        "error": "HTTPError",
+        "http_status": 403,
+        "freshness": "recent"
+      }
+    ],
+    "limitations": "GitHub activity and cumulative popularity only; not star growth, social trends or virality."
+  }
+}

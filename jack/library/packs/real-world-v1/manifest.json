@@ -1,0 +1,364 @@
+{
+ "pack": "real-world-v1",
+ "style": "warm soft-shaded 2.5D vector, top-left light, transparent background",
+ "license": "original, made for The Technology Fiction",
+ "assets": [
+  {
+   "id": "car",
+   "file": "svg/car.svg",
+   "png": "png/car.png",
+   "width": 400,
+   "height": 220,
+   "tags": [
+    "vehicle",
+    "road",
+    "traffic",
+    "city"
+   ]
+  },
+  {
+   "id": "auto_rickshaw",
+   "file": "svg/auto_rickshaw.svg",
+   "png": "png/auto_rickshaw.png",
+   "width": 360,
+   "height": 300,
+   "tags": [
+    "vehicle",
+    "india",
+    "road",
+    "city"
+   ]
+  },
+  {
+   "id": "scooter",
+   "file": "svg/scooter.svg",
+   "png": "png/scooter.png",
+   "width": 320,
+   "height": 260,
+   "tags": [
+    "vehicle",
+    "delivery",
+    "road"
+   ]
+  },
+  {
+   "id": "bus",
+   "file": "svg/bus.svg",
+   "png": "png/bus.png",
+   "width": 520,
+   "height": 260,
+   "tags": [
+    "vehicle",
+    "city",
+    "public-transport"
+   ]
+  },
+  {
+   "id": "train",
+   "file": "svg/train.svg",
+   "png": "png/train.png",
+   "width": 640,
+   "height": 240,
+   "tags": [
+    "vehicle",
+    "railway",
+    "india",
+    "irctc",
+    "travel"
+   ]
+  },
+  {
+   "id": "office_tower",
+   "file": "svg/office_tower.svg",
+   "png": "png/office_tower.png",
+   "width": 300,
+   "height": 520,
+   "tags": [
+    "building",
+    "city",
+    "company",
+    "office"
+   ]
+  },
+  {
+   "id": "apartment",
+   "file": "svg/apartment.svg",
+   "png": "png/apartment.png",
+   "width": 320,
+   "height": 440,
+   "tags": [
+    "building",
+    "home",
+    "city",
+    "housing"
+   ]
+  },
+  {
+   "id": "house",
+   "file": "svg/house.svg",
+   "png": "png/house.png",
+   "width": 340,
+   "height": 300,
+   "tags": [
+    "building",
+    "home",
+    "india",
+    "family"
+   ]
+  },
+  {
+   "id": "kirana_shop",
+   "file": "svg/kirana_shop.svg",
+   "png": "png/kirana_shop.png",
+   "width": 360,
+   "height": 320,
+   "tags": [
+    "building",
+    "shop",
+    "india",
+    "upi",
+    "payment",
+    "street"
+   ]
+  },
+  {
+   "id": "data_center",
+   "file": "svg/data_center.svg",
+   "png": "png/data_center.png",
+   "width": 460,
+   "height": 300,
+   "tags": [
+    "building",
+    "server",
+    "cloud",
+    "storage",
+    "company"
+   ]
+  },
+  {
+   "id": "cell_tower",
+   "file": "svg/cell_tower.svg",
+   "png": "png/cell_tower.png",
+   "width": 240,
+   "height": 520,
+   "tags": [
+    "network",
+    "mobile",
+    "4g",
+    "5g",
+    "signal"
+   ]
+  },
+  {
+   "id": "satellite",
+   "file": "svg/satellite.svg",
+   "png": "png/satellite.png",
+   "width": 420,
+   "height": 260,
+   "tags": [
+    "space",
+    "gps",
+    "internet",
+    "signal",
+    "isro"
+   ]
+  },
+  {
+   "id": "satellite_dish",
+   "file": "svg/satellite_dish.svg",
+   "png": "png/satellite_dish.png",
+   "width": 260,
+   "height": 280,
+   "tags": [
+    "space",
+    "tv",
+    "signal",
+    "home"
+   ]
+  },
+  {
+   "id": "globe_earth",
+   "file": "svg/globe_earth.svg",
+   "png": "png/globe_earth.png",
+   "width": 360,
+   "height": 360,
+   "tags": [
+    "space",
+    "world",
+    "internet",
+    "scale"
+   ]
+  },
+  {
+   "id": "road",
+   "file": "svg/road.svg",
+   "png": "png/road.png",
+   "width": 600,
+   "height": 200,
+   "tags": [
+    "street",
+    "traffic",
+    "city",
+    "tile"
+   ]
+  },
+  {
+   "id": "road_intersection",
+   "file": "svg/road_intersection.svg",
+   "png": "png/road_intersection.png",
+   "width": 400,
+   "height": 400,
+   "tags": [
+    "street",
+    "traffic",
+    "city",
+    "tile"
+   ]
+  },
+  {
+   "id": "streetlight",
+   "file": "svg/streetlight.svg",
+   "png": "png/streetlight.png",
+   "width": 160,
+   "height": 420,
+   "tags": [
+    "street",
+    "city",
+    "night"
+   ]
+  },
+  {
+   "id": "traffic_light",
+   "file": "svg/traffic_light.svg",
+   "png": "png/traffic_light.png",
+   "width": 120,
+   "height": 360,
+   "tags": [
+    "street",
+    "traffic",
+    "signal"
+   ]
+  },
+  {
+   "id": "tree",
+   "file": "svg/tree.svg",
+   "png": "png/tree.png",
+   "width": 240,
+   "height": 320,
+   "tags": [
+    "nature",
+    "street",
+    "city"
+   ]
+  },
+  {
+   "id": "person",
+   "file": "svg/person.svg",
+   "png": "png/person.png",
+   "width": 160,
+   "height": 260,
+   "tags": [
+    "people",
+    "user",
+    "crowd"
+   ]
+  },
+  {
+   "id": "person_on_phone",
+   "file": "svg/person_on_phone.svg",
+   "png": "png/person_on_phone.png",
+   "width": 160,
+   "height": 260,
+   "tags": [
+    "people",
+    "phone",
+    "user",
+    "mobile",
+    "upi"
+   ]
+  },
+  {
+   "id": "person_waving",
+   "file": "svg/person_waving.svg",
+   "png": "png/person_waving.png",
+   "width": 180,
+   "height": 260,
+   "tags": [
+    "people",
+    "hello",
+    "user"
+   ]
+  },
+  {
+   "id": "crowd_on_phones",
+   "file": "svg/crowd_on_phones.svg",
+   "png": "png/crowd_on_phones.png",
+   "width": 560,
+   "height": 300,
+   "tags": [
+    "people",
+    "crowd",
+    "scale",
+    "traffic",
+    "users",
+    "phone"
+   ]
+  },
+  {
+   "id": "tv",
+   "file": "svg/tv.svg",
+   "png": "png/tv.png",
+   "width": 420,
+   "height": 320,
+   "tags": [
+    "home",
+    "tv",
+    "streaming",
+    "cricket",
+    "family"
+   ]
+  },
+  {
+   "id": "arcade_machine",
+   "file": "svg/arcade_machine.svg",
+   "png": "png/arcade_machine.png",
+   "width": 240,
+   "height": 440,
+   "tags": [
+    "game",
+    "fun",
+    "gaming",
+    "parlour"
+   ]
+  },
+  {
+   "id": "game_parlour",
+   "file": "svg/game_parlour.svg",
+   "png": "png/game_parlour.png",
+   "width": 520,
+   "height": 400,
+   "tags": [
+    "game",
+    "fun",
+    "gaming",
+    "parlour",
+    "shop",
+    "street"
+   ]
+  },
+  {
+   "id": "laptop_student",
+   "file": "svg/laptop_student.svg",
+   "png": "png/laptop_student.png",
+   "width": 360,
+   "height": 260,
+   "tags": [
+    "home",
+    "study",
+    "student",
+    "laptop",
+    "work"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "meta": {
+  "name": "2026-11-28-maps-story-teaser",
+  "video": "/mnt/project-files/jack-runs/2026-11-28-maps-story-teaser/maps-story-teaser.mp4",
+  "composition": "/mnt/project-files/jack-runs/2026-11-28-maps-story-teaser/composition",
+  "when": "2026-11-28 06:27",
+  "script": null,
+  "duration": 16.833333,
+  "audio_stats": "Summary:\n\n  Integrated loudness:\n    I:         -14.8 LUFS\n    Threshold: -25.5 LUFS\n\n  Loudness range:\n    LRA:         2.8 LU\n    Threshold: -35.3 LUFS\n    LRA low:   -17.0 LUFS\n    LRA high:  -14.1 LUFS\n\n  True peak:\n    Peak:       -3.9 dBFS",
+  "css_fixes": null,
+  "audio_fixed_video": null
+ },
+ "status": "PASS",
+ "score": 91,
+ "history": [
+  {
+   "iter": 0,
+   "errors": 0,
+   "warnings": 3,
+   "score": 91,
+   "fixes": []
+  }
+ ],
+ "issues": [
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "mispronounced",
+   "what": "Voice may not say the script clearly (match 85%)",
+   "t": 0.45,
+   "t_end": 2.814,
+   "detail": "script: हौ मियाँ! Concert शुरू, तुम किदर हो?! | heard: हो मिया, कांसर्ट शुरू, तुम किदर हो?",
+   "fix": {
+    "type": "regen-voice",
+    "line": "s01_call"
+   },
+   "box": null,
+   "target": "s01_call"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "word_unclear",
+   "what": "Word(s) not heard clearly: Maps, Maps",
+   "t": 4.807,
+   "t_end": 7.329,
+   "detail": "script: नक्को टेंशन! Maps खोल... Maps सब जानता है! | heard: नक्को टेंशन, मैप्स खोल, मैप्स सब जानता है",
+   "fix": {
+    "type": "regen-voice",
+    "line": "s03_maps"
+   },
+   "box": null,
+   "target": "s03_maps"
+  },
+  {
+   "stage": "audio",
+   "severity": "warn",
+   "code": "word_unclear",
+   "what": "Word(s) not heard clearly: Maps",
+   "t": 7.779,
+   "t_end": 9.458,
+   "detail": "script: पर Maps को पता कैसे चलता है? | heard: पर maps को पता कैसे चलता है",
+   "fix": {
+    "type": "regen-voice",
+    "line": "h04_doubt"
+   },
+   "box": null,
+   "target": "h04_doubt"
+  },
+  {
+   "stage": "visual",
+   "severity": "info",
+   "code": "semantic_mismatch",
+   "what": "Call card partly covers the LIVE CONCERT poster",
+   "t": 1.6,
+   "t_end": null,
+   "detail": "Poster is still readable at 0:08 and the end card repeats 7 PM, so the stakes stay clear.",
+   "fix": {
+    "type": "manual",
+    "hint": "Next time place the poster lower-right in the street layout."
+   },
+   "box": null,
+   "target": "review:1.6semantic_mismatch"
+  },
+  {
+   "stage": "script",
+   "severity": "info",
+   "code": "other",
+   "what": "Teaser format: no takeaway by design",
+   "t": 0.5,
+   "t_end": null,
+   "detail": "Story teaser for tonight's Reel; hook (incoming call + jam), doubt, Bit tease, comedy beat (biryani) and 7 PM CTA all present. Hinglish natural, Dakhni words (hau, miyan, nakko, kidhar, rai) used lightly.",
+   "fix": {
+    "type": "manual",
+    "hint": "none"
+   },
+   "box": null,
+   "target": "review:0.5other"
+  }
+ ],
+ "sheets": {
+  "key": [
+   "/mnt/project-files/jack-runs/2026-11-28-maps-story-teaser/qa/review_keyframes_1.jpg"
+  ],
+  "flagged": null
+ }
+}

@@ -1,0 +1,247 @@
+{
+  "script": {
+    "min_seconds": 30,
+    "max_seconds": 65,
+    "max_words_per_sec": 3.6,
+    "hook_max_start": 0.5,
+    "hook_max_words": 12,
+    "hook_tension_re": "\\?|!|\\d|kabhi|kya|kaise|kyun|kahan|phans|gaya|gayi|khatam|galti|danger|secret|sach|nahi",
+    "max_phrase_words": 8,
+    "story": {
+      "doubt_re": "\\?|arre|hua|nahi|gaya|gayi|kya|kaise|kahan",
+      "bit_question_re": "socha|pata hai|jaante ho|yaad hai|kya hota|kaise|kahan",
+      "show_re": "dikhata|dikhaata|batata|batata|chalo|andar|dekhte|aao|chal",
+      "takeaway_re": "yaad rakh|tip|matlab|hamesha|kabhi mat|bas ek|isliye|toh agli baar",
+      "cta_re": "follow|part \\d|save kar|share kar|comment"
+    },
+    "min_speaker_switches": 4,
+    "banned": [
+      "rangmanch\\s*ai",
+      "rangmanchai(\\.com)?",
+      "rangmanch\\.com"
+    ],
+    "bookish": {
+      "surakshit": "safe",
+      "sahejna": "save karna",
+      "sahej": "save",
+      "prati": "har / per",
+      "seekh": "tip / baat",
+      "kripya": "please",
+      "atah": "isliye",
+      "evam": "aur",
+      "tatha": "aur",
+      "uprant": "baad",
+      "dwara": "se",
+      "sambhav": "ho sakta",
+      "pashchat": "baad",
+      "suchna": "info",
+      "sanchar": "network / connection",
+      "सुरक्षित": "सेफ़",
+      "सहेज": "सेव",
+      "प्रति": "हर",
+      "कृपया": "प्लीज़",
+      "द्वारा": "से",
+      "संभव": "हो सकता",
+      "पश्चात": "बाद"
+    },
+    "jargon": [
+      "server",
+      "packet",
+      "protocol",
+      "cache",
+      "router",
+      "latency",
+      "bandwidth",
+      "api",
+      "encryption",
+      "outbox",
+      "backoff",
+      "algorithm",
+      "database",
+      "cloud",
+      "ip address",
+      "dns",
+      "byte",
+      "ssd",
+      "ram",
+      "cpu",
+      "gpu",
+      "token"
+    ],
+    "explain_re": "yaani|matlab|kehte hain|jaise|ek tarah|samjho|socho|bole toh|naam hai|kehlata",
+    "claim_re": "\\d+\\s*(%|percent|crore|lakh|million|billion|km|ms|second|saal|guna|x\\b)|sabse (bada|tez|zyada)|duniya (ka|ki|ke)|record|har din|har second",
+    "max_seconds_note": "User chose ~60 s story episodes on 2026-11-27 (was 45)."
+  },
+  "visual": {
+    "persist_seconds": 0.75,
+    "min_font_px_checked": 14,
+    "min_font_px_safe": 28,
+    "contrast_min_font": 30,
+    "contrast_min": 3.0,
+    "contrast_min_shadow": 1.6,
+    "overlap_frac": 0.18,
+    "overlap_min_font": 22,
+    "char_clip_frac": 0.2,
+    "caption_group": "cap",
+    "caption_linger_s": 0.9,
+    "safe_zone": {
+      "top": 200,
+      "bottom": 1600,
+      "left": 40,
+      "right": 940,
+      "right_col_from_y": 1050
+    },
+    "black_mean": 10,
+    "blank_std": 4,
+    "freeze_diff": 0.25,
+    "max_static_s": 2.5,
+    "cut_diff": 18,
+    "max_shot_s": 12
+  },
+  "audio": {
+    "target_lufs": -14,
+    "lufs_tol": 1.0,
+    "max_true_peak": -1.0,
+    "max_clipped_samples": 20,
+    "silence_db": -55,
+    "max_silence_s": 0.5,
+    "min_voice_over_bed_db": 6,
+    "max_voice_over_bed_db": 30,
+    "line_level_tol_db": 6,
+    "max_sync_offset_s": 0.12,
+    "asr_model": "deepdml/faster-whisper-large-v3-turbo-ct2",
+    "asr_min_score": 0.85,
+    "asr_bad_score": 0.7,
+    "asr_word_min": 75,
+    "phon_map": [
+      [
+        "ow",
+        "o"
+      ],
+      [
+        "ph",
+        "f"
+      ],
+      [
+        "w",
+        "v"
+      ],
+      [
+        "z",
+        "j"
+      ],
+      [
+        "q",
+        "k"
+      ],
+      [
+        "sh",
+        "s"
+      ],
+      [
+        "chh",
+        "c"
+      ],
+      [
+        "ch",
+        "c"
+      ],
+      [
+        "kh",
+        "k"
+      ],
+      [
+        "gh",
+        "g"
+      ],
+      [
+        "th",
+        "t"
+      ],
+      [
+        "dh",
+        "d"
+      ],
+      [
+        "bh",
+        "b"
+      ],
+      [
+        "jh",
+        "j"
+      ],
+      [
+        "T",
+        "t"
+      ],
+      [
+        "D",
+        "d"
+      ],
+      [
+        "R",
+        "r"
+      ],
+      [
+        "N",
+        "n"
+      ],
+      [
+        "M",
+        "n"
+      ],
+      [
+        "S",
+        "s"
+      ],
+      [
+        "G",
+        "g"
+      ],
+      [
+        "y",
+        "i"
+      ],
+      [
+        "c",
+        "k"
+      ]
+    ],
+    "gap_threshold": 0.018,
+    "max_inner_gap_s": 0.35
+  },
+  "release": {
+    "min_score": 90,
+    "note": "User rule 2026-11-29: production needs 90+ with zero errors, and QA must judge visuals (sign-off), audio and SFX. Was 75 (28 Nov)."
+  },
+  "profiles": {
+    "insta_story": {
+      "note": "Instagram Story teasers (user asked 2026-11-28). Set \"format\": \"insta_story\" in timeline.json.",
+      "min_seconds": 8,
+      "max_seconds": 20,
+      "min_speaker_switches": 3,
+      "skip_beats": [
+        "curious question",
+        "takeaway"
+      ],
+      "story": {
+        "cta_re": "follow|7 baje|7 pm|reel|dekhna|reminder|link"
+      }
+    }
+  },
+  "sfx": {
+    "max_offset_s": 0.35,
+    "accent_beats": [
+      "reveal",
+      "aha",
+      "twist",
+      "scene_change"
+    ],
+    "accent_window_s": 0.6,
+    "voice_gain": 1.4,
+    "fx_gain": 0.5,
+    "min_rel_db": -26,
+    "max_rel_db_over_voice": 3,
+    "clutter_window_s": 1.0
+  }
+}

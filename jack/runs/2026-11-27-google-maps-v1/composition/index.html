@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif}
+.scene{position:absolute;inset:0;overflow:hidden}
+.abs{position:absolute}
+img.s{position:absolute;display:block}
+.chr{position:absolute;width:300px;height:460px;transform-origin:0 0}
+.bitbox{position:absolute;width:200px;height:220px;transform-origin:100px 110px}
+.bubble{position:absolute;padding:14px 26px;border-radius:30px;background:#fff;border:6px solid #222;font:900 52px/1 Inter;color:#e53935;white-space:nowrap;opacity:0;transform-origin:50% 100%}
+.chip{position:absolute;padding:14px 26px;border-radius:26px;background:#1d1433e6;border:4px solid #ffd166;color:#fff;font:900 46px/1 Inter;white-space:nowrap}
+.ttl{position:absolute;left:40px;right:40px;text-align:center;font:900 84px/1.05 Inter;color:#fff;text-shadow:0 0 30px #5ff2d8aa,0 6px 0 #0b3b3a}
+.lbl{position:absolute;font:800 34px/1 Inter;color:#fff;background:#0d2a3acc;border:3px solid #5ff2d8;border-radius:16px;padding:8px 14px;white-space:nowrap}
+#cap{left:40px;right:40px;top:1450px;text-align:center;font:900 64px/1.2 Inter;color:#fff;text-shadow:0 4px 0 #2e2252}
+#cap span{display:inline-block;margin:0 9px;transform-origin:50% 80%}
+#who{left:0;right:0;top:1395px;text-align:center;font:800 32px/1 Inter;letter-spacing:.18em}
+#flash{inset:0;background:#fff;opacity:0}
+/* street */
+#world{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+#bg{position:absolute;inset:0}
+#sky{left:-400px;right:-400px;top:-200px;height:1300px;background:linear-gradient(#3b2a6e 0%,#a04f8f 45%,#ff8a5c 78%,#ffc46b 100%)}
+#road{left:-400px;right:-400px;top:1000px;height:540px;background:#4b4656}
+.lane{position:absolute;left:-400px;right:-400px;height:10px;background:repeating-linear-gradient(90deg,#f6e7c8 0 70px,transparent 70px 140px)}
+#walk{left:-400px;right:-400px;top:1540px;bottom:-200px;background:linear-gradient(#d9b693,#c79f7a)}
+#gali{left:-60px;top:560px;width:260px;height:450px;background:linear-gradient(#120c1e,#2a2238);border-left:10px solid #6b4f7a;border-right:10px solid #6b4f7a}
+#poster{left:610px;top:520px;width:200px;height:250px;border-radius:12px;background:linear-gradient(#ff5d8f,#7a3cff);border:6px solid #fff;color:#fff;text-align:center;font:900 40px/1.05 Inter;padding-top:40px;transform:rotate(3deg)}
+#clock{left:60px;top:240px;padding:16px 28px;border-radius:24px;background:#140c26e6;border:5px solid #ff5d6b;color:#fff;font:900 64px/1 'JetBrains Mono',monospace}
+/* phone map */
+#pmap{inset:0;opacity:0;background:radial-gradient(circle at 50% 40%,#ffd6a5,#b98ad8)}
+#pbody{left:150px;top:230px;width:780px;height:1280px;border-radius:84px;background:#221a33;padding:24px;box-shadow:0 40px 80px #0007}
+#pscr{width:100%;height:100%;border-radius:64px;background:#eef2f5;overflow:hidden;position:relative}
+/* space */
+#space{opacity:0}
+#cv{position:absolute;inset:0}
+#indiaImg{position:absolute;left:0;top:0;width:1000px;transform-origin:0 0}
+/* top-down */
+#td{opacity:0;background:#e9eef0}
+#tdw{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px}
+/* world map + berlin */
+#wm{opacity:0;background:#0e4f6b}
+#wmw{position:absolute;left:0;top:0;width:2000px;height:788px;transform-origin:0 0}
+#berlin{opacity:0}
+#arrive{opacity:0}
+#tip{left:60px;right:60px;top:260px;opacity:0;border-radius:50px;background:#fffdf6;box-shadow:0 30px 60px #0006;padding:40px}
+#endcard{inset:0;opacity:0;background:linear-gradient(#ffd6a5,#f3b5d8 60%,#b9a7f2)}
+#endT{left:0;right:0;top:600px;text-align:center;font:900 120px/1 Inter;color:#4b2e7a;letter-spacing:-.03em}
+#endS{left:0;right:0;top:760px;text-align:center;font:800 54px/1.3 Inter;color:#6b4fa8}
+#endH{left:0;right:0;top:960px;text-align:center;font:800 42px/1 Inter;color:#fff}
+#endH b{background:#6b4fa8;border-radius:40px;padding:20px 40px;display:inline-block}
+</style></head>
+<body><div id="stage">
+
+<!-- ============ STREET (Jaipur evening, jam) ============ -->
+<div class="scene" id="street"><div id="world">
+ <div id="bg">
+  <div class="abs" id="sky"></div>
+  <div class="abs" id="sunset" style="left:640px;top:520px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#fff1b8,#ffb36b 55%,#ffb36b00 70%)"></div>
+  <div class="abs" id="tower" style="left:860px;top:250px;width:150px;height:315px"></div>
+  <img class="s" src="a/office_tower.png" style="left:700px;top:300px;width:300px;filter:saturate(.6) brightness(.75)">
+  <div class="abs" id="palace" style="left:120px;top:330px;width:560px;height:654px"></div>
+  <div class="abs" id="gali"><div class="abs" style="left:90px;top:40px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#ffe6a0,#ffe6a000 70%)"></div><div class="abs" id="cow" style="left:30px;top:250px;width:200px;height:150px"></div></div>
+  <img class="s" src="a/apartment.png" style="left:780px;top:520px;width:330px;filter:saturate(.7) brightness(.85)">
+  <div class="abs" id="poster">LIVE<br>CONCERT<br><span style="font-size:56px;color:#ffe08a">7 PM</span></div>
+  <img class="s" src="a/streetlight.png" style="left:620px;top:650px;width:150px">
+  <img class="s" src="a/tree.png" style="left:560px;top:700px;width:200px">
+  <div class="abs" id="road"></div>
+  <div class="lane" style="top:1150px"></div><div class="lane" style="top:1330px"></div>
+  <div id="traffic"></div>
+  <div class="abs" id="walk"></div>
+  <img class="s" id="extra1" src="a/person_on_phone.png" style="left:860px;top:1440px;width:200px">
+  <img class="s" id="extra2" src="a/person.png" style="left:-40px;top:1460px;width:190px">
+ </div>
+ <div id="fg">
+  <div class="abs" id="redline" style="left:220px;top:1490px;width:640px;height:26px;border-radius:13px;background:#e53935;box-shadow:0 0 40px #ff3b3b;opacity:0"></div>
+  <div class="chr" id="riya"></div>
+  <div class="chr" id="harsh"></div>
+  <div class="abs" id="scoot" style="left:250px;top:1220px;width:560px;height:300px"></div>
+ </div>
+ <div id="bubbles"></div>
+</div>
+<div class="abs" id="clock">6:40 PM</div>
+<div class="abs" id="freezeT" style="left:0;right:0;top:420px;text-align:center;font:900 64px/1 Inter;color:#fff;text-shadow:0 0 30px #5ff2d8;opacity:0"><span style="background:#0d2a3ae6;border:4px solid #5ff2d8;border-radius:24px;padding:14px 28px">⏸ TIME FREEZE</span></div>
+</div>
+
+<!-- ============ PHONE MAP (Riya shows the route) ============ -->
+<div class="scene" id="pmap"><div class="abs" id="pbody"><div id="pscr">
+ <svg class="abs" viewBox="0 0 732 1232" style="inset:0;width:732px;height:1232px">
+  <rect width="732" height="1232" fill="#eef2f5"/>
+  <g fill="#dfe6ea"><rect x="40" y="120" width="230" height="300" rx="16"/><rect x="330" y="120" width="360" height="300" rx="16"/><rect x="40" y="480" width="230" height="260" rx="16"/><rect x="330" y="480" width="360" height="260" rx="16"/><rect x="40" y="880" width="650" height="300" rx="16"/></g>
+  <rect x="0" y="780" width="732" height="70" fill="#fff"/><rect x="285" y="0" width="34" height="850" fill="#fff"/><rect x="0" y="440" width="732" height="26" fill="#fff"/>
+  <path id="pmRed" d="M732 815 H0" stroke="#e53935" stroke-width="22" fill="none" stroke-linecap="round" stroke-dasharray="760" stroke-dashoffset="760"/>
+  <path id="pmBlue" d="M640 815 H302 V453 H560 V150" stroke="#1a73e8" stroke-width="20" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1400" stroke-dashoffset="1400"/>
+  <circle cx="640" cy="815" r="22" fill="#1a73e8" stroke="#fff" stroke-width="8"/><circle id="pmDot" cx="640" cy="815" r="44" fill="#1a73e833"/>
+  <g transform="translate(520 60)"><rect width="90" height="90" rx="20" fill="#ff5d8f"/><text x="45" y="62" text-anchor="middle" font-family="Inter" font-weight="900" font-size="44" fill="#fff">♪</text></g>
+ </svg>
+ <div class="abs" style="left:30px;right:30px;top:40px;height:110px;border-radius:55px;background:#fff;box-shadow:0 6px 24px #0002;font:700 40px/110px Inter;color:#202124;padding-left:40px">📍 Concert Ground</div>
+ <div class="abs" id="pmCard" style="left:30px;right:30px;bottom:40px;height:170px;border-radius:40px;background:#fff;box-shadow:0 6px 24px #0003;padding:28px 36px;opacity:0">
+  <div style="font:900 52px/1 Inter;color:#188038">16 min <span style="color:#5f6368;font-size:38px;font-weight:700">via gali</span></div>
+  <div style="font:700 34px/1.6 Inter;color:#d93025">Main road: heavy traffic</div></div>
+</div></div></div>
+
+<!-- ============ SPACE / GPS ============ -->
+<div class="scene" id="space"><canvas id="cv" width="1080" height="1920"></canvas>
+ <img id="indiaImg" src="a/india_map.svg">
+ <div id="clouds"></div>
+ <div class="abs" id="sunE" style="left:-120px;top:120px;width:420px;height:420px"></div>
+ <div class="abs" id="pl1" style="left:820px;top:200px;width:220px;height:143px"></div>
+ <div class="abs" id="pl2" style="left:560px;top:150px;width:70px;height:70px"></div>
+ <svg class="abs" id="gsvg" viewBox="0 0 1080 1920" style="inset:0;width:1080px;height:1920px"></svg>
+ <div id="sats"></div>
+ <div class="abs ttl" id="kmT" style="top:230px;opacity:0"><span id="kmN">20,000</span> KM</div>
+ <div class="abs" id="youPin" style="width:120px;height:170px;opacity:0"></div>
+</div>
+
+<!-- ============ TOP-DOWN TRAFFIC ============ -->
+<div class="scene" id="td"><div id="tdw">
+ <svg class="abs" viewBox="0 0 1080 1920" style="inset:0;width:1080px;height:1920px">
+  <rect width="1080" height="1920" fill="#e4ece8"/>
+  
+  <g id="blocks"></g>
+  <rect x="-200" y="1060" width="1480" height="150" fill="#9aa2ad"/><path d="M-200 1135 H1280" stroke="#f6e7c8" stroke-width="6" stroke-dasharray="40 30"/>
+  <rect x="300" y="380" width="80" height="680" fill="#b7bec7"/><rect x="300" y="380" width="640" height="80" fill="#b7bec7"/>
+  <path id="tdRed" d="M1280 1135 H-200" stroke="#e53935" stroke-width="34" fill="none" stroke-opacity=".85" stroke-dasharray="1480" stroke-dashoffset="1480"/>
+  <path id="tdBlue" d="M340 1060 V420 H900" stroke="#1a73e8" stroke-width="30" fill="none" stroke-opacity=".9" stroke-dasharray="1300" stroke-dashoffset="1300" stroke-linejoin="round"/>
+  <g transform="translate(860 250)"><rect width="150" height="150" rx="30" fill="#ff5d8f"/><text x="75" y="105" text-anchor="middle" font-family="Inter" font-weight="900" font-size="80" fill="#fff">♪</text></g>
+ </svg>
+ <div id="vehicles"></div>
+ <div class="abs" id="tdPin" style="width:120px;height:170px;opacity:0"></div>
+</div></div>
+
+<!-- ============ WORLD MAP FLIGHT ============ -->
+<div class="scene" id="wm"><div id="wmw"><img src="a/world_map.svg" style="position:absolute;left:0;top:0;width:2000px">
+ <svg class="abs" viewBox="0 0 2000 788" style="left:0;top:0;width:2000px;height:788px"><path id="arc" d="" stroke="#ffd166" stroke-width="5" stroke-dasharray="14 10" fill="none"/></svg>
+ <div class="abs" id="plane" style="width:80px;height:80px"></div>
+ <div class="abs lbl" id="lblI" style="font-size:20px;padding:5px 9px">JAIPUR</div><div class="abs lbl" id="lblB" style="font-size:20px;padding:5px 9px">BERLIN</div>
+</div></div>
+
+<!-- ============ BERLIN 2020 ============ -->
+<div class="scene" id="berlin">
+ <div class="abs" style="inset:0;background:linear-gradient(#bcd7ef,#e9f1f7 60%)"></div>
+ <div class="abs" id="bgate" style="left:120px;top:520px;width:840px;height:630px"></div>
+ <div class="abs" style="left:0;right:0;top:1150px;bottom:0;background:#7d7f88"></div>
+ <div class="abs" style="left:0;right:0;top:1300px;height:10px;background:repeating-linear-gradient(90deg,#fff 0 80px,transparent 80px 160px)"></div>
+ <div class="abs" id="walker" style="width:560px;height:340px"><img class="s" src="a/person.png" style="left:380px;top:0;width:190px"><div class="abs" id="wagon" style="left:0;top:100px;width:420px;height:260px"></div></div>
+ <div class="abs" id="bphone" style="left:600px;top:300px;width:380px;height:560px;border-radius:44px;background:#221a33;padding:14px;transform:rotate(6deg)">
+  <svg viewBox="0 0 352 532" style="width:352px;height:532px;border-radius:32px;background:#eef2f5;display:block"><rect x="0" y="240" width="352" height="50" fill="#fff"/><rect x="150" y="0" width="40" height="532" fill="#fff"/>
+   <path id="bRed" d="M352 265 H0" stroke="#e53935" stroke-width="22" stroke-dasharray="352" stroke-dashoffset="352"/><text x="176" y="80" text-anchor="middle" font-family="Inter" font-weight="900" font-size="34" fill="#202124">EMPTY ROAD?</text>
+   <text id="bJam" x="176" y="420" text-anchor="middle" font-family="Inter" font-weight="900" font-size="44" fill="#d93025" opacity="0">TRAFFIC JAM!</text></svg></div>
+ <div class="abs chip" id="bCard" style="left:60px;top:240px;font-size:44px;opacity:0">BERLIN, 2020 · <span style="color:#ffd166">99 PHONES</span></div>
+</div>
+
+<!-- ============ ARRIVAL: concert gate ============ -->
+<div class="scene" id="arrive">
+ <div class="abs" style="inset:0;background:linear-gradient(#140b2e,#3b1d5c 55%,#ff5d8f 100%)"></div>
+ <div id="beams"></div>
+ <img class="s" src="a/crowd_on_phones.png" style="left:-60px;top:1000px;width:600px;opacity:.85">
+ <img class="s" src="a/crowd_on_phones.png" style="left:560px;top:1010px;width:580px;opacity:.85">
+ <div class="abs" id="cgate" style="left:90px;top:460px;width:900px;height:771px"></div>
+ <div class="abs" style="left:0;right:0;top:1400px;bottom:0;background:linear-gradient(#2a1840,#120a22)"></div>
+ <div class="chr" id="riyaA"></div><div class="chr" id="harshA"></div>
+ <div id="confetti"></div>
+ <div class="abs" id="clock2" style="left:60px;top:240px;padding:16px 28px;border-radius:24px;background:#140c26e6;border:5px solid #5ff28a;color:#fff;font:900 64px/1 'JetBrains Mono',monospace">6:58 PM</div>
+</div>
+
+<div class="abs" id="tip"><div style="font:900 52px/1 Inter;color:#7a64b8;letter-spacing:.06em;margin-bottom:24px">💡 TIP</div>
+ <div class="abs" id="mroad" style="position:relative;width:840px;height:525px;border-radius:40px;overflow:hidden"></div>
+ <div style="margin-top:26px;display:flex;align-items:center;gap:20px"><div style="flex:1;font:800 44px/1.25 Inter;color:#3b3355">Trip se pehle<br><span style="color:#1a73e8">Offline map</span> download!</div>
+  <div id="dlBtn" style="padding:22px 30px;border-radius:40px;background:#1a73e8;color:#fff;font:900 40px/1 Inter">⬇ Download</div></div>
+ <div id="tipSat" class="abs" style="left:560px;top:60px;width:240px;height:132px"></div>
+</div>
+<div class="abs" id="endcard"><div class="abs" id="endT">ROZ EK RAAZ</div><div class="abs" id="endS">Tech ke peeche ki<br>asli kahani</div><div class="abs" id="endH"><b>Follow @thetechnologyfiction</b></div></div>
+<div class="bitbox" id="bit"></div>
+<div class="abs" id="flash"></div>
+<div class="abs" id="who"></div>
+<div class="abs" id="cap"></div>
+</div>
+<script type="module">
+import { mountHarsh, poseHarsh } from './harsh.mjs';
+import { mountRiya, poseRiya } from './riya.mjs';
+import { mountBit, poseBit } from './bit.mjs';
+import { A } from './assets.mjs';
+import { drawGlobe, project } from './globe.mjs';
+import { drawSpace } from './starfield.mjs';
+const TL = await (await fetch('timeline.json')).json();
+const FPS = TL.fps, D = TL.duration;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x+2, 3)/2; };
+const outBack = x => { x = clamp(x); const c = 1.7; return 1 + (c+1)*Math.pow(x-1,3) + c*Math.pow(x-1,2); };
+const seg = (t,a,b) => clamp((t-a)/(b-a));
+const lerp = (a,b,u) => a + (b-a)*u;
+const rnd = s => { const x = Math.sin(s*127.1 + 311.7)*43758.5453; return x - Math.floor(x); };
+function track(keys, t) {
+  if (t <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 0; i < keys.length-1; i++) { const a = keys[i], b = keys[i+1];
+    if (t <= b[0]) { const u = ease((t-a[0])/(b[0]-a[0])); return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u); } }
+  return keys.at(-1).slice(1);
+}
+const L = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const S = id => L[id].start, E = id => L[id].end, M = (id, f) => S(id) + (E(id) - S(id))*f;
+const talk = (who, t) => TL.env[who][Math.floor(t*FPS)] ?? 0;
+// mount art
+$('palace').innerHTML = A.pink_palace.replace('width="600" height="700"', 'width="560" height="654"');
+$('tower').innerHTML = A.mobile_tower.replace('width="200" height="420"', 'width="150" height="315"');
+$('cow').innerHTML = A.cow.replace('width="320" height="240"', 'width="200" height="150"');
+$('scoot').innerHTML = A.scooter_ride;
+$('sunE').innerHTML = A.sun.replace('width="400" height="400"', 'width="420" height="420"');
+$('pl1').innerHTML = A.planet_ringed.replace('width="400" height="260"', 'width="220" height="143"');
+$('pl2').innerHTML = A.planet_red.replace('width="200" height="200"', 'width="70" height="70"');
+$('youPin').innerHTML = A.map_pin; $('tdPin').innerHTML = A.map_pin;
+$('plane').innerHTML = A.plane.replace('width="200" height="200"', 'width="80" height="80"');
+$('bgate').innerHTML = A.city_gate_berlin.replace('width="640" height="480"', 'width="840" height="630"');
+$('wagon').innerHTML = A.wagon_phones;
+$('cgate').innerHTML = A.concert_gate.replace('width="700" height="600"', 'width="900" height="771"');
+$('mroad').innerHTML = A.mountain_road.replace('width="800" height="500"', 'width="840" height="525"');
+$('tipSat').innerHTML = A.gps_satellite.replace('width="400" height="220"', 'width="240" height="132"');
+const H = mountHarsh($('harsh')), R = mountRiya($('riya')), HA = mountHarsh($('harshA')), RA = mountRiya($('riyaA')), B = mountBit($('bit'));
+
+// ---------- key times ----------
+const FREEZE = [S('b04_ask') - .35, S('b06_up') + .5];
+const PMAP = [S('r02_gali') - .25, E('r02_gali') + .35];
+const FLY = [M('b06_up', .55), S('b07_sat') - .1];            // street -> space
+const SPACE = [FLY[0], M('b10_found', .85) + .9];
+const DIVE = [M('b10_found', .8), S('b11_phones') - .1];      // space -> top-down
+const TD = [DIVE[0] + .5, E('b12_red') + .35];
+const CLOSE = [TD[1], E('h13_redline') + .3];                  // back on the street, close-up
+const WM = [CLOSE[1], M('b14_berlin', .38)];
+const BER = [WM[1], E('b14_berlin') + .4];
+const ARR = [BER[1], D];
+
+// ---------- street ----------
+const LANES = [[1040, .72, 1], [1180, .86, -1], [1340, 1, 1]];
+const VEH = [['car', 0, 300], ['bus', 0, 520], ['auto_rickshaw', 0, 240], ['car', 1, 330], ['motorbike', 1, 230], ['auto_rickshaw', 1, 270], ['bus', 1, 560],
+  ['motorbike', 2, 250], ['car', 2, 360]];
+$('traffic').innerHTML = VEH.map(v => v[0] === 'motorbike' ? `<div class="abs veh" style="width:${v[2]}px;height:${v[2]*220/360}px">${A.motorbike.replace('width="360" height="220"', `width="${v[2]}" height="${v[2]*220/360}"`)}</div>`
+  : `<img class="s veh" src="a/${v[0]}.png" style="width:${v[2]}px">`).join('');
+const vehEls = [...$('traffic').children];
+const HORNS = [[.15, 'PAWW!', 120, 900], [1.0, 'PEEP PEEP!', 640, 960], [2.0, 'HONK!', 300, 1080], [E('h01_jam') + .1, 'PAAAW!', 720, 1100]];
+$('bubbles').innerHTML = HORNS.map(h => `<div class="bubble" style="left:${h[2]}px;top:${h[3]}px">${h[1]}</div>`).join('');
+const bubEls = [...$('bubbles').children];
+const HX = 470, HY = 1010, HS = 1.0, RX = 230, RY = 1020, RS = .95;
+function street(t) {
+  const frozen = t > FREEZE[0] && t < FREEZE[1];
+  const fz = seg(t, FREEZE[0], FREEZE[0] + .25)*(1 - seg(t, FREEZE[1] - .3, FREEZE[1]));
+  $('bg').style.filter = fz > 0 ? `grayscale(${fz}) brightness(${1 - .25*fz}) contrast(${1 + .1*fz})` : '';
+  $('freezeT').style.opacity = seg(t, FREEZE[0] + .1, FREEZE[0] + .3)*(1 - seg(t, S('h05_no'), S('h05_no') + .3));
+  // traffic crawls (jam): tiny creep + engine shake, stops while frozen
+  const tt = frozen ? FREEZE[0] : t > FREEZE[1] ? t - (FREEZE[1] - FREEZE[0]) : t;
+  VEH.forEach((v, i) => { const [y, sc, dir] = LANES[v[1]]; const n = VEH.filter(w => w[1] === v[1]); const k = n.indexOf(v);
+    const x = -260 + k*(1500/n.length) + dir*(tt*14 % 40) + (v[1] === 2 ? (k === 0 ? -260 : 780) : 0);
+    const el = vehEls[i], w = v[2]*sc, h = el.tagName === 'IMG' ? 0 : w*220/360;
+    el.style.left = x + 'px'; el.style.top = (y - (el.tagName === 'IMG' ? w*(v[0] === 'bus' ? .5 : v[0] === 'car' ? .55 : .83) : h) + (frozen ? 0 : 1.5*Math.sin(t*30 + i))) + 'px';
+    el.style.width = w + 'px'; el.style.transform = dir < 0 ? 'scaleX(-1)' : ''; });
+  bubEls.forEach((b, i) => { const h = HORNS[i], u = seg(t, h[0], h[0] + .15), o = u*(1 - seg(t, h[0] + .7, h[0] + .9));
+    b.style.opacity = o; b.style.transform = `scale(${outBack(u)}) rotate(${(i%2 ? 5 : -5) + 3*Math.sin(t*20)}deg)`; });
+  $('cow').style.transform = `translateX(${lerp(-200, 0, ease(seg(t, M('h03_doubt', .5), M('h03_doubt', .8))))}px)`;
+  // camera
+  const cam = track([
+    [0, 540, 1100, 1.0], [S('h01_jam'), 520, 1150, 1.12], [E('h01_jam'), 560, 1180, 1.25],
+    [S('h03_doubt'), 560, 1180, 1.25], [M('h03_doubt', .35), 115, 730, 2.1], [E('h03_doubt'), 110, 720, 2.2],
+    [S('b04_ask') - .2, 520, 1120, 1.15], [E('b04_ask'), 540, 1130, 1.2], [S('h05_no'), 500, 1100, 1.35], [E('h05_no'), 500, 1100, 1.35],
+    [S('b06_up'), 540, 1080, 1.0], [FLY[0] + .7, 540, 250, 1.1],
+    [CLOSE[0], 600, 1060, 2.2], [M('h13_redline', .45), 600, 1060, 2.2], [M('h13_redline', .55), 560, 1150, 1.5], [CLOSE[1], 560, 1150, 1.4]], t);
+  let [cx, cy, sc] = cam; if (t >= CLOSE[0] && t < M('h13_redline', .5)) sc *= 1 + .06*Math.exp(-(t - CLOSE[0])*4);
+  $('world').style.transform = `translate(${540 - cx*sc}px, ${960 - cy*sc}px) scale(${sc})`;
+  $('fg').style.opacity = 1 - seg(t, M('h03_doubt', .22), M('h03_doubt', .32))*(1 - seg(t, E('h03_doubt') + .05, E('h03_doubt') + .25));
+  // characters: placed behind the scooter, legs hidden
+  const ride = frozen ? 0 : 1.2*Math.sin(t*26);
+  $('harsh').style.cssText += `;left:${HX}px;top:${HY + ride}px;transform:scale(${HS})`;
+  $('riya').style.cssText += `;left:${RX}px;top:${RY + ride}px;transform:scale(${RS})`;
+  $('scoot').style.top = (1220 + ride) + 'px';
+  const h = { mood: 'worried', look: [6, 2], talk: talk('harsh', t), glasses: 0, bounce: .4 };
+  const r = { mood: 'neutral', look: [6, 0], talk: talk('riya', t), bounce: .4 };
+  if (t < S('r02_gali')) { h.mood = t < .8 ? 'shocked' : 'scared'; r.mood = 'worried'; }
+  else if (t < S('h03_doubt')) { h.mood = 'worried'; r.mood = 'cool'; r.look = [7, 3]; }
+  else if (t < S('b04_ask') - .3) { h.mood = 'scared'; h.look = [-7, -3]; r.mood = 'think'; r.look = [-7, -3]; }
+  else if (t < S('h05_no')) { h.mood = 'shocked'; r.mood = 'shocked'; h.look = r.look = [7, -5]; }
+  else if (t < E('h05_no') + .3) { h.mood = 'think'; h.look = [7, -5]; r.mood = 'cool'; r.look = [-7, 0]; }
+  else if (t < CLOSE[0]) { h.mood = 'grin'; r.mood = 'smile'; h.look = r.look = [7, -6]; }
+  else { const rl = M('h13_redline', .35); h.mood = t < rl ? 'think' : 'shocked'; h.look = [0, 7]; r.mood = t > M('h13_redline', .6) ? 'laugh' : 'smile'; r.look = [7, 0]; }
+  poseHarsh(H, t, h); poseRiya(R, t + 1.1, r);
+  $('redline').style.opacity = t > CLOSE[0] ? .6 + .4*Math.sin(t*10) : 0;
+  // clock
+  const mins = t < 2 ? 40 : t < SPACE[0] ? 41 : 42;
+  $('clock').textContent = `6:${mins} PM`; $('clock').style.opacity = t < SPACE[0] && !(t >= PMAP[0] - .15 && t < PMAP[1] + .15) ? 1 : 0;
+  $('clock').style.transform = `scale(${1 + .08*Math.max(0, Math.sin(t*6))*(t < 3 ? 1 : 0)})`;
+}
+// ---------- phone map ----------
+function pmap(t) {
+  const u = ease(seg(t, PMAP[0], PMAP[0] + .35));
+  $('pbody').style.transform = `scale(${lerp(.35, 1, u)}) rotate(${lerp(-14, 0, u) + .5*Math.sin(t*2)}deg)`;
+  $('pmRed').setAttribute('stroke-dashoffset', 760*(1 - ease(seg(t, PMAP[0] + .3, PMAP[0] + .9))));
+  $('pmBlue').setAttribute('stroke-dashoffset', 1400*(1 - ease(seg(t, M('r02_gali', .5), M('r02_gali', 1)))));
+  $('pmDot').setAttribute('r', 30 + 18*Math.abs(Math.sin(t*3)));
+  $('pmCard').style.opacity = seg(t, M('r02_gali', .7), M('r02_gali', .9));
+}
+// ---------- space ----------
+const ctx = $('cv').getContext('2d');
+const SATS = [[190, 560, 0], [440, 330, 1.3], [760, 400, 2.4], [940, 690, 3.6]];
+$('sats').innerHTML = SATS.map(() => `<div class="abs" style="width:200px;height:110px">${A.gps_satellite.replace('width="400" height="220"', 'width="200" height="110"')}</div>`).join('');
+const satEls = [...$('sats').children];
+const satPos = (i, t) => [SATS[i][0] + 18*Math.sin(t*.7 + SATS[i][2]), SATS[i][1] + 12*Math.cos(t*.6 + SATS[i][2])];
+$('clouds').innerHTML = Array.from({ length: 10 }, (_, i) => `<div class="abs" style="width:${300 + 200*rnd(i)}px;height:${110 + 60*rnd(i+3)}px;border-radius:999px;background:#fff;opacity:.85;filter:blur(6px)"></div>`).join('');
+const cloudEls = [...$('clouds').children];
+const IND = { W: 1000, jx: 272, jy: 371 };
+function space(t) {
+  // camera "altitude" a: 0 = rooftops, 1 = space. Rises during FLY, falls during DIVE
+  const up = ease(seg(t, FLY[0], FLY[1])), down = ease(seg(t, DIVE[0], DIVE[1])), a = up*(1 - down);
+  ctx.clearRect(0, 0, 1080, 1920);
+  // sky -> space colour
+  drawSpace(ctx, t, { drift: t*6 });
+  const skyA = 1 - seg(a, .25, .55);
+  if (skyA > 0) { const g = ctx.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, `rgba(80,140,220,${skyA})`); g.addColorStop(1, `rgba(255,190,140,${skyA})`); ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920); }
+  // India map phase (a .2 -> .6)
+  const im = seg(a, .15, .3)*(1 - seg(a, .55, .68));
+  const isc = Math.exp(lerp(Math.log(6), Math.log(.85), seg(a, .15, .62)));
+  $('indiaImg').style.opacity = im; $('indiaImg').style.transform = `translate(${540 - IND.jx*isc}px, ${1000 - IND.jy*isc}px) scale(${isc})`;
+  // globe phase
+  const ga = seg(a, .55, .7);
+  const gr = Math.exp(lerp(Math.log(2600), Math.log(430), seg(a, .55, .95)));
+  const go = { cx: 540, cy: 1250 + (1 - seg(a, .55, .95))*900, r: gr, lon: 77, lat: 22, t, highlightIndia: true };
+  if (ga > 0) { ctx.globalAlpha = ga; drawGlobe(ctx, go); ctx.globalAlpha = 1; }
+  // clouds rushing past during the climb
+  cloudEls.forEach((c, i) => { const ph = seg(a, .02 + i*.02, .3 + i*.02); c.style.opacity = ph > 0 && ph < 1 ? .9*Math.sin(ph*Math.PI) : 0;
+    c.style.left = (rnd(i + 5)*900 - 150) + 'px'; c.style.top = lerp(-300, 2000, ph) + 'px'; c.style.transform = `scale(${1 + ph})`; });
+  // space dressing
+  const sp = seg(a, .7, .95);
+  for (const id of ['sunE', 'pl1', 'pl2']) $(id).style.opacity = sp;
+  $('sunE').style.transform = `scale(${1 + .04*Math.sin(t*2)})`; $('pl1').style.transform = `translateY(${8*Math.sin(t*.8)}px) rotate(-12deg)`;
+  // satellites + km counter
+  const satOn = seg(a, .85, 1)*seg(t, S('b07_sat') - .2, S('b07_sat') + .6);
+  satEls.forEach((el, i) => { const [x, y] = satPos(i, t), u = seg(t, S('b07_sat') + i*.18, S('b07_sat') + .5 + i*.18);
+    el.style.left = (x - 100) + 'px'; el.style.top = (y - 55) + 'px'; el.style.opacity = satOn*u; el.style.transform = `scale(${outBack(u)}) rotate(${6*Math.sin(t + i)}deg)`; });
+  const km = seg(t, M('b07_sat', .1), M('b07_sat', .5));
+  $('kmT').style.opacity = km*(1 - seg(t, S('b08_time') - .2, S('b08_time'))); $('kmN').textContent = Math.round(20000*ease(km)).toLocaleString('en-IN');
+  // signals: Jaipur on the globe
+  const [jx, jy] = project(75.8, 26.9, go);
+  let g = '';
+  if (t > S('b07_sat') + 1 && a > .9 && t < DIVE[0] + .3) {
+    const p8 = seg(t, S('b08_time') - .2, S('b09_dist') - .2), p9 = seg(t, S('b09_dist') - .3, M('b09_dist', .9)), p10 = seg(t, S('b10_found'), M('b10_found', .45));
+    SATS.forEach((_, i) => { const [x, y] = satPos(i, t), d = Math.hypot(jx - x, jy - y);
+      // b08: timed pulses run down the beam with a clock tag
+      if (p8 > 0 && p9 === 0) { g += `<line x1="${x}" y1="${y}" x2="${jx}" y2="${jy}" stroke="#5ff2d8" stroke-opacity=".35" stroke-width="3" stroke-dasharray="10 12"/>`;
+        for (let k = 0; k < 3; k++) { const u = ((t*.9 + k/3 + i*.21) % 1); g += `<circle cx="${lerp(x, jx, u)}" cy="${lerp(y, jy, u)}" r="9" fill="#ffd166"/>`; }
+        g += `<g transform="translate(${x - 70} ${y + 52})"><rect width="140" height="44" rx="12" fill="#0d2a3a" stroke="#ffd166" stroke-width="3"/><text x="70" y="31" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="24" fill="#ffd166">⏱ ${(18 + ((t*7 + i*3) % 40)/100).toFixed(2)}</text></g>`; }
+      // b09/b10: distance rings grow from each satellite until they touch you
+      if (p9 > 0) { const rr = d*ease(clamp(p9*1.25 - i*.08)); g += `<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="${['#5ff2d8', '#ffd166', '#ff8ad8', '#8fd3ff'][i]}" stroke-width="5" stroke-opacity=".85"/>`;
+        if (p9 > .5 && p10 === 0) g += `<g transform="translate(${x - 70} ${y + 52})"><rect width="140" height="44" rx="12" fill="#0d2a3a" stroke="#fff" stroke-width="3"/><text x="70" y="31" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="24" fill="#fff">${(0.067 + i*.003).toFixed(3)}s</text></g>`; }
+    });
+    if (p10 > 0) g += `<circle cx="${jx}" cy="${jy}" r="${20 + 90*p10}" fill="#ffffff" fill-opacity="${.6*(1 - p10)}"/>`;
+  }
+  $('gsvg').innerHTML = g;
+  const pinU = seg(t, M('b10_found', .55), M('b10_found', .75));
+  $('youPin').style.opacity = pinU*(1 - down); $('youPin').style.left = (jx - 60) + 'px'; $('youPin').style.top = (jy - 160 - 60*(1 - outBack(pinU))) + 'px';
+  $('sats').style.opacity = 1 - down; $('gsvg').style.opacity = 1 - down;
+  return a;
+}
+// ---------- top-down traffic ----------
+{ let b = ''; for (let r = 0; r < 9; r++) for (let c = 0; c < 6; c++) { const x = c*190 - 40, y = r*220 - 60;
+    if ((y > 980 && y < 1220) || (x > 240 && x < 400 && y < 1060 && y > 300) || (y > 300 && y < 470 && x > 240 && x < 960)) continue;
+    b += `<rect x="${x}" y="${y}" width="160" height="180" rx="18" fill="${['#cfd9d4', '#d7dfe0', '#c9d6cf'][(r + c) % 3]}"/>`; if ((r*c) % 4 === 1) b += `<circle cx="${x + 80}" cy="${y + 90}" r="40" fill="#9cc79a"/>`; }
+  $('blocks').innerHTML = b; }
+const TV = Array.from({ length: 11 }, (_, i) => ({ x: -60 + i*112 + 20*rnd(i), y: i % 2 ? 1098 : 1172, s: 4 + Math.round(5*rnd(i + 2)), c: ['#e05a47', '#3b82c4', '#f2c230', '#5aa469'][i % 4] }));
+const GV = [{ x: 340, y: 900, s: 28 }, { x: 340, y: 640, s: 31 }];
+$('vehicles').innerHTML = [...TV, ...GV].map(v => `<div class="abs" style="width:70px;height:40px"><div style="width:70px;height:40px;border-radius:12px;background:${v.c ?? '#7a5af8'};border:4px solid #fff3"></div>
+  <div class="dot" style="position:absolute;left:23px;top:-62px;width:24px;height:24px;border-radius:50%;background:#1a73e8;box-shadow:0 0 0 0 #1a73e855"></div>
+  <div class="spd" style="position:absolute;left:-14px;top:-118px;padding:6px 10px;border-radius:12px;background:#fff;border:3px solid #333;font:900 26px/1 Inter;white-space:nowrap;opacity:0">${v.s} km/h</div></div>`).join('');
+const vEls = [...$('vehicles').children];
+function topdown(t) {
+  const u = ease(seg(t, DIVE[0] + .3, DIVE[1] + .2));
+  $('tdw').style.transform = `scale(${lerp(2.4, 1, u)})`;
+  const sp = seg(t, M('b11_phones', .35), M('b11_phones', .6)), red = seg(t, M('b12_red', .2), M('b12_red', .55)), blue = seg(t, M('b12_red', .5), E('b12_red') + .2);
+  vEls.forEach((el, i) => { const v = i < TV.length ? TV[i] : GV[i - TV.length], gali = i >= TV.length;
+    const x = gali ? v.x - 35 : v.x + (t*v.s*1.2) % 30, y = gali ? v.y - ((t*60) % 120) : v.y - 20;
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.firstElementChild.style.transform = gali ? 'rotate(90deg)' : '';
+    const d = el.querySelector('.dot'), on = seg(t, S('b11_phones') + .3 + i*.05, S('b11_phones') + .5 + i*.05);
+    d.style.opacity = on; d.style.boxShadow = `0 0 0 ${12*((t*1.5 + i*.3) % 1)}px #1a73e8${Math.round(85*(1 - (t*1.5 + i*.3) % 1)).toString(16).padStart(2, '0')}`;
+    d.style.background = !gali && red > .3 ? '#e53935' : gali && blue > .3 ? '#1a73e8' : '#1a73e8';
+    el.querySelector('.spd').style.opacity = sp*(i % 3 === 0 || gali ? 1 : 0); });
+  $('tdRed').setAttribute('stroke-dashoffset', 1480*(1 - red)); $('tdBlue').setAttribute('stroke-dashoffset', 1300*(1 - blue));
+  const p = seg(t, DIVE[1] - .1, DIVE[1] + .3); $('tdPin').style.opacity = p; $('tdPin').style.left = '620px'; $('tdPin').style.top = (1000 - 50*(1 - outBack(p))) + 'px';
+}
+// ---------- world map + Berlin ----------
+const WMJ = { W: 2000, H: 788, lat0: 84, lat1: -58 }, wmP = (lo, la) => [(lo + 180)/360*WMJ.W, (WMJ.lat0 - la)/(WMJ.lat0 - WMJ.lat1)*WMJ.H];
+const PJ = wmP(75.8, 26.9), PB = wmP(13.4, 52.5), PC = [(PJ[0] + PB[0])/2, Math.min(PJ[1], PB[1]) - 180];
+$('arc').setAttribute('d', `M${PJ[0]} ${PJ[1]} Q${PC[0]} ${PC[1]} ${PB[0]} ${PB[1]}`);
+Object.assign($('lblI').style, { left: (PJ[0] - 40) + 'px', top: (PJ[1] + 14) + 'px' }); Object.assign($('lblB').style, { left: (PB[0] - 40) + 'px', top: (PB[1] - 50) + 'px' });
+const qb = (u) => [0, 1].map(k => (1-u)*(1-u)*PJ[k] + 2*(1-u)*u*PC[k] + u*u*PB[k]);
+function worldmap(t) {
+  const u = ease(seg(t, WM[0] + .1, WM[1] - .15)), [px, py] = qb(u), [nx, ny] = qb(Math.min(1, u + .01));
+  const sc = 2.2, cx = lerp(PJ[0], PB[0], u), cy = lerp(PJ[1], PB[1], u) - 60;
+  $('wmw').style.transform = `translate(${540 - cx*sc}px, ${900 - cy*sc}px) scale(${sc})`;
+  Object.assign($('plane').style, { left: (px - 40) + 'px', top: (py - 40) + 'px', transform: `rotate(${Math.atan2(ny - py, nx - px)*180/Math.PI + 90}deg)` });
+  $('arc').setAttribute('stroke-dasharray', `${u*1200} 2000`);
+}
+function berlin(t) {
+  const u = seg(t, BER[0], BER[1]);
+  const wx = lerp(-240, 760, u); Object.assign($('walker').style, { left: wx + 'px', top: '1080px' });
+  $('walker').style.transform = `translateY(${4*Math.abs(Math.sin(t*8))}px) scale(1.35)`; $('walker').style.transformOrigin = '0 100%';
+  const red = seg(t, M('b14_berlin', .72), M('b14_berlin', .92));
+  $('bRed').setAttribute('stroke-dashoffset', 352*(1 - red)); $('bJam').setAttribute('opacity', red);
+  $('bCard').style.opacity = seg(t, BER[0] + .2, BER[0] + .5); $('bCard').style.transform = `scale(${outBack(seg(t, BER[0] + .2, BER[0] + .5))})`;
+  $('bphone').style.transform = `rotate(6deg) scale(${outBack(seg(t, M('b14_berlin', .6), M('b14_berlin', .72)))})`;
+}
+// ---------- arrival + tip + CTA ----------
+$('confetti').innerHTML = Array.from({ length: 40 }, (_, i) => `<div class="abs" style="width:16px;height:26px;border-radius:4px;background:${['#ffd166', '#5ff2d8', '#ff5d8f', '#8fd3ff'][i % 4]}"></div>`).join('');
+const cf = [...$('confetti').children];
+$('beams').innerHTML = Array.from({ length: 5 }, (_, i) => `<div class="abs" style="left:${80 + i*220}px;top:-200px;width:120px;height:1500px;background:linear-gradient(#ffffff55,#ffffff00);transform-origin:50% 0"></div>`).join('');
+const beamEls = [...$('beams').children];
+function arrive(t) {
+  const t0 = ARR[0];
+  beamEls.forEach((b, i) => b.style.transform = `rotate(${25*Math.sin(t*.8 + i)}deg)`);
+  [...$('cgate').querySelectorAll('.bulb')].forEach((b, i) => b.setAttribute('fill', (Math.floor(t*6) + i) % 3 ? '#ffe08a' : '#ff5d8f'));
+  cf.forEach((c, i) => { const p = (t - t0)*.5 + rnd(i); c.style.left = (rnd(i + 9)*1080 + 40*Math.sin(t*2 + i)) + 'px'; c.style.top = (((p % 1.6)/1.6)*2000 - 100) + 'px'; c.style.transform = `rotate(${t*200 + i*40}deg)`; c.style.opacity = t < S('b16_tip') ? 1 : .3; });
+  const cta = t > S('h17_cta') - .2;
+  const ax = cta ? 380 : 470, rx = cta ? 120 : 200;
+  $('harshA').style.cssText += `;left:${ax}px;top:1060px;transform:scale(1.15)`; $('riyaA').style.cssText += `;left:${rx}px;top:1080px;transform:scale(1.08)`;
+  const h = { mood: 'laugh', talk: talk('harsh', t), glasses: 0, look: [0, 0] }, r = { mood: 'laugh', talk: talk('riya', t), look: [5, 0] };
+  if (t < S('r15_made')) { h.mood = 'proud'; r.mood = 'grin'; }
+  else if (t < S('b16_tip')) { r.mood = t < E('r15_made') ? 'grin' : 'laugh'; h.mood = 'laugh'; h.wave = t > E('r15_made') - .4 && t < E('r15_made') + .5; }
+  else if (!cta) { h.mood = 'smile'; r.mood = 'smile'; }
+  else { h.mood = 'wink'; h.point = true; r.mood = 'grin'; }
+  poseHarsh(HA, t, h); poseRiya(RA, t + .7, r);
+  $('clock2').style.opacity = t < S('b16_tip') ? 1 : 0;
+}
+// ---------- Bit ----------
+function bit(t) {
+  let v = 0, x = 540, y = 900, s = .9, mood = 'grin', wave = false, look = [0, 0];
+  const phone = [HX + 0 + 210, 1240];   // phone on the handlebar (screen space at camera 1)
+  if (t >= S('b04_ask') - .45 && t < FLY[0] + .3) {
+    const u = outBack(seg(t, S('b04_ask') - .45, S('b04_ask') + .05)); v = 1;
+    x = lerp(760, 820, u); y = lerp(1100, 760, u); s = lerp(.15, 1.0, u); mood = t < S('h05_no') ? 'wink' : t < S('b06_up') ? 'grin' : 'determined'; wave = t < S('b04_ask') + .8;
+    if (t > S('b06_up')) { const f = ease(seg(t, S('b06_up'), FLY[0] + .3)); y = lerp(760, 300, f); x = lerp(820, 540, f); }
+  } else if (t >= FLY[0] + .3 && t < TD[1]) {
+    v = 1; const inSpace = t < DIVE[1];
+    x = inSpace ? 170 : 900; y = inSpace ? 1250 : 600; s = .85;
+    mood = t < S('b08_time') ? 'o' : t < S('b10_found') ? 'think' : t < S('b11_phones') ? 'proud' : t < S('b12_red') ? 'grin' : 'shocked';
+    if (t < FLY[1] + .2) { const f = ease(seg(t, FLY[0] + .3, FLY[1] + .2)); x = lerp(540, 170, f); y = lerp(300, 1250, f); }
+    look = inSpace ? [6, -6] : [-6, 6];
+  } else if (t >= CLOSE[0] && t < CLOSE[1]) { v = 1; x = 860; y = 720; s = .8; mood = t > M('h13_redline', .6) ? 'love' : 'wink'; look = [-7, 4]; }
+  else if (t >= BER[0] && t < BER[1]) { v = 1; x = 180; y = 520; s = .8; mood = t > M('b14_berlin', .7) ? 'love' : 'grin'; look = [7, 4]; }
+  else if (t >= S('b16_tip') - .3 && t < S('h17_cta') - .1) { v = 1; x = 880; y = 1250; s = .85; mood = 'proud'; look = [-6, -6]; }
+  else if (t >= S('h17_cta') - .1 && t < E('h17_cta') + .4) { v = 1; x = 800; y = 900; s = .85; mood = 'love'; wave = true; }
+  else if (t >= ARR[0] + .2 && t < S('b16_tip') - .3) { v = 1; x = 830; y = 820; s = .8; mood = 'love'; wave = true; }
+  y += 10*Math.sin(t*3);
+  $('bit').style.cssText = `left:${x-100}px;top:${y-110}px;opacity:${v};transform:scale(${s});filter:drop-shadow(0 0 24px #ffe08a)`;
+  poseBit(B, t, { mood, wave, look, talk: talk('bit', t) });
+}
+// ---------- captions ----------
+const capEl = $('cap'), whoEl = $('who');
+const WC = { bit: ['BIT', '#ffd166'], harsh: ['HARSH', '#ffc6d9'], riya: ['RIYA', '#8ff5e6'] };
+function caption(t) {
+  const l = TL.lines.find(l => t >= l.start - .05 && t <= l.end + .25);
+  if (!l) { capEl.innerHTML = ''; whoEl.textContent = ''; return; }
+  const words = l.caption.split(' '), w = words.map(x => x.length + 2), tot = w.reduce((a,b)=>a+b,0);
+  let acc = 0; const times = w.map(x => { const s = l.start + (l.end-l.start)*acc/tot; acc += x; return s; });
+  let k = times.findLastIndex(s => s <= t); if (k < 0) k = 0;
+  const gStart = Math.floor(k/3)*3, grp = words.slice(gStart, gStart+3);
+  capEl.innerHTML = '<div style="display:inline-block;background:#2e2252cc;border-radius:34px;padding:14px 26px 20px">' + grp.map((x,j) => { const idx = gStart+j, on = idx === k, past = idx < k, age = t - times[idx];
+    const sc = on ? 1 + .14*Math.exp(-age*8) : 1; const col = on ? WC[l.who][1] : past ? '#fff' : '#ffffff88';
+    return `<span style="color:${col};transform:scale(${sc})">${x}</span>`; }).join(' ') + '</div>';
+  whoEl.innerHTML = `<span style="background:#2e2252;padding:8px 18px;border-radius:14px">${WC[l.who][0]}</span>`; whoEl.style.color = WC[l.who][1];
+}
+function draw(t) {
+  const isP = t >= PMAP[0] && t < PMAP[1];
+  const inSpace = t >= SPACE[0] && t < SPACE[1] + .3, inTD = t >= DIVE[0] + .45 && t < TD[1], inWM = t >= WM[0] && t < WM[1], inB = t >= BER[0] && t < BER[1], inA = t >= ARR[0];
+  const isStreet = (t < FLY[0] + .7) || (t >= CLOSE[0] && t < CLOSE[1]);
+  $('street').style.opacity = isStreet ? 1 : 0; if (isStreet) street(t);
+  $('pmap').style.opacity = isP ? 1 : 0; if (isP) pmap(t);
+  if (inSpace) { const a = space(t); $('space').style.opacity = t < FLY[0] + .7 ? seg(t, FLY[0], FLY[0] + .7) : 1 - seg(t, DIVE[1] - .4, DIVE[1]); } else $('space').style.opacity = 0;
+  $('td').style.opacity = inTD ? seg(t, DIVE[0] + .45, DIVE[1] - .2) : 0; if (inTD) topdown(t);
+  $('wm').style.opacity = inWM ? 1 : 0; if (inWM) worldmap(t);
+  $('berlin').style.opacity = inB ? 1 : 0; if (inB) berlin(t);
+  $('arrive').style.opacity = inA && t < E('h17_cta') + .9 ? 1 : 0; if (inA) arrive(t);
+  const tp = seg(t, S('b16_tip') - .2, S('b16_tip') + .2)*(1 - seg(t, E('b16_tip') + .2, E('b16_tip') + .45));
+  $('tip').style.opacity = tp; $('tip').style.transform = `scale(${.85 + .15*outBack(tp)}) rotate(${-1 + .8*Math.sin(t*2)}deg)`;
+  $('dlBtn').style.transform = `scale(${1 + .08*Math.max(0, Math.sin(t*8))*seg(t, M('b16_tip', .45), M('b16_tip', .55))})`;
+  $('tipSat').style.transform = `translate(${10*Math.sin(t)}px, ${6*Math.cos(t)}px)`;
+  bit(t);
+  const cuts = [PMAP[0], PMAP[1], CLOSE[0], WM[0], BER[0], ARR[0]];
+  let f = 0; for (const c of cuts) f = Math.max(f, 1 - Math.abs(t - c)/.12);
+  f = Math.max(f, .9*(1 - Math.abs(t - FREEZE[0])/.1));
+  $('flash').style.opacity = clamp(f)*.75;
+  const ec = seg(t, E('h17_cta') + .45, E('h17_cta') + .9);
+  $('endcard').style.opacity = ec; $('endT').style.transform = `scale(${outBack(ec)})`;
+  caption(t);
+}
+window.__draw = draw; window.__D = D; window.__FPS = FPS;
+draw(0); window.__ready = true;
+</script>
+</body></html>

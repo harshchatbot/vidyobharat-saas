@@ -1,0 +1,31 @@
+{
+  "version": "B2.0",
+  "creative": {
+    "concept": "A night-time 'workshop map' of open-source AI video: one tangled cloud of repositories resolves into three lit workbenches (Generate, Edit, Assemble), and each tool is placed on exactly one bench with its honest caveat attached like a tag.",
+    "visual_metaphor": "Sorting a messy toolbox into three labelled workbenches; caveats are luggage-style tags clipped to each tool card (hardware for Helios, licence for OpenMontage).",
+    "emotional_arc": "Overwhelm (tangled cloud) to clarity (three pillars) to confidence (each bench holds one tool) to a calm, practical close (checklist and save).",
+    "pacing": "Quick 2-3 second beats aligned to narration; reveals land on the spoken tool name; one breath of stillness on the final checklist so the CTA reads.",
+    "continuity_rule": "The three-pillar set is the home base: return to it at every 'Job N' line with the same positions, colours and camera height; tool cards always appear under their pillar's colour.",
+    "opening": "Cold open on a dense, drifting cloud of unlabeled repository tiles over a perspective grid; the headline lands as the camera pushes in.",
+    "payoff": "Pull back to a wide shot of all three pillars, each holding one tool card, then cut to a two-item checklist (hardware, licence) with a bookmark icon.",
+    "avoid": "Fake product UIs or screenshots, speed or quality comparisons, star-count bragging, glitch transitions, and text cards that just repeat the narration word for word."
+  },
+  "art": {
+    "background": "#0B1020",
+    "foreground": "#F4F1EA",
+    "accent": "#FFB547",
+    "secondary": "#4FD1C5",
+    "typography": "technical",
+    "composition": "9:16 frame with 8% side margins and the top 12% and bottom 20% kept clear for platform UI; hero type in the upper-middle third; pillars and tool cards centred on a low perspective grid; captions anchored above the bottom safe area.",
+    "materials": "Frosted-glass panels with thin 1px light borders over a matte navy void; a faint perspective grid floor; tags rendered as small solid amber labels.",
+    "lighting": "Restrained cool rim light from above with one warm amber key on the active pillar or caveat tag; soft vignette; no lens flares.",
+    "caption_rule": "Word-by-word captions in foreground colour, max two lines, current word highlighted in accent; never overlap tool cards or hero type.",
+    "asset_rule": "Only procedural shapes, icons and type; repository names appear as text cards, never as invented screenshots or logos; caveat tags (hardware, licence) must stay visible for at least one second."
+  },
+  "execution": {
+    "shot_direction": "advisory",
+    "palette": "planned_not_applied",
+    "typography": "planned_not_applied",
+    "materials_lighting": "planned_not_applied"
+  }
+}

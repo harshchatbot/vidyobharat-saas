@@ -1,0 +1,309 @@
+{
+ "id": "upi-demo",
+ "title": "UPI: Sallu ki chai ke 20 rupaye 2 second mein kahan ghoome",
+ "pillar": "explainer",
+ "cover_at": "b04@0.5",
+ "sources": [
+  "https://www.npci.org.in/what-we-do/upi/product-overview (NPCI: how UPI routes a payment)",
+  "https://www.npci.org.in/what-we-do/upi/upi-safety-awareness (no PIN needed to receive money)"
+ ],
+ "lines": [
+  {
+   "id": "h01",
+   "who": "harsh",
+   "mood": "phone",
+   "caption": "Sallu, ek chai! Bees rupaye... scan kar raha hoon.",
+   "voice": "सल्लू, एक चाय! बीस रुपये... scan कर रहा हूँ।",
+   "beat": "hook",
+   "react": {
+    "sallu": "smile"
+   },
+   "voice_clone": "सल्लू, एक चाय! बीस रुपये... स्कैन कर रहा हूँ।"
+  },
+  {
+   "id": "s02",
+   "who": "sallu",
+   "mood": "phone",
+   "caption": "Ting! Aa gaya miyan... kirrak!",
+   "voice": "टिंग! आ गया मियाँ... किर्रक!",
+   "sfx": "digital_ping",
+   "react": {
+    "harsh": "smile"
+   }
+  },
+  {
+   "id": "h03",
+   "who": "harsh",
+   "mood": "think",
+   "caption": "Ek second mein? Paisa gaya kahan se kahan?",
+   "voice": "एक second में? पैसा गया कहाँ से कहाँ?",
+   "beat": "doubt",
+   "react": {
+    "sallu": "smile"
+   },
+   "voice_clone": "एक सेकंड में? पैसा गया कहाँ से कहाँ?"
+  },
+  {
+   "id": "b04",
+   "who": "bit",
+   "mood": "think",
+   "caption": "Kabhi socha hai... do second mein yeh paisa kitna ghoomta hai?",
+   "voice": "कभी सोचा है, दो second में ये पैसा कितना घूमता है?",
+   "beat": "question",
+   "react": {
+    "harsh": "shocked",
+    "sallu": "shocked"
+   }
+  },
+  {
+   "id": "s05",
+   "who": "sallu",
+   "mood": "angry",
+   "caption": "Ghoomta hai? Nakko! Seedha mere galle mein aaya!",
+   "voice": "घूमता है? नक्को! सीधा मेरे गल्ले में आया!",
+   "beat": "comedy",
+   "react": {
+    "harsh": "laugh"
+   }
+  },
+  {
+   "id": "b05",
+   "who": "bit",
+   "mood": "grin",
+   "caption": "Chalo... andar chalte hain!",
+   "voice": "चलो, अंदर चलते हैं!",
+   "beat": "scene_change"
+  },
+  {
+   "id": "b06",
+   "who": "bit",
+   "mood": "smile",
+   "caption": "Tumhara app... pehle tumhare bank ko bolta hai.",
+   "voice": "तुम्हारा app पहले तुम्हारे bank को बोलता है।",
+   "beat": "concept"
+  },
+  {
+   "id": "b07",
+   "who": "bit",
+   "mood": "think",
+   "caption": "Bank NPCI se poochta hai... yeh QR kiska hai?",
+   "voice": "Bank, NPCI से पूछता है, ये QR किसका है?"
+  },
+  {
+   "id": "b08",
+   "who": "bit",
+   "mood": "smile",
+   "caption": "NPCI message bhejta hai... Sallu ke bank tak.",
+   "voice": "NPCI message भेजता है, सल्लू के bank तक।"
+  },
+  {
+   "id": "b09",
+   "who": "bit",
+   "mood": "grin",
+   "caption": "Aur Sallu ke phone pe... ting!",
+   "voice": "और सल्लू के phone पे... टिंग!",
+   "beat": "reveal",
+   "sfx": "digital_ping"
+  },
+  {
+   "id": "h10",
+   "who": "harsh",
+   "mood": "shocked",
+   "caption": "Itna sab... sirf do second mein?!",
+   "voice": "इतना सब, सिर्फ़ दो second में?!",
+   "beat": "aha",
+   "voice_clone": "इतना सब, सिर्फ़ दो सेकंड में?!"
+  },
+  {
+   "id": "s11",
+   "who": "sallu",
+   "mood": "panic",
+   "caption": "Kal ek banda bola... PIN daalo, refund aayega!",
+   "voice": "कल एक बंदा बोला, PIN डालो, refund आएगा!",
+   "beat": "twist",
+   "react": {
+    "harsh": "shocked"
+   }
+  },
+  {
+   "id": "b12",
+   "who": "bit",
+   "mood": "proud",
+   "caption": "Ruko! Paise lene ke liye PIN kabhi nahi daalte!",
+   "voice": "रुको! पैसे लेने के लिए PIN कभी नहीं डालते!",
+   "beat": "tip"
+  },
+  {
+   "id": "h13",
+   "who": "harsh",
+   "mood": "wink",
+   "caption": "Sallu, sun liya? Aise aur raaz ke liye... follow karo!",
+   "voice": "सल्लू, सुन लिया? ऐसे और राज़ के लिए, follow करो!",
+   "beat": "cta",
+   "react": {
+    "sallu": "laugh"
+   },
+   "voice_clone": "सल्लू, सुन लिया? ऐसे और राज़ के लिए, फ़ॉलो करो!"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "set",
+   "note": "Sallu's tapri, Harsh pays Sallu by QR; Bit pops in for the question",
+   "mood": "play",
+   "camera": "push",
+   "params": {
+    "place": "tapri",
+    "board": "SALLU KI TAPRI · CHAI ₹20",
+    "pov": "POV: ₹20 ki chai, UPI se"
+   },
+   "cast": [
+    {
+     "id": "harsh",
+     "x": 320
+    },
+    {
+     "id": "sallu",
+     "x": 770
+    },
+    {
+     "id": "bit",
+     "x": 560,
+     "y": 820,
+     "scale": 1.0,
+     "enter": "b04"
+    }
+   ]
+  },
+  {
+   "type": "machine",
+   "from": "b05",
+   "transition": "zoom",
+   "note": "inside UPI: app -> bank -> NPCI -> Sallu's bank -> phone",
+   "params": {
+    "fx": "both",
+    "title": {
+     "text": "UPI ka safar",
+     "at": "b05@0.5"
+    },
+    "nodes": [
+     {
+      "icon": "phone",
+      "label": "Tumhara app",
+      "at": "b06",
+      "x": 280,
+      "y": 440
+     },
+     {
+      "icon": "server",
+      "label": "Tumhara bank",
+      "at": "b06@0.7",
+      "x": 780,
+      "y": 580
+     },
+     {
+      "icon": "router",
+      "label": "NPCI",
+      "at": "b07",
+      "x": 300,
+      "y": 770
+     },
+     {
+      "icon": "database",
+      "label": "Sallu ka bank",
+      "at": "b08@0.6",
+      "x": 780,
+      "y": 910
+     },
+     {
+      "icon": "bell",
+      "label": "Ting!",
+      "at": "b09@0.6",
+      "x": 330,
+      "y": 1080
+     }
+    ]
+   },
+   "cast": [
+    {
+     "id": "bit",
+     "x": 850,
+     "y": 1330,
+     "scale": 0.9
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "from": "h10",
+   "transition": "flash",
+   "note": "2 seconds",
+   "params": {
+    "value": 2,
+    "suffix": " SECOND",
+    "label": "4 stops, 1 ting",
+    "icon": "check",
+    "at": "h10@0.2"
+   }
+  },
+  {
+   "type": "set",
+   "from": "s11",
+   "transition": "slide",
+   "note": "Sallu confesses the refund-PIN scam",
+   "mood": "tense",
+   "params": {
+    "place": "tapri",
+    "board": "SALLU KI TAPRI · CHAI ₹20"
+   },
+   "cast": [
+    {
+     "id": "harsh",
+     "x": 320
+    },
+    {
+     "id": "sallu",
+     "x": 770
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "from": "b12",
+   "transition": "up",
+   "note": "takeaway",
+   "params": {
+    "heading": "CHHOTI SI TIP",
+    "text": "Paise LENE ke liye PIN kabhi nahi!",
+    "icon": "lock",
+    "at": "b12"
+   }
+  },
+  {
+   "type": "set",
+   "from": "h13",
+   "transition": "slide",
+   "note": "Harsh wink CTA, Sallu laughs",
+   "mood": "win",
+   "params": {
+    "place": "tapri",
+    "board": "SALLU KI TAPRI · CHAI ₹20"
+   },
+   "cast": [
+    {
+     "id": "harsh",
+     "x": 320
+    },
+    {
+     "id": "sallu",
+     "x": 770
+    }
+   ]
+  },
+  {
+   "type": "endcard",
+   "from": "outro",
+   "transition": "fade"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><svg viewBox="0 0 200 220" width="200" height="220" style="overflow:visible">
+ <defs>
+  <radialGradient id="bitBody" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#f6bd55"/><stop offset="1" stop-color="#c2701a"/></radialGradient>
+  <filter id="bitGlow"><feGaussianBlur stdDeviation="5"/></filter>
+ </defs>
+ <g data-part="armL"><path d="M24 120 Q-4 128 -6 156" stroke="#e6a040" stroke-width="13" fill="none" stroke-linecap="round"/></g>
+ <g data-part="armR"><path d="M176 120 Q204 128 206 156" stroke="#e6a040" stroke-width="13" fill="none" stroke-linecap="round"/></g>
+ <line x1="100" y1="44" x2="100" y2="16" stroke="#f6bd55" stroke-width="7" stroke-linecap="round"/>
+ <circle cx="100" cy="14" r="11" fill="#fff2c4"/><circle data-part="spark" cx="100" cy="14" r="20" fill="#ffe08a" filter="url(#bitGlow)" opacity=".7"/>
+ <rect x="20" y="42" width="160" height="152" rx="48" fill="url(#bitBody)" stroke="#fff6" stroke-width="3"/>
+ <rect x="38" y="64" width="124" height="96" rx="32" fill="#1b1306"/>
+ <ellipse data-part="eyeL" cx="76" cy="108" rx="13" ry="17" fill="#9ff7e0"/>
+ <ellipse data-part="eyeR" cx="124" cy="108" rx="13" ry="17" fill="#9ff7e0"/>
+ <path data-part="browL" d="" stroke="#9ff7e0" stroke-width="5" stroke-linecap="round" fill="none"/>
+ <path data-part="browR" d="" stroke="#9ff7e0" stroke-width="5" stroke-linecap="round" fill="none"/>
+ <path data-part="mouth" d="M84 136 Q100 148 116 136" stroke="#9ff7e0" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <circle cx="52" cy="146" r="8" fill="#ff8a6a" opacity=".55"/><circle cx="148" cy="146" r="8" fill="#ff8a6a" opacity=".55"/>
+ <text data-part="label" x="100" y="186" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="18" fill="#7a4410">0101</text>
+ <g data-part="lock" opacity="0" transform="translate(150 168)"><rect x="-26" y="-10" width="52" height="42" rx="10" fill="#3fbf8f" stroke="#06120c" stroke-width="3"/><path d="M-14 -10 v-12 a14 14 0 0 1 28 0 v12" stroke="#3fbf8f" stroke-width="8" fill="none"/><circle cx="0" cy="10" r="6" fill="#06120c"/></g>
+</svg>

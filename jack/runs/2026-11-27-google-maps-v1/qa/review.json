@@ -1,0 +1,2 @@
+[{"stage":"visual","severity":"info","code":"semantic_mismatch","t":48.9,"what":"No ride through the gali before the concert gate","detail":"Script says they zoom through the gali; draft cuts straight from Berlin to the concert gate","fix":{"type":"manual","hint":"optional: 1 s top-down shot of the scooter pin running the blue route"}},
+ {"stage":"script","severity":"info","code":"other","t":3.3,"what":"ASR 'unclear' words are English words heard in Latin script (Maps, GPS, offline, 99)","detail":"Not a pronunciation problem","fix":{"type":"manual","hint":"none"}}]
