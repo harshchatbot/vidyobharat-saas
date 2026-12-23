@@ -50,6 +50,89 @@ const ART = {
       </>
     ),
   },
+  sitar: {
+    box: '0 0 120 330',
+    body: (
+      <>
+        <path d="M49 40H36M49 62H36M49 84H36M71 51h13M71 73h13" strokeWidth="7" strokeLinecap="round" />
+        <circle cx="60" cy="98" r="24" fill="#d98a4e" />
+        <path d="M50 10q10-9 20 0v222H50z" fill="#9b6238" />
+        <path d="M50 112h20M50 128h20M50 144h20M50 160h20M50 176h20M50 192h20M50 208h20" stroke="#ffda66" strokeWidth="3" />
+        <path d="M60 218c26 0 46 20 46 50s-20 54-46 54-46-24-46-54 20-50 46-50z" fill="#f0a043" />
+        <path d="M24 262q36-26 72 0M27 292q33 24 66 0" strokeWidth="2" />
+        <path d="M44 272h32v9H44z" fill="#fff8e9" strokeWidth="2.500" />
+        <g stroke="#fff8e9" strokeWidth="1.400"><path d="M55 22v252M60 18v256M65 22v252" /></g>
+      </>
+    ),
+  },
+  mic: {
+    box: '0 0 120 250',
+    body: (
+      <>
+        <path d="M60 204c0 26-34 12-34 38" strokeWidth="6" strokeLinecap="round" />
+        <path d="M36 92h48l-9 114H45z" fill="#f48b71" />
+        <rect x="53" y="112" width="14" height="26" rx="7" fill="#ffda66" strokeWidth="3" />
+        <circle cx="60" cy="50" r="43" fill="#e9e4f7" />
+        <path d="M24 30h72M18 50h84M24 70h72M40 14v72M60 8v84M80 14v72" strokeWidth="2" />
+        <rect x="28" y="82" width="64" height="16" rx="7" fill="#c9b9ff" />
+      </>
+    ),
+  },
+  harmonium: {
+    box: '0 0 230 170',
+    body: (
+      <>
+        <path d="M22 14h186l-10 54H32z" fill="#f7b4cb" />
+        <path d="M58 14l3 54M92 14l2 54M138 14l-2 54M172 14l-3 54" strokeWidth="2" />
+        <rect x="8" y="64" width="214" height="96" rx="9" fill="#b86f3d" />
+        <rect x="22" y="76" width="186" height="42" fill="#fffdf7" strokeWidth="2.500" />
+        <path d="M45 76v42M68 76v42M92 76v42M115 76v42M138 76v42M162 76v42M185 76v42" strokeWidth="2" />
+        <path d="M45 76v24M68 76v24M115 76v24M138 76v24M162 76v24" strokeWidth="11" />
+        <circle cx="50" cy="139" r="7" fill="#ffda66" /><circle cx="93" cy="139" r="7" fill="#ffda66" /><circle cx="137" cy="139" r="7" fill="#ffda66" /><circle cx="180" cy="139" r="7" fill="#ffda66" />
+      </>
+    ),
+  },
+  bansuri: {
+    box: '0 0 120 260',
+    body: (
+      <g transform="rotate(24 60 130)">
+        <rect x="47" y="4" width="26" height="252" rx="9" fill="#f3c55b" />
+        <path d="M47 24h26M47 32h26M47 226h26M47 234h26" stroke="#d4513c" strokeWidth="5" />
+        <ellipse cx="60" cy="62" rx="6" ry="8" fill={INK} />
+        {[112, 130, 148, 168, 186, 204].map((y) => <circle key={y} cx="60" cy={y} r="5" fill={INK} strokeWidth="0" />)}
+      </g>
+    ),
+  },
+  headphones: {
+    box: '0 0 180 180',
+    body: (
+      <>
+        <path d="M28 112V88a62 62 0 0 1 124 0v24" fill="none" strokeWidth="20" />
+        <path d="M28 112V88a62 62 0 0 1 124 0v24" fill="none" stroke="#c9b9ff" strokeWidth="11" />
+        <rect x="8" y="96" width="42" height="72" rx="18" fill="#b8e6d4" /><rect x="130" y="96" width="42" height="72" rx="18" fill="#b8e6d4" />
+        <path d="M50 108v48M130 108v48" strokeWidth="9" strokeLinecap="round" />
+      </>
+    ),
+  },
+  record: {
+    box: '0 0 200 200',
+    body: (
+      <>
+        <circle cx="100" cy="100" r="96" fill="#2a2338" />
+        <g stroke="#6f6390" strokeWidth="2"><circle cx="100" cy="100" r="82" fill="none" /><circle cx="100" cy="100" r="68" fill="none" /><circle cx="100" cy="100" r="54" fill="none" /></g>
+        <path d="M100 18a82 82 0 0 1 58 24l-20 20a54 54 0 0 0-38-16z" fill="#c9b9ff" stroke="none" opacity=".55" />
+        <circle cx="100" cy="100" r="36" fill="#f48b71" /><path d="M78 92h44M84 110h32" strokeWidth="3" /><circle cx="100" cy="100" r="6" fill="#fff8e9" strokeWidth="3" />
+      </>
+    ),
+  },
+  quaver: {
+    box: '0 0 60 92',
+    body: <path d="M24 6h9c2 16 20 20 17 42-4-11-10-14-17-15v41a14 11 0 1 1-9-10z" fill="#f7b4cb" />,
+  },
+  sharp: {
+    box: '0 0 70 92',
+    body: <path d="M20 12h9v18l14-4V8h9v15l10-3v11l-10 3v18l10-3v11l-10 3v18h-9V66l-14 4v16h-9V73l-10 3V65l10-3V44l-10 3V36l10-3zM29 41v18l14-4V37z" fill="#b8e6d4" />,
+  },
   note: {
     box: '0 0 80 92',
     body: <path d="M26 14l46-10v58a14 11 0 1 1-9-10V24l-28 6v40a14 11 0 1 1-9-10z" fill="#ffda66" />,

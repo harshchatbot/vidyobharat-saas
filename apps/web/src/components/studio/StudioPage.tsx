@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { getSiteUrl } from '@/lib/seo';
 import { HOME, TOOLS, type StudioContent } from './content';
 import { Enhancer } from './Enhancer';
-import { SolidInstrument } from './Instruments';
+import { Instrument, SolidInstrument } from './Instruments';
 import { MotionRoot, Room, StandUp, Tilt } from './Motion';
+import { PluckString } from './PluckString';
 import styles from './studio.module.css';
 
 const NAMES: Record<string, string> = {
@@ -47,11 +48,13 @@ export function StudioPage({ page }: { page: StudioContent }) {
             {TOOLS.map((tool) => <Link key={tool.path} href={tool.path} aria-current={tool.path === page.path ? 'page' : undefined}>{NAMES[tool.path]}</Link>)}
           </nav>
         </div>
+        <PluckString />
       </header>
       <main>
         <div className={styles.hero}>
           <div className={styles.waves} aria-hidden="true">
             {[0, 1, 2].map((layer) => <svg key={layer} viewBox="0 0 2400 200" preserveAspectRatio="none"><path d={WAVE} /></svg>)}
+            {(['tabla', 'mic', 'sitar', 'piano', 'guitar'] as const).map((name) => <span key={name} className={styles.surfer}><Instrument name={name} /></span>)}
           </div>
           <div>
             <h1>{page.heading[0]} <em>{page.heading[1]}</em></h1>
@@ -73,7 +76,7 @@ export function StudioPage({ page }: { page: StudioContent }) {
         <section className={styles.faq} aria-labelledby="faq">
           <h2 id="faq">Questions</h2>
           <div>{page.faqs.map((faq) => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</div>
-          <SolidInstrument name={page.kind === 'mix' ? 'tabla' : page.kind === 'scale' ? 'piano' : 'guitar'} className={styles.beside} />
+          <SolidInstrument name="record" className={styles.beside} />
         </section>
       </main>
       <footer className={styles.footer}>

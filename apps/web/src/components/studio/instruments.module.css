@@ -1,8 +1,9 @@
 .solid { perspective: 900px; }
-.solid > div { position: relative; transform-style: preserve-3d; animation: turn 9s ease-in-out infinite alternate; }
+.solid > div { position: relative; transform-style: preserve-3d; animation: turn 9s ease-in-out calc(var(--i, 0) * -2.3s) infinite alternate; }
 .solid svg { display: block; width: 100%; height: auto; overflow: visible; }
 .solid svg + svg { position: absolute; inset: 0; }
 .side, .side * { fill: #191919; stroke: #191919; }
+.side [fill='none'] { fill: none; }
 .solid svg:nth-child(1) { transform: translateZ(-12px); }
 .solid svg:nth-child(2) { transform: translateZ(-7px); }
 .solid svg:nth-child(3) { transform: translateZ(-2px); }

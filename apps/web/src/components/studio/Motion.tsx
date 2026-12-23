@@ -2,9 +2,9 @@
 
 import { LazyMotion, MotionConfig, domAnimation, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import * as m from 'framer-motion/m';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 
-import { SolidInstrument } from './Instruments';
+import { SolidInstrument, type InstrumentName } from './Instruments';
 import styles from './studio.module.css';
 
 export function MotionRoot({ children }: { children: ReactNode }) {
@@ -25,20 +25,32 @@ function usePointer() {
   return { x: useSpring(x, spring), y: useSpring(y, spring) };
 }
 
-/** The room behind the page: a piano-key stage floor running to the horizon, with notes hanging in the air. */
+/** Every drawing appears once. The number is its width as a share of the lane. */
+const LEFT: [InstrumentName, number][] = [['sitar', 0.72], ['tabla', 1], ['mic', 0.6], ['harmonium', 1]];
+const RIGHT: [InstrumentName, number][] = [['guitar', 0.7], ['piano', 1], ['bansuri', 0.72], ['headphones', 0.86]];
+
+function Lane({ items, className }: { items: [InstrumentName, number][]; className: string }) {
+  return (
+    <div className={`${styles.lane} ${className}`}>
+      {items.map(([name, width], i) => <div key={name} style={{ '--i': i, '--w': `${width * 100}%` } as CSSProperties}><SolidInstrument name={name} /></div>)}
+    </div>
+  );
+}
+
+/** The room behind the page: a stage floor running to the horizon, with instruments floating up one side and down the other. */
 export function Room() {
   const { x, y } = usePointer();
   const { scrollY } = useScroll();
   const turn = useTransform(x, (value) => value * 2.5);
-  const nearX = useTransform(x, (value) => value * -34);
+  const nearX = useTransform(x, (value) => value * -10);
   const farX = useTransform(x, (value) => value * -12);
-  const nearY = useTransform([scrollY, y], ([scroll, pointer]: number[]) => pointer * -18 - (scroll * 0.22) % 900);
-  const farY = useTransform([scrollY, y], ([scroll, pointer]: number[]) => pointer * -7 - (scroll * 0.08) % 900);
+  const nearY = useTransform(y, (value) => value * -18);
+  const farY = useTransform([scrollY, y], ([scroll, pointer]: number[]) => pointer * -7 - Math.min(scroll * 0.06, 160));
   return (
     <div className={styles.room} aria-hidden="true">
       <m.div className={styles.floor} style={{ rotateZ: turn }}><div /></m.div>
-      <m.div className={styles.far} style={{ x: farX, y: farY }}><SolidInstrument name="note" /><SolidInstrument name="note" /><SolidInstrument name="note" /></m.div>
-      <m.div className={styles.near} style={{ x: nearX, y: nearY }}><SolidInstrument name="note" /><SolidInstrument name="tabla" /><SolidInstrument name="guitar" /></m.div>
+      <m.div className={styles.far} style={{ x: farX, y: farY }}>{(['note', 'quaver', 'sharp'] as const).map((name, i) => <div key={name} style={{ '--i': i } as CSSProperties}><SolidInstrument name={name} /></div>)}</m.div>
+      <m.div className={styles.near} style={{ x: nearX, y: nearY }}><Lane items={LEFT} className={styles.rising} /><Lane items={RIGHT} className={styles.falling} /></m.div>
     </div>
   );
 }

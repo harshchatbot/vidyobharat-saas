@@ -29,21 +29,28 @@
 @keyframes roll { to { transform: translateX(160px); } }
 .far, .near { position: absolute; inset: 0; }
 .far { opacity: .45; }
-.far > * { position: absolute; width: 46px; }
-.far > :nth-child(1) { top: 24%; left: 7%; }
-.far > :nth-child(2) { top: 66%; left: 48%; }
-.far > :nth-child(3) { top: 112%; left: 88%; }
-.near > * { position: absolute; }
-.near > :nth-child(1) { top: 58%; left: .4%; width: 46px; }
-.near > :nth-child(2) { top: 128%; left: -2%; width: 170px; }
-.near > :nth-child(3) { top: 74%; right: -1.5%; width: 92px; }
+.far > * { position: absolute; left: -60px; width: 46px; animation: cross 64s linear calc(var(--i) * -23s) infinite; }
+.far > :nth-child(1) { top: 20%; }
+.far > :nth-child(2) { top: 52%; animation-direction: reverse; }
+.far > :nth-child(3) { top: 78%; }
+@keyframes cross { to { transform: translateX(calc(100vw + 120px)); } }
+/* Two lanes in the page margins. Each drawing takes its turn, so none is seen twice. */
+.lane { --lane: clamp(74px, calc(50vw - 37.5rem), 150px); position: absolute; inset-block: 0; width: var(--lane); }
+.rising { left: calc((50vw - 36rem - var(--lane)) / 2); }
+.falling { right: calc((50vw - 36rem - var(--lane)) / 2); }
+.lane > div { position: absolute; top: 100%; left: calc((100% - var(--w)) / 2); width: var(--w); animation: float 52s linear calc(var(--i) * -13s) infinite; scale: calc(1 + var(--beat, 0) * .3); }
+.falling > div { animation-direction: reverse; animation-duration: 60s; animation-delay: calc(var(--i) * -15s - 6s); }
+@keyframes float { to { transform: translateY(calc(-100vh - 420px)); } }
+.surfer { display: none; }
 
-.header { position: relative; border-bottom: var(--line); background: #fff8e9; }
+.header { position: relative; z-index: 2; background: #fff8e9; }
 .header > div, .page main, .footer { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
 .header > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 74px; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; font-family: var(--font-display), sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: -.04em; }
 .brand b { color: #d4513c; }
 .header nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; font-size: .95rem; font-weight: 700; }
+.string { position: absolute; inset: auto 0 -14px; width: 100%; height: 28px; overflow: visible; pointer-events: none; }
+.string path { fill: #fff8e9; stroke: var(--ink); stroke-width: 2.5px; }
 .header nav a { padding-block: .7rem; }
 .header nav a:hover, .header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .4rem; }
 
@@ -52,13 +59,13 @@
 .hero h1 em { display: block; color: #a02e5f; font-style: normal; }
 .hero p { max-width: 54ch; margin-top: 1rem; color: #3f3239; font-size: 1.05rem; }
 .hero > div { position: relative; }
-.hero > .waves { position: absolute; inset: auto 0 0; height: 62%; pointer-events: none; }
-.waves svg { position: absolute; bottom: 0; left: 0; width: 200%; max-width: none; height: 100%; animation: drift 26s linear infinite; }
-.waves path { fill: #ffd2a3; opacity: .75; }
-.waves svg:nth-child(2) { height: 76%; animation-duration: 17s; animation-direction: reverse; }
-.waves svg:nth-child(2) path { fill: var(--lavender); }
-.waves svg:nth-child(3) { height: 50%; animation-duration: 11s; }
-.waves svg:nth-child(3) path { fill: var(--yellow); opacity: 1; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.hero > .waves { position: absolute; isolation: isolate; inset: auto 0 0; height: 62%; pointer-events: none; }
+.waves > svg { position: absolute; bottom: 0; left: 0; width: 200%; max-width: none; height: 100%; animation: drift 26s linear infinite; }
+.waves > svg path { fill: #ffd2a3; opacity: .75; }
+.waves > svg:nth-of-type(2) { height: 76%; animation-duration: 17s; animation-direction: reverse; }
+.waves > svg:nth-of-type(2) path { fill: var(--lavender); }
+.waves > svg:nth-of-type(3) { z-index: 1; height: 50%; animation-duration: 11s; }
+.waves > svg:nth-of-type(3) path { fill: var(--yellow); opacity: 1; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; }
 @keyframes drift { to { transform: translateX(-50%); } }
 .art { transform: scale(calc(1 + var(--beat, 0) * .09)); }
 .photo { overflow: hidden; border: 3px solid var(--ink); border-radius: 12px; background: var(--yellow); box-shadow: 6px 6px 0 var(--ink); transform: rotate(4deg); }
@@ -162,8 +169,11 @@
 .faq { position: relative; }
 .faq > div:not(.beside) { max-width: 50rem; margin-top: 1.4rem; padding: .4rem 1.5rem; border: 3px solid var(--ink); border-radius: 15px; background: var(--paper); box-shadow: 7px 7px 0 var(--ink); }
 .faq details:last-child { border-bottom: 0; }
-.beside { position: absolute; top: 3.5rem; right: 3.5rem; width: 9.5rem; }
+.beside { position: absolute; top: 4.2rem; right: 1.5rem; width: 12.5rem; }
 .faq details { border-bottom: var(--line); }
+.faq { interpolate-size: allow-keywords; }
+.faq details::details-content { block-size: 0; overflow: hidden; transition: block-size .3s ease, content-visibility .3s allow-discrete; }
+.faq details[open]::details-content { block-size: auto; }
 .faq summary { padding-block: 1rem; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
 .faq details p { max-width: 68ch; padding-bottom: 1.2rem; color: var(--soft); }
 
@@ -184,10 +194,24 @@
 .wait progress::-moz-progress-bar { background: var(--yellow); }
 .wait .secondary { margin-top: 1rem; }
 
-@media (prefers-reduced-motion: reduce) { .waves svg, .floor > div::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .waves > svg, .floor > div::before, .surfer svg { animation: none; } .far > *, .lane > div, .surfer { animation-play-state: paused; } .faq details::details-content { transition: none; } }
 
+/* No room in the margins: the instruments ride the waves in the headline card instead. */
+@media (max-width: 78rem) {
+  .near { display: none; }
+  .hero { padding-bottom: 8rem; }
+  .hero > .waves { height: 9rem; overflow: hidden; }
+  .surfer { position: absolute; bottom: 30%; left: -70px; display: block; width: 100%; animation: surf 25s linear infinite; }
+  .surfer:nth-of-type(2) { animation-delay: -5s; }
+  .surfer:nth-of-type(3) { animation-delay: -10s; }
+  .surfer:nth-of-type(4) { animation-delay: -15s; }
+  .surfer:nth-of-type(5) { animation-delay: -20s; }
+  .surfer svg { height: 62px; width: auto; animation: bob 2.6s ease-in-out infinite alternate; }
+}
+@keyframes surf { to { transform: translateX(calc(100% + 140px)); } }
+@keyframes bob { from { transform: translateY(5px) rotate(-9deg); } to { transform: translateY(-7px) rotate(9deg); } }
 @media (max-width: 60rem) { .beside { display: none; } .jobs > div { grid-template-columns: 1fr 1fr; } .fixes ul { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 54rem) { .hero { grid-template-columns: 1fr; padding-bottom: 8rem; } .hero > .waves { height: 9rem; } .waves svg { width: 500%; } .art, .near { display: none; } }
+@media (max-width: 54rem) { .hero { grid-template-columns: 1fr; } .waves > svg { width: 500%; } .art { display: none; } }
 @media (max-width: 46rem) {
   .header > div { flex-wrap: wrap; gap: 0 1rem; padding-top: .7rem; }
   .header nav { flex-wrap: nowrap; justify-content: space-between; gap: .5rem; width: 100%; font-size: clamp(.74rem, 3.5vw, .95rem); white-space: nowrap; }
