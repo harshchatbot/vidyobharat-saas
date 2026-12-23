@@ -130,8 +130,8 @@ export const TOOLS: StudioContent[] = [
     path: '/karaoke-maker', kind: 'karaoke',
     title: 'Karaoke Maker: Remove Vocals From a Song Online, Free',
     description: 'Turn a song into a karaoke track. The AI removes the singer, drums or bass, then you can change the scale to suit your voice. Free, private and no sign-up.',
-    heading: ['Remove the singer,', 'take the stage!'],
-    intro: 'Add a song and get its music without the voice, ready for a family function, a stage show or practice. Then move it to your scale.',
+    heading: ['Turn any song', 'into karaoke!'],
+    intro: 'Add a song and we take out the singer, so the stage is yours. Too high or too low? Change the scale to suit your voice. Free, no account needed.',
     fixes: [
       { name: 'No karaoke version', detail: 'Make your own when you cannot find a ready karaoke track for the song.' },
       { name: 'Wrong scale for you', detail: 'Move the music up or down by up to 6 steps without changing its speed.' },
