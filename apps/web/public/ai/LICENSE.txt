@@ -24,7 +24,7 @@ SOFTWARE.
 
 ----
 
-karaoke-v1.onnx: SCNet by starrytong, https://github.com/starrytong/SCNet, converted to ONNX.
+parts-v1.onnx: SCNet by starrytong, https://github.com/starrytong/SCNet, converted to ONNX.
 The author confirms the MIT License covers the weights and ONNX conversions:
 https://github.com/starrytong/SCNet/issues/35
 

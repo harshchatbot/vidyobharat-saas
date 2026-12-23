@@ -9,7 +9,7 @@ const DOWNLOAD_MB = 30;
 
 const WORDS = {
   voice: { name: 'singing AI', work: 'Cleaning your voice' },
-  karaoke: { name: 'karaoke AI', work: 'Removing the singer' },
+  karaoke: { name: 'karaoke AI', work: 'Separating the singer and music' },
 };
 
 /** Covers the page while an AI tool is fetched and works, with the band playing. */

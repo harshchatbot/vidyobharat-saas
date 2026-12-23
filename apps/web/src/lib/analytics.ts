@@ -8,6 +8,7 @@ type Events = {
   enhance_failed: { source: string; reason: string };
   ai_done: { source: string; seconds: number };
   ai_failed: { source: string; reason: string };
+  parts_changed: { choice: string };
   scale_changed: { steps: number };
   compare_used: { source: string };
   download: { source: string; format: string };

@@ -129,18 +129,19 @@ export const TOOLS: StudioContent[] = [
   {
     path: '/karaoke-maker', kind: 'karaoke',
     title: 'Karaoke Maker: Remove Vocals From a Song Online, Free',
-    description: 'Turn a song into a karaoke track. The AI removes the singer and keeps the music, then you can change the scale to suit your voice. Free, private and no sign-up.',
+    description: 'Turn a song into a karaoke track. The AI removes the singer, drums or bass, then you can change the scale to suit your voice. Free, private and no sign-up.',
     heading: ['Remove the singer,', 'take the stage!'],
     intro: 'Add a song and get its music without the voice, ready for a family function, a stage show or practice. Then move it to your scale.',
     fixes: [
       { name: 'No karaoke version', detail: 'Make your own when you cannot find a ready karaoke track for the song.' },
       { name: 'Wrong scale for you', detail: 'Move the music up or down by up to 6 steps without changing its speed.' },
-      { name: 'Practice at home', detail: 'Sing with the real arrangement instead of over the original singer.' },
+      { name: 'Practice at home', detail: 'Keep a soft guide voice to follow, or remove the drums and play your own.' },
       { name: 'Record your cover', detail: 'Download the music, then use Join voice and karaoke to mix in your singing.' },
     ],
     faqs: [
       { question: 'How do I make a karaoke track from a song?', answer: 'Choose Make karaoke and add the song as an MP3, M4A or WAV file. The AI finds the voice and removes it. Listen to the result, change the scale if you need to, and download it.' },
       { question: 'How long does it take?', answer: 'Usually a few minutes for a full song. Laptops are faster and older phones can be slow, so keep the page open. The first use also downloads about 30 MB.' },
+      { question: 'What else can it separate?', answer: 'It finds the singer, drums, bass and other music. You can hear only the singer, remove the drums, or set the volume of each part. Guitar, piano, flute and harmonium stay together as other music.' },
       { question: 'Will the voice be completely gone?', answer: 'Often nearly, but not always. A faint voice or echo can remain, especially in songs with heavy effects, and backing singers may be removed too. If a good official karaoke track exists, it will usually sound cleaner.' },
       { question: 'Can I use the track anywhere?', answer: 'The original song still belongs to its owners. Singing at home is different from posting online or performing commercially, which can need permission.' },
       { question: 'Which AI does it use?', answer: 'SCNet, an open music separation model by its researchers, running inside your browser.' },

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { GA_ID, track } from '@/lib/analytics';
 import { SAMPLE_RATE, integratedLoudness, type Stereo } from '@/lib/audio/dsp';
+import type { Levels, Parts } from '@/lib/audio/karaoke';
 import type { EnhanceReport, Source, Space, Strength } from '@/lib/audio/enhance';
 import { MAX_MINUTES, decodeFile, peaks, useAudioWorker, useComparePlayer, useKaraokeAi, useSingingAi } from './useStudioAudio';
 import { WaitScreen } from './WaitScreen';
@@ -19,7 +20,7 @@ type Stage = 'choose' | 'reading' | 'working' | 'ai' | 'done';
 const JOBS: { value: Kind; label: string; hint: string; icon: LucideIcon }[] = [
   { value: 'voice', label: 'Clean my voice', hint: 'Only singing or speech, no music', icon: Mic },
   { value: 'mix', label: 'Clean music', hint: 'An instrument, or a song with music', icon: Guitar },
-  { value: 'karaoke', label: 'Make karaoke', hint: 'Remove the singer, keep the music', icon: MicOff },
+  { value: 'karaoke', label: 'Make karaoke', hint: 'Remove the singer, drums or bass', icon: MicOff },
   { value: 'scale', label: 'Change scale', hint: 'Make a song higher or lower', icon: ArrowUpDown },
   { value: 'pair', label: 'Join voice and karaoke', hint: 'Your singing and a karaoke track become one song', icon: MicVocal },
 ];
@@ -30,6 +31,14 @@ const PROMPT: Record<Kind, string> = {
   scale: 'Add the song or karaoke track',
   karaoke: 'Add the song you want to sing',
 };
+type Listen = 'karaoke' | 'guide' | 'voice' | 'no-drums' | 'own';
+const LISTEN: { value: Exclude<Listen, 'own'>; label: string; about: string; levels: Levels }[] = [
+  { value: 'karaoke', label: 'Karaoke', about: 'The singer has been removed.', levels: { voice: 0, drums: 1, bass: 1, other: 1 } },
+  { value: 'guide', label: 'Soft guide voice', about: 'The singer is very quiet, so you can follow along.', levels: { voice: 0.2, drums: 1, bass: 1, other: 1 } },
+  { value: 'voice', label: 'Only the singer', about: 'The music has been removed.', levels: { voice: 1, drums: 0, bass: 0, other: 0 } },
+  { value: 'no-drums', label: 'No drums', about: 'The drums have been removed, so you can play your own.', levels: { voice: 1, drums: 0, bass: 1, other: 1 } },
+];
+const PART_NAMES: { part: keyof Levels; label: string }[] = [{ part: 'voice', label: 'Singer' }, { part: 'drums', label: 'Drums' }, { part: 'bass', label: 'Bass' }, { part: 'other', label: 'Other music' }];
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const STEPS: [number, string][] = [[0.1, 'Listening for background noise'], [0.7, 'Cleaning and balancing the tone'], [0.9, 'Evening out loud and soft parts'], [1.01, 'Setting the final volume']];
 const ACCEPT = 'audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac,.aif,.aiff,.mp4';
@@ -53,7 +62,7 @@ function untouched(tracks: Track[], offsetMs: number): Stereo {
 }
 
 function Choice<Value extends string>({ label, value, options, onChange, disabled }: {
-  label: string; value: Value; options: { value: Value; label: string }[]; onChange: (value: Value) => void; disabled?: boolean;
+  label: string; value: Value | 'own'; options: { value: Value; label: string }[]; onChange: (value: Value) => void; disabled?: boolean;
 }) {
   return (
     <fieldset className={styles.choice} disabled={disabled}>
@@ -82,8 +91,8 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
   const [semitones, setSemitones] = useState(0);
   const [result, setResult] = useState<{ audio: Stereo; report: EnhanceReport } | null>(null);
   const [progress, setProgress] = useState(0);
-  /** The song without its singer, before any scale change. */
-  const [backing, setBacking] = useState<Track | null>(null);
+  const [parts, setParts] = useState<Parts | null>(null);
+  const [levels, setLevels] = useState<Levels>(LISTEN[0].levels);
   const [restored, setRestored] = useState<Stereo | null>(null);
   const [aiStep, setAiStep] = useState<'download' | 'progress'>('download');
   const [error, setError] = useState('');
@@ -110,7 +119,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
   const player = useComparePlayer(original, result?.audio ?? null, originalGain);
   const rawPeaks = useMemo(() => (original ? peaks(original, 400) : FLAT), [original]);
   const newPeaks = useMemo(() => (result ? peaks(result.audio, 400) : null), [result]);
-  const { now, duration, playing, levels } = player;
+  const { now, duration, playing, levels: sound } = player;
   const place = useCallback(() => (duration ? now() / duration : 0), [now, duration]);
 
   useEffect(() => {
@@ -181,20 +190,25 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
     }
   }
 
-  async function shift(list: Track[], steps: number) {
+  /** Changes the scale, and for a split song also how loud each part is. */
+  async function shift(list: Track[], steps: number, split = parts, volumes = levels) {
     const ticket = (job.current += 1);
     stop(); player.pause();
     setSemitones(steps); setStage('working'); setError(''); setProgress(0);
     try {
-      const reply = await run({ type: 'scale', audio: list[0].audio, semitones: steps }, (fraction) => { if (ticket === job.current) setProgress(fraction); });
+      const reply = await run(split
+        ? { type: 'parts', song: list[0].audio, parts: split, levels: volumes, semitones: steps }
+        : { type: 'scale', audio: list[0].audio, semitones: steps }, (fraction) => { if (ticket === job.current) setProgress(fraction); });
       if (ticket !== job.current || reply.type !== 'audio' || !reply.report) return;
       setResult({ audio: reply.audio, report: reply.report });
       setStage('done');
-      if (steps !== 0) track('scale_changed', { steps });
+      if (steps !== semitones) track('scale_changed', { steps });
     } catch (cause) {
       if (ticket !== job.current) return;
+      const silent = cause instanceof Error && cause.message === 'silent';
+      if (split && silent) { setStage('done'); setError('There is nothing to hear with these volumes. Turn a part up.'); return; }
       reset();
-      setError(cause instanceof Error && cause.message === 'silent'
+      setError(silent
         ? 'This track is silent. Check that the file plays on your phone, then try again.'
         : 'Your device ran out of room for this track. Close other tabs or try a shorter one.');
     }
@@ -205,14 +219,13 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
     setStage('ai'); setAiStep('download'); setProgress(0);
     const began = performance.now();
     try {
-      const audio = await karaoke.separate(song.audio, (step, fraction) => {
+      const found = await karaoke.separate(song.audio, (step, fraction) => {
         if (ticket === job.current) { setAiStep(step); setProgress(fraction); }
       });
       if (ticket !== job.current) return;
-      const music = { name: song.name, audio };
-      setBacking(music);
+      setParts(found);
       track('ai_done', { source: 'karaoke', seconds: Math.round((performance.now() - began) / 1000) });
-      await shift([music], 0);
+      await shift([song], 0, found, LISTEN[0].levels);
     } catch (cause) {
       if (ticket !== job.current) return;
       const reason = cause instanceof Error ? cause.message : 'unknown';
@@ -268,7 +281,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
 
   async function save(format: 'mp3' | 'wav') {
     const moved = semitones === 0 ? '' : `${semitones > 0 ? '+' : ''}${semitones}`;
-    const suffix = kind === 'karaoke' ? `karaoke${moved}` : kind === 'scale' ? `scale${moved}` : 'enhanced';
+    const suffix = kind === 'karaoke' ? `${listen === 'own' ? 'my-mix' : listen}${moved}` : kind === 'scale' ? `scale${moved}` : 'enhanced';
     setSaving(format); setError('');
     try {
       const reply = await run({ type: 'encode', format });
@@ -282,17 +295,23 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
     } catch { setError('The file could not be saved. Try the other format.'); } finally { setSaving(null); }
   }
 
+  function listenTo(volumes: Levels, choice: Listen) {
+    setLevels(volumes);
+    track('parts_changed', { choice });
+    void shift(tracks, semitones, parts, volumes);
+  }
+
   function reset() {
     job.current += 1;
-    player.pause(); player.seek(0); player.setVersion('enhanced'); stop(); ai.stop(); karaoke.stop(); setRestored(null); setBacking(null);
+    player.pause(); player.seek(0); player.setVersion('enhanced'); stop(); ai.stop(); karaoke.stop(); setRestored(null); setParts(null); setLevels(LISTEN[0].levels);
     setStage('choose'); setTracks([]); setSlots({}); setResult(null); setError(''); setVoiceDb(0); setOffsetMs(0); setSemitones(0); setSpace('room'); setRated(false);
     compared.current = false;
   }
 
   function pick(target: 'voice' | 'music') { slot.current = target; picker.current?.click(); }
   const busy = stage === 'reading' || stage === 'working';
+  const listen: Listen = LISTEN.find((item) => PART_NAMES.every(({ part }) => item.levels[part] === levels[part]))?.value ?? 'own';
   const scalable = kind === 'scale' || kind === 'karaoke';
-  const scaleFrom = backing ? [backing] : tracks;
   const canUseAi = kind === 'voice' || kind === 'pair';
   const step = STEPS.find(([until]) => progress < until)?.[1] ?? STEPS[3][1];
 
@@ -328,7 +347,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
         }}
       >
         <div className={styles.wave}>
-          <Waveform original={rawPeaks} enhanced={newPeaks} progress={stage === 'working' ? progress : 0} showing={player.version} place={place} playing={playing} levels={levels} idle={stage === 'choose' || stage === 'reading'} />
+          <Waveform original={rawPeaks} enhanced={newPeaks} progress={stage === 'working' ? progress : 0} showing={player.version} place={place} playing={playing} levels={sound} idle={stage === 'choose' || stage === 'reading'} />
           {stage === 'done' ? (
             <input
               className={styles.seek} type="range" min={0} max={duration} step={0.1} aria-label="Position in the recording"
@@ -358,7 +377,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
 
         {busy ? (
           <div className={styles.working}>
-<p role="status">{stage === 'reading' ? 'Opening your recording' : scalable ? 'Moving every note' : step}</p>
+<p role="status">{stage === 'reading' ? 'Opening your recording' : kind === 'karaoke' ? 'Mixing the song' : scalable ? 'Moving every note' : step}</p>
             {stage === 'working' ? <progress value={progress} max={1} aria-label="Enhancing" /> : null}
             <button type="button" className={styles.quiet} onClick={cancel}><X size={16} aria-hidden="true" /> Cancel</button>
           </div>
@@ -375,7 +394,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
                 <button key={name} type="button" aria-pressed={player.version === name} onClick={() => {
                   player.setVersion(name);
                   if (!compared.current) { compared.current = true; track('compare_used', { source: kind }); }
-                }}>{name === 'original' ? 'Original' : kind === 'karaoke' ? 'Karaoke' : kind === 'scale' ? 'New scale' : 'Enhanced'}</button>
+                }}>{name === 'original' ? 'Original' : kind === 'karaoke' ? (listen === 'karaoke' ? 'Karaoke' : 'New mix') : kind === 'scale' ? 'New scale' : 'Enhanced'}</button>
               ))}
             </div>
           </div>
@@ -388,14 +407,28 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
 
       {stage === 'done' && result ? (
         <m.div className={styles.after} initial={{ y: 24, rotateX: -14 }} animate={{ y: 0, rotateX: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 18 }} style={{ transformPerspective: 1000, originY: 0 }}>
+          {kind === 'karaoke' ? (
+            <div className={styles.parts}>
+              <Choice label="What do you want to hear?" value={listen} options={LISTEN} onChange={(value) => { const pickOne = LISTEN.find((item) => item.value === value); if (pickOne) listenTo(pickOne.levels, pickOne.value); }} />
+              <details>
+                <summary>Set each volume yourself</summary>
+                <div>
+                  {PART_NAMES.map(({ part, label }) => (
+                    <div key={part} className={styles.slider}><span><label htmlFor={`part-${part}`}>{label}</label> <output htmlFor={`part-${part}`}>{levels[part] === 0 ? 'off' : `${Math.round(levels[part] * 100)}%`}</output></span>
+                      <input id={`part-${part}`} type="range" min={0} max={150} step={10} value={Math.round(levels[part] * 100)} onChange={(event) => setLevels({ ...levels, [part]: Number(event.target.value) / 100 })} onPointerUp={() => listenTo(levels, 'own')} onKeyUp={(event) => { if (event.key !== 'Tab') listenTo(levels, 'own'); }} /></div>
+                  ))}
+                </div>
+              </details>
+            </div>
+          ) : null}
           {scalable ? (
             <div className={styles.steps} role="group" aria-label="Scale">
-              <button type="button" aria-label="One step lower" disabled={semitones <= -6} onClick={() => void shift(scaleFrom, semitones - 1)}><Minus size={22} /></button>
+              <button type="button" aria-label="One step lower" disabled={semitones <= -6} onClick={() => void shift(tracks, semitones - 1)}><Minus size={22} /></button>
               <p aria-live="polite">
                 <strong>{semitones === 0 ? 'Original scale' : `${Math.abs(semitones)} ${Math.abs(semitones) === 1 ? 'step' : 'steps'} ${semitones > 0 ? 'higher' : 'lower'}`}</strong>
                 <span>{semitones === 0 ? 'Press + if the song is too low for you, or − if it is too high.' : `A song in C is now in ${NOTES[(semitones + 12) % 12]}. The speed is the same.`}</span>
               </p>
-              <button type="button" aria-label="One step higher" disabled={semitones >= 6} onClick={() => void shift(scaleFrom, semitones + 1)}><Plus size={22} /></button>
+              <button type="button" aria-label="One step higher" disabled={semitones >= 6} onClick={() => void shift(tracks, semitones + 1)}><Plus size={22} /></button>
             </div>
           ) : null}
           <div className={styles.save}>
@@ -403,7 +436,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
             <button type="button" className={styles.secondary} disabled={saving !== null} onClick={() => void save('wav')}>{saving === 'wav' ? 'Preparing WAV' : 'Download WAV'}</button>
             <button type="button" className={styles.link} onClick={reset}><RotateCcw size={16} aria-hidden="true" /> Start again</button>
           </div>
-          {kind === 'karaoke' ? <p className={styles.report}>The singer has been removed. A faint voice or echo can remain, and backing singers may go too. Check the whole track before you perform with it.</p> : null}
+          {kind === 'karaoke' ? <p className={styles.report}>{LISTEN.find((item) => item.value === listen)?.about ?? 'This is your own mix.'} Traces of a removed part can remain. Check the whole track before you perform with it.</p> : null}
           {canUseAi ? (
             <div className={styles.ai} data-on={restored ? true : undefined}>
               <Sparkles size={26} aria-hidden="true" />

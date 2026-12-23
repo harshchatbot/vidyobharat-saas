@@ -149,6 +149,9 @@
 .ai p { flex: 1 1 14rem; }
 .report { max-width: 70ch; color: var(--soft); }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem 2rem; padding: 1.3rem; border: var(--line); border-radius: 11px; background: var(--lavender); }
+.parts { display: grid; gap: 1rem; padding: 1.3rem; border: var(--line); border-radius: 11px; background: var(--mint); }
+.parts summary { padding-block: .6rem; font-weight: 700; cursor: pointer; }
+.parts details > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem 2rem; padding-top: .6rem; }
 .slider { display: grid; gap: .5rem; font-weight: 600; }
 .slider span { display: flex; justify-content: space-between; gap: 1rem; }
 .slider output { color: var(--soft); font-weight: 400; }

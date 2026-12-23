@@ -101,6 +101,13 @@ test.describe('Audio studio', () => {
     await page.getByTestId('picker').setInputFiles(file('song.wav'));
     await expect(page.getByRole('dialog')).toContainText('Please wait');
     await expect(page.getByText('The singer has been removed.')).toBeVisible({ timeout: 80_000 });
+    await page.getByText('Only the singer', { exact: true }).click();
+    await expect(page.getByText('The music has been removed.')).toBeVisible({ timeout: 20_000 });
+    await page.getByText('Set each volume yourself').click();
+    await page.getByLabel('Drums', { exact: true }).press('ArrowRight');
+    await expect(page.getByText('This is your own mix.')).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('group', { name: 'What do you want to hear?' }).getByText('Karaoke', { exact: true }).click();
+    await expect(page.getByText('The singer has been removed.')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'One step lower' }).click();
     await expect(page.getByText('1 step lower')).toBeVisible();
     expect(await download(page, /download mp3/i)).toBe('song-karaoke-1.mp3');
