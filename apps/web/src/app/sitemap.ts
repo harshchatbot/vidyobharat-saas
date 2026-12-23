@@ -1,24 +1,12 @@
-import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/seo";
+import type { MetadataRoute } from 'next';
 
-
-const SITE_URL = "https://rangmanchai.com";
-
-const publicRoutes = [
-  {
-    path: "/",
-    priority: 1,
-    changeFrequency: "weekly" as const,
-  },
-  { path: "/features/auto-edit", priority: 0.8, changeFrequency: "monthly" as const },
-  { path: "/features/ai-copilot", priority: 0.8, changeFrequency: "monthly" as const },
-  { path: "/ai-reel-maker", priority: 0.8, changeFrequency: "monthly" as const },
-];
+import { HOME, TOOLS } from '@/components/studio/content';
+import { getSiteUrl } from '@/lib/seo';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return publicRoutes.map((route) => ({
-    url: `${SITE_URL}${route.path}`,
-    changeFrequency: route.changeFrequency,
-    priority: route.priority,
+  return [HOME, ...TOOLS].map((page) => ({
+    url: `${getSiteUrl()}${page.path}`,
+    changeFrequency: page.path === '/' ? 'weekly' : 'monthly',
+    priority: page.path === '/' ? 1 : 0.8,
   }));
 }
