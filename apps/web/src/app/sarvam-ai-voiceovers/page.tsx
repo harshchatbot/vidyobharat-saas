@@ -1,3 +1,5 @@
+import '@/styles/app-fonts.css';
+
 import type { Metadata } from 'next';
 import Link from 'next/link';
 

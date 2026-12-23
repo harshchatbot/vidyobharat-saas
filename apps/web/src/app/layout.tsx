@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
+import { Analytics } from '@/components/studio/Analytics';
 import { ThemeBoot } from '@/components/ui/ThemeBoot';
 import { ToastProvider } from '@/components/ui/Toast';
 import { getSiteUrl } from '@/lib/seo';
@@ -12,14 +13,8 @@ export const metadata: Metadata = {
     default: 'RangManch AI',
     template: '%s | RangManch AI',
   },
-  description: 'RangManch AI is a free browser-first video editor for creating beautiful Instagram Reels and short videos from your photos.',
+  description: 'Clean up singing, instrument and song recordings in your browser. Free, private and no sign-up.',
   applicationName: 'RangManch AI',
-  keywords: [
-    'free AI video editor',
-    'Instagram Reel maker',
-    'browser video editor',
-    'photo slideshow maker',
-  ],
   icons: {
     icon: '/brand/logo-mark-light.svg',
   },
@@ -28,12 +23,12 @@ export const metadata: Metadata = {
     url: getSiteUrl(),
     siteName: 'RangManch AI',
     title: 'RangManch AI',
-    description: 'Create beautiful Instagram Reels and short videos in a browser-first AI editor.',
+    description: 'Clean up singing, instrument and song recordings in your browser.',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'RangManch AI',
-    description: 'Create beautiful Instagram Reels and short videos in a browser-first AI editor.',
+    description: 'Clean up singing, instrument and song recordings in your browser.',
   },
 };
 
@@ -54,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ThemeBoot />
           {children}
         </ToastProvider>
+        <Analytics />
       </body>
     </html>
   );

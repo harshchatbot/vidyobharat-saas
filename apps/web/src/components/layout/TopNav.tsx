@@ -12,7 +12,7 @@ import { ToggleTheme } from '@/components/ui/ToggleTheme';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 const navLinks = [
-  { href: '/editor', label: 'Create Reel' },
+  { href: '/', label: 'Enhance audio' },
   { href: '/dashboard', label: 'My Studio' },
 ];
 const compactNavLinks = navLinks;

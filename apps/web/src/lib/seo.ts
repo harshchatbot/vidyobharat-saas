@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-const SITE_URL = 'https://rangmanchai.com';
+const SITE_URL = 'https://www.rangmanchai.com';
 const SITE_NAME = 'RangManch AI';
 
 type SeoConfig = {
@@ -41,14 +41,14 @@ export function buildMetadata({
       title: socialTitle,
       description,
       siteName: SITE_NAME,
-      images: [{ url: '/brand/logo-dark.png', alt: 'RangManch AI' }],
+      images: [{ url: '/og', width: 1200, height: 630, alt: 'RangManch AI audio enhancer' }],
     },
 
     twitter: {
       card: 'summary_large_image',
       title: socialTitle,
       description,
-      images: ['/brand/logo-dark.png'],
+      images: ['/og'],
     },
   };
 }

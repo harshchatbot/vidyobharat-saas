@@ -1,14 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Public smoke', () => {
-  test('landing page loads and links into the funnel', async ({ page }) => {
-    await page.goto('/');
-
-    await expect(page.getByRole('heading', { level: 1, name: /create with rangmanch ai/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /start free/i }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: /pricing/i }).first()).toBeVisible();
-  });
-
   test('pricing page explains free credits and activation bonus', async ({ page }) => {
     await page.route('**/api/pricing**', async (route) => {
       await route.fulfill({
