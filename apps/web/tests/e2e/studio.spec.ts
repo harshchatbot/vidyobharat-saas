@@ -78,12 +78,16 @@ test.describe('Audio studio', () => {
     }
   });
 
-  test('hidden video pages lead home', async ({ page }) => {
-    for (const path of ['/ai-reel-maker', '/features/auto-edit', '/music-studio']) {
+  test('every picture on the home page loads', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const broken = await page.evaluate(() => [...document.images].filter((image) => image.offsetParent && !image.naturalWidth).map((image) => image.src));
+    expect(broken).toEqual([]);
+  });
+
+  test('old addresses lead home', async ({ page }) => {
+    for (const path of ['/ai-reel-maker', '/features/auto-edit', '/music-studio', '/editor', '/login']) {
       await page.goto(path);
       expect(new URL(page.url()).pathname).toBe('/');
     }
-    await page.goto('/editor');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   });
 });

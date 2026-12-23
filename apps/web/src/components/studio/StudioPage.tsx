@@ -1,4 +1,3 @@
-import { Anek_Latin } from 'next/font/google';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -6,9 +5,6 @@ import { getSiteUrl } from '@/lib/seo';
 import { HOME, TOOLS, type StudioContent } from './content';
 import { Enhancer } from './Enhancer';
 import styles from './studio.module.css';
-
-// Drawn in India by Ek Type, with matching families for Indian scripts when the site is translated.
-const anek = Anek_Latin({ subsets: ['latin'], axes: ['wdth'], display: 'swap', variable: '--font-studio' });
 
 const NAMES: Record<string, string> = {
   '/': 'Enhance a recording', '/vocal-enhancer': 'Vocals', '/instrument-enhancer': 'Instruments', '/mix-vocals-with-music': 'Voice with music',
@@ -35,18 +31,29 @@ function structuredData(page: StudioContent) {
 
 export function StudioPage({ page }: { page: StudioContent }) {
   return (
-    <div className={`${anek.variable} ${styles.page}`}>
+    <div className={styles.page}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(page)).replace(/</g, '\\u003c') }} />
       <header className={styles.header}>
-        <Link href="/" className={styles.brand}><Image src="/brand/logo-mark-light.svg" alt="" width={36} height={36} priority /> RangManch</Link>
-        <nav aria-label="Tools">
-          {TOOLS.map((tool) => <Link key={tool.path} href={tool.path} aria-current={tool.path === page.path ? 'page' : undefined}>{NAMES[tool.path]}</Link>)}
-        </nav>
+        <div>
+          <Link href="/" className={styles.brand}><Image src="/brand/logo-mark-light.svg" alt="" width={42} height={42} priority /> <span>RangManch <b>AI</b></span></Link>
+          <nav aria-label="Tools">
+            {TOOLS.map((tool) => <Link key={tool.path} href={tool.path} aria-current={tool.path === page.path ? 'page' : undefined}>{NAMES[tool.path]}</Link>)}
+          </nav>
+        </div>
       </header>
       <main>
         <div className={styles.hero}>
-          <h1>{page.heading}</h1>
-          <p>{page.intro}</p>
+          <div>
+            <h1>{page.heading[0]} <em>{page.heading[1]}</em></h1>
+            <p>{page.intro}</p>
+          </div>
+          <div className={styles.art} aria-hidden="true">
+            <div className={styles.photo}>
+              <Image src="/studio-mic.jpg" alt="" width={1792} height={1024} sizes="(max-width: 860px) 1px, 360px" priority />
+              <span>Your voice deserves a studio.</span>
+            </div>
+            <span className={styles.sticker}>Make some noise!</span>
+          </div>
         </div>
         <Enhancer key={page.path} initialKind={page.kind} />
         <section className={styles.fixes} aria-labelledby="fixes">

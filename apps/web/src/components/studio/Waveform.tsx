@@ -13,8 +13,8 @@ type Props = {
   playing: boolean;
 };
 
-const RAW = '#7d8bb5';
-const LIT = '#f5b81f';
+const RAW = '#a99bd6';
+const LIT = '#ffda66';
 
 export function Waveform({ original, enhanced, progress, showing, place, playing }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);

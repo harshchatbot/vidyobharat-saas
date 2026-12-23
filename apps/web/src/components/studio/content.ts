@@ -5,7 +5,8 @@ export type StudioContent = {
   kind: Kind;
   title: string;
   description: string;
-  heading: string;
+  /** Two lines; the second is drawn in the accent colour. */
+  heading: [string, string];
   intro: string;
   fixes: { name: string; detail: string }[];
   faqs: { question: string; answer: string }[];
@@ -33,8 +34,8 @@ export const HOME: StudioContent = {
   kind: 'voice',
   title: 'Enhance Singing and Music Recordings Online, Free | RangManch AI',
   description: 'Clean up a phone recording of your voice, instrument or song in one step. Reduces background noise, balances tone and volume. Free, no sign-up, and your audio stays on your device.',
-  heading: 'Make your phone recording sound closer to a studio one',
-  intro: 'Add your singing, your instrument or a full song. RangManch reduces the noise, balances the sound and sets the right volume for you.',
+  heading: ['Clean up your singing', 'in one click!'],
+  intro: 'Add your singing, an instrument or a full song. RangManch reduces the noise, balances the sound and sets the right volume. Free, no account needed.',
   fixes: [
     { name: 'Fan and room noise', detail: 'Steady hiss and hum are turned down between and beneath your notes. A tanpura or shruti box drone is kept.' },
     { name: 'Dull or boxy sound', detail: 'The tone is measured, then muddiness is reduced and clarity is added where it is missing.' },
@@ -52,7 +53,7 @@ export const TOOLS: StudioContent[] = [
     path: '/vocal-enhancer', kind: 'voice',
     title: 'Vocal Enhancer: Clean Up Singing Online, Free',
     description: 'Upload a singing or voice recording to reduce background noise, soften harsh S sounds, even out volume and add gentle echo. Free, private and no sign-up.',
-    heading: 'Clean up your singing in one step',
+    heading: ['Your voice,', 'without the noise!'],
     intro: 'For covers, bhajans, ghazals and riyaaz recorded at home. Add the recording and hear the difference in a few moments.',
     fixes: [
       { name: 'Noise behind the voice', detail: 'Fan, AC and mic hiss are turned down, most noticeably in the pauses between lines.' },
@@ -70,7 +71,7 @@ export const TOOLS: StudioContent[] = [
     path: '/instrument-enhancer', kind: 'instrument',
     title: 'Instrument Recording Enhancer Online, Free',
     description: 'Improve a guitar, harmonium, flute, sitar, tabla or piano recording. Gentle noise reduction, balanced tone and streaming volume, free in your browser.',
-    heading: 'Bring out your instrument, not the room',
+    heading: ['Hear the instrument,', 'not the room!'],
     intro: 'For guitar, harmonium, flute, sitar, tabla, keyboard and more. The clean-up is gentler here, so note decay and natural dynamics are kept.',
     fixes: [
       { name: 'Hiss under quiet notes', detail: 'Steady noise is reduced lightly to protect ringing strings and soft endings.' },
@@ -88,7 +89,7 @@ export const TOOLS: StudioContent[] = [
     path: '/mix-vocals-with-music', kind: 'pair',
     title: 'Mix Vocals With Music Online, Free',
     description: 'Add your vocal and a karaoke or backing track as two files. RangManch cleans the voice, balances both and gives you one finished song. Free and no sign-up.',
-    heading: 'Put your voice and your music together',
+    heading: ['Your voice and music,', 'one song!'],
     intro: 'Choose your vocal and your backing track. Each one is cleaned separately, balanced, then joined into one song.',
     fixes: [
       { name: 'Voice buried or too loud', detail: 'Both tracks are matched first. Then you set the voice volume with one slider.' },

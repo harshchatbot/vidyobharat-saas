@@ -1,54 +1,28 @@
 import type { Metadata, Viewport } from 'next';
+import { Manrope, Sora } from 'next/font/google';
 
 import { Analytics } from '@/components/studio/Analytics';
-import { ThemeBoot } from '@/components/ui/ThemeBoot';
-import { ToastProvider } from '@/components/ui/Toast';
 import { getSiteUrl } from '@/lib/seo';
-
 import './globals.css';
+
+const sora = Sora({ subsets: ['latin'], display: 'swap', variable: '--font-display' });
+const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-body' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: 'RangManch AI',
-    template: '%s | RangManch AI',
-  },
+  title: { default: 'RangManch AI', template: '%s | RangManch AI' },
   description: 'Clean up singing, instrument and song recordings in your browser. Free, private and no sign-up.',
   applicationName: 'RangManch AI',
-  icons: {
-    icon: '/brand/logo-mark-light.svg',
-  },
-  openGraph: {
-    type: 'website',
-    url: getSiteUrl(),
-    siteName: 'RangManch AI',
-    title: 'RangManch AI',
-    description: 'Clean up singing, instrument and song recordings in your browser.',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'RangManch AI',
-    description: 'Clean up singing, instrument and song recordings in your browser.',
-  },
+  icons: { icon: '/brand/logo-mark-light.svg' },
 };
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 5,
-};
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#fff8e9' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="icon" href="/brand/logo-mark-light.svg" data-rangmanch-favicon />
-      </head>
+    <html lang="en" className={`${sora.variable} ${manrope.variable}`}>
       <body>
-        <ToastProvider>
-          <ThemeBoot />
-          {children}
-        </ToastProvider>
+        {children}
         <Analytics />
       </body>
     </html>

@@ -1,13 +1,17 @@
 import type { NextConfig } from 'next';
 
+// Pages from the earlier video platform (kept on the backup/video-platform-2026-12-24 branch).
+// Temporary redirects, so any of them can come back.
+const RETIRED = [
+  '/admin', '/ai-reel-maker', '/auth', '/billing', '/business', '/community', '/company', '/create', '/create-ai-video',
+  '/create-template', '/credits', '/dashboard', '/editor', '/features', '/help', '/images', '/influencer', '/learning',
+  '/library', '/login', '/music-studio', '/platform', '/pricing', '/profile', '/projects', '/renders',
+  '/sarvam-ai-voiceovers', '/settings', '/signup', '/story-ad', '/templates', '/use-cases', '/videos',
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Keep production builds independent from the pre-existing repository-wide
-  // lint backlog. Changed stabilization files are gated by lint:stabilization.
-  eslint: { ignoreDuringBuilds: true },
-  // Video pages are hidden while RangManch focuses on music. Temporary, so they can come back.
-  redirects: async () => ['/ai-reel-maker', '/features/auto-edit', '/features/ai-copilot', '/music-studio']
-    .map((source) => ({ source, destination: '/', permanent: false })),
+  redirects: async () => RETIRED.map((path) => ({ source: `${path}/:rest*`, destination: '/', permanent: false })),
 };
 
 export default nextConfig;

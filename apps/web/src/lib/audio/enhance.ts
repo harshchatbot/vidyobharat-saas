@@ -185,8 +185,11 @@ function spectralPass(audio: Stereo, options: EnhanceOptions, progress: Progress
   return { audio: out, reduction: depthDb };
 }
 
-/** Evens out loud and soft phrases. Works in place. */
-function compress(audio: Stereo, source: Source): void {
+/** How far the gaps between sung lines are turned down, so evening out the volume does not bring them forward. */
+const GAP_DB: Record<Strength, number> = { light: 5, balanced: 10, strong: 15 };
+
+/** Evens out loud and soft phrases, and quietens the gaps in a solo voice. Works in place. */
+function compress(audio: Stereo, source: Source, strength: Strength): void {
   const { ratio, over } = { voice: { ratio: 3, over: 2 }, instrument: { ratio: 1.8, over: 0 }, mix: { ratio: 1.7, over: 0 } }[source];
   const level = integratedLoudness(audio);
   if (!Number.isFinite(level)) return;
@@ -195,7 +198,11 @@ function compress(audio: Stereo, source: Source): void {
   const rms = Math.exp(-1 / (SAMPLE_RATE * 0.015));
   const attack = Math.exp(-1 / (SAMPLE_RATE * 0.008));
   const release = Math.exp(-1 / (SAMPLE_RATE * 0.16));
-  let energy = 0; let reduction = 0; let gain = 1;
+  // Opens in a few milliseconds so words keep their start; closes slowly so held notes fade naturally.
+  const open = Math.exp(-1 / (SAMPLE_RATE * 0.004));
+  const close = Math.exp(-1 / (SAMPLE_RATE * 0.22));
+  const gapDepth = source === 'voice' ? GAP_DB[strength] : 0;
+  let energy = 0; let reduction = 0; let gap = 0; let gain = 1;
   for (let i = 0; i < audio[0].length; i += 1) {
     const now = audio[0][i] ** 2 + audio[1][i] ** 2;
     energy = now + (energy - now) * rms;
@@ -206,7 +213,9 @@ function compress(audio: Stereo, source: Source): void {
       else if (above > -knee / 2) wanted = ((1 - 1 / ratio) * (above + knee / 2) ** 2) / (2 * knee);
       const coefficient = (wanted > reduction ? attack : release) ** 16;
       reduction = wanted + (reduction - wanted) * coefficient;
-      gain = dbToGain(-reduction);
+      const wantedGap = Math.min(gapDepth, Math.max(0, -above - 14));
+      gap = wantedGap + (gap - wantedGap) * (wantedGap > gap ? close : open) ** 16;
+      gain = dbToGain(-reduction - gap);
     }
     audio[0][i] *= gain; audio[1][i] *= gain;
   }
@@ -276,7 +285,7 @@ export function enhance(input: Stereo, options: EnhanceOptions, progress: Progre
   for (const channel of source) biquad(channel, highpass(cutoff));
   progress(0.03);
   const { audio, reduction } = spectralPass(source, options, progress);
-  compress(audio, options.source);
+  compress(audio, options.source, options.strength);
   progress(0.8);
   addSpace(audio, options.space);
   progress(0.9);

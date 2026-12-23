@@ -88,3 +88,9 @@ test('WAV files are 24-bit stereo at 48 kHz', async () => {
   assert.equal(view.getUint8(46), 0x7f);
   assert.equal(view.getInt8(52), -128);
 });
+
+test('gaps between sung lines get quieter relative to the singing, even in a clean recording', () => {
+  const input = singer({ noise: 0.0015 });
+  const { audio } = enhance(input, { source: 'voice', strength: 'balanced', space: 'none' });
+  assert.ok(contrast(audio) > contrast(input) + 6, `${contrast(input)} -> ${contrast(audio)}`);
+});
