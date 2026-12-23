@@ -14,7 +14,7 @@ export type StudioContent = {
 
 const PRIVACY = {
   question: 'Is my recording uploaded anywhere?',
-  answer: 'No. The enhancer runs inside your browser, so your recording stays on your phone or computer. Closing the page clears it.',
+  answer: 'No. Every tool, including the AI, runs inside your browser, so your recording stays on your phone or computer. Closing the page clears it.',
 };
 const COST = {
   question: 'Is it free, and do I need an account?',
@@ -22,7 +22,11 @@ const COST = {
 };
 const LIMITS = {
   question: 'What can it not fix?',
-  answer: 'It cannot correct off-key singing, repair a distorted recording, or remove strong room echo. It also cannot remove sudden sounds such as a horn or a door. For those, record again in a quieter, softly furnished room.',
+  answer: 'It cannot correct off-key singing. The singing AI can reduce room echo and sudden sounds on a solo voice, but not on instruments or full songs, and a badly distorted recording may still sound rough. A quiet, softly furnished room helps most.',
+};
+const AI = {
+  question: 'Does RangManch use AI?',
+  answer: 'Yes, if you choose it. The first result uses standard studio processing and takes a few moments. For a solo voice you can then press Clean with AI, which uses Smule Renaissance Small, an open model made for restoring singing. It downloads once, about 30 MB, and runs on your device.',
 };
 const FILES = {
   question: 'Which files work?',
@@ -44,7 +48,7 @@ export const HOME: StudioContent = {
   ],
   faqs: [
     { question: 'What does RangManch do to my recording?', answer: 'It reduces steady background noise, balances the tone, evens out loud and soft parts, adds a little room echo to vocals if you want it, and sets the final volume. You can hear the original and enhanced versions side by side before downloading.' },
-    COST, PRIVACY, LIMITS, FILES,
+    AI, COST, PRIVACY, LIMITS, FILES,
   ],
 };
 
@@ -64,11 +68,11 @@ export const TOOLS: StudioContent[] = [
     faqs: [
       { question: 'How do I make my singing sound better on a phone recording?', answer: 'Record in a quiet room with curtains or a bed nearby, hold the phone about 20 to 30 cm away, and leave two seconds of silence at the start. Then add the file here: the silence helps the enhancer learn what the background noise sounds like.' },
       { question: 'Does it tune my voice?', answer: 'No. It never changes your pitch or timing, so your meend, gamak and vibrato stay exactly as you sang them.' },
-      COST, PRIVACY,
+      AI, COST, PRIVACY,
     ],
   },
   {
-    path: '/instrument-enhancer', kind: 'instrument',
+    path: '/instrument-enhancer', kind: 'mix',
     title: 'Instrument Recording Enhancer Online, Free',
     description: 'Improve a guitar, harmonium, flute, sitar, tabla or piano recording. Gentle noise reduction, balanced tone and streaming volume, free in your browser.',
     heading: ['Hear the instrument,', 'not the room!'],
@@ -99,7 +103,48 @@ export const TOOLS: StudioContent[] = [
     ],
     faqs: [
       { question: 'How do I record over a karaoke track?', answer: 'Play the karaoke track through earphones and record only your voice on another device or app. If the music leaks into the voice recording, the two will not mix cleanly.' },
-      { question: 'My voice and music are already in one file. What should I do?', answer: 'Choose "Both in one file" above. RangManch will enhance the whole song together, but it cannot change the voice volume on its own.' },
+      { question: 'My voice and music are already in one file. What should I do?', answer: 'Choose "Clean music" above. RangManch will enhance the whole song together, but it cannot change the voice volume on its own.' },
+      COST, PRIVACY,
+    ],
+  },
+  {
+    path: '/change-song-scale', kind: 'scale',
+    title: 'Change Song Scale Online: Karaoke Pitch Changer, Free',
+    description: 'Move a song or karaoke track up or down to suit your voice. Changes the scale without changing the speed. Free, private and no sign-up.',
+    heading: ['Sing in your scale,', 'not theirs!'],
+    intro: 'Add a song or karaoke track and move it higher or lower, one step at a time, until it suits your voice. The speed stays the same.',
+    fixes: [
+      { name: 'High notes strain', detail: 'Go lower one step at a time until the highest line feels easy.' },
+      { name: 'Low notes vanish', detail: 'Go higher until the lowest line is clear and steady.' },
+      { name: 'Male and female keys', detail: 'Many singers need about 4 to 6 steps to sing a song made for the other voice.' },
+      { name: 'Playing along', detail: 'Match a track to your harmonium, flute or capo position.' },
+    ],
+    faqs: [
+      { question: 'How do I change the scale of a karaoke track?', answer: 'Add the track, then press plus to go higher or minus to go lower. Each press moves every note by one semitone, for example from C to C sharp. Play it, sing along, and download the version that suits you.' },
+      { question: 'Does the speed change?', answer: 'No. The speed and length stay the same. Only the notes move.' },
+      { question: 'How far can I move a song?', answer: 'Up to 6 steps either way. One to three steps usually sound the most natural. With bigger changes, voices in the track can start to sound thin or heavy.' },
+      COST, PRIVACY,
+    ],
+  },
+  {
+    path: '/karaoke-maker', kind: 'karaoke',
+    title: 'Karaoke Maker: Remove Vocals From a Song Online, Free',
+    description: 'Turn a song into a karaoke track. The AI removes the singer, drums or bass, then you can change the scale to suit your voice. Free, private and no sign-up.',
+    heading: ['Turn any song', 'into karaoke!'],
+    intro: 'Add a song and we take out the singer, so the stage is yours. Too high or too low? Change the scale to suit your voice. Free, no account needed.',
+    fixes: [
+      { name: 'No karaoke version', detail: 'Make your own when you cannot find a ready karaoke track for the song.' },
+      { name: 'Wrong scale for you', detail: 'Move the music up or down by up to 6 steps without changing its speed.' },
+      { name: 'Practice at home', detail: 'Keep a soft guide voice to follow, or remove the drums and play your own.' },
+      { name: 'Record your cover', detail: 'Download the music, then use Join voice and karaoke to mix in your singing.' },
+    ],
+    faqs: [
+      { question: 'How do I make a karaoke track from a song?', answer: 'Choose Make karaoke and add the song as an MP3, M4A or WAV file. The AI finds the voice and removes it. Listen to the result, change the scale if you need to, and download it.' },
+      { question: 'How long does it take?', answer: 'Usually a few minutes for a full song. Laptops are faster and older phones can be slow, so keep the page open. The first use also downloads about 30 MB.' },
+      { question: 'What else can it separate?', answer: 'It finds the singer, drums, bass and other music. You can hear only the singer, remove the drums, or set the volume of each part. Guitar, piano, flute and harmonium stay together as other music.' },
+      { question: 'Will the voice be completely gone?', answer: 'Often nearly, but not always. A faint voice or echo can remain, especially in songs with heavy effects, and backing singers may be removed too. If a good official karaoke track exists, it will usually sound cleaner.' },
+      { question: 'Can I use the track anywhere?', answer: 'The original song still belongs to its owners. Singing at home is different from posting online or performing commercially, which can need permission.' },
+      { question: 'Which AI does it use?', answer: 'SCNet, an open music separation model by its researchers, running inside your browser.' },
       COST, PRIVACY,
     ],
   },

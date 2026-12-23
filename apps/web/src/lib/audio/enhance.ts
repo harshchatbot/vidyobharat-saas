@@ -3,7 +3,7 @@ import {
   type Stereo,
 } from './dsp.ts';
 
-export type Source = 'voice' | 'instrument' | 'mix';
+export type Source = 'voice' | 'mix';
 export type Strength = 'light' | 'balanced' | 'strong';
 export type Space = 'none' | 'room' | 'hall';
 
@@ -21,7 +21,7 @@ const HOP = SIZE / 4;
 const BINS = SIZE / 2 + 1;
 const HZ = SAMPLE_RATE / SIZE;
 const CEILING = dbToGain(-1);
-const TARGET_LUFS: Record<Source, number> = { voice: -14, instrument: -16, mix: -14 };
+const TARGET_LUFS: Record<Source, number> = { voice: -14, mix: -14 };
 const NOISE_DEPTH_DB: Record<Strength, number> = { light: 7, balanced: 13, strong: 20 };
 const TONE_AMOUNT: Record<Strength, number> = { light: 0.5, balanced: 1, strong: 1.3 };
 
@@ -89,7 +89,7 @@ function toneCurve(signal: Float64Array, noise: Float64Array, options: EnhanceOp
   const body = bandDb(clean, 250, 1500);
   const presence = bandDb(clean, 2500, 6000) - body;
   const mud = bandDb(clean, 200, 450) - bandDb(clean, 500, 1500);
-  const wanted = { voice: -13, instrument: -15, mix: -12 }[options.source];
+  const wanted = { voice: -13, mix: -12 }[options.source];
   const noisyTop = powerToDb(noise.slice(Math.round(2500 / HZ), Math.round(6000 / HZ)).reduce((a, b) => a + b, 0)) > bandDb(clean, 2500, 6000);
   const lift = clamp((wanted - presence) * 0.5, -3, noisyTop ? 2 : 5) * amount;
   const cut = clamp((mud - 3) * 0.4, 0, 3.5) * amount;
@@ -139,7 +139,7 @@ function spectralPass(audio: Stereo, options: EnhanceOptions, progress: Progress
   const power = new Float64Array(BINS); const gain = new Float64Array(BINS); const smooth = new Float64Array(BINS);
   const previous = new Float64Array(BINS);
   const floor = dbToGain(-depthDb);
-  const deEss = { voice: 1, mix: 0.5, instrument: 0 }[options.source];
+  const deEss = { voice: 1, mix: 0.5 }[options.source];
   const sibilant = [Math.round(5000 / HZ), Math.round(10_000 / HZ)];
   const vowel = [Math.round(400 / HZ), Math.round(4000 / HZ)];
   let essDb = 0;
@@ -190,7 +190,7 @@ const GAP_DB: Record<Strength, number> = { light: 5, balanced: 10, strong: 15 };
 
 /** Evens out loud and soft phrases, and quietens the gaps in a solo voice. Works in place. */
 function compress(audio: Stereo, source: Source, strength: Strength): void {
-  const { ratio, over } = { voice: { ratio: 3, over: 2 }, instrument: { ratio: 1.8, over: 0 }, mix: { ratio: 1.7, over: 0 } }[source];
+  const { ratio, over } = { voice: { ratio: 3, over: 2 }, mix: { ratio: 1.7, over: 0 } }[source];
   const level = integratedLoudness(audio);
   if (!Number.isFinite(level)) return;
   const threshold = level - over;
@@ -281,7 +281,7 @@ export function enhance(input: Stereo, options: EnhanceOptions, progress: Progre
       source[0][i] = centre; source[1][i] = centre;
     }
   }
-  const cutoff = { voice: 80, instrument: 40, mix: 30 }[options.source];
+  const cutoff = { voice: 80, mix: 30 }[options.source];
   for (const channel of source) biquad(channel, highpass(cutoff));
   progress(0.03);
   const { audio, reduction } = spectralPass(source, options, progress);

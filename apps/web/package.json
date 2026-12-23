@@ -8,13 +8,17 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "lint": "next lint",
-    "test": "node --experimental-strip-types --test src/lib/audio/enhance.test.ts",
-    "test:e2e": "playwright test"
+    "test": "node --experimental-strip-types --test src/lib/audio/*.test.ts",
+    "test:e2e": "playwright test",
+    "predev": "node scripts/copy-runtime.mjs",
+    "prebuild": "node scripts/copy-runtime.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
+    "framer-motion": "^12.43.0",
     "lucide-react": "0.469.0",
     "next": "15.5.28",
+    "onnxruntime-web": "^1.31.1",
     "react": "19.0.0",
     "react-dom": "19.0.0"
   },

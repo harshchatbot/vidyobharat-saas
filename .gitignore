@@ -92,3 +92,6 @@ apps/music-lab/.venv-ai/
 # Rangmanch Music Studio — private user uploads and generated audio
 /apps/api/data/music_studio/
 apps/music-lab/.venv-separation/
+
+# Copied from node_modules at build time
+apps/web/public/ai/runtime/
