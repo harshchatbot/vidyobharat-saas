@@ -72,7 +72,7 @@ export const TOOLS: StudioContent[] = [
     ],
   },
   {
-    path: '/instrument-enhancer', kind: 'instrument',
+    path: '/instrument-enhancer', kind: 'mix',
     title: 'Instrument Recording Enhancer Online, Free',
     description: 'Improve a guitar, harmonium, flute, sitar, tabla or piano recording. Gentle noise reduction, balanced tone and streaming volume, free in your browser.',
     heading: ['Hear the instrument,', 'not the room!'],
@@ -103,7 +103,26 @@ export const TOOLS: StudioContent[] = [
     ],
     faqs: [
       { question: 'How do I record over a karaoke track?', answer: 'Play the karaoke track through earphones and record only your voice on another device or app. If the music leaks into the voice recording, the two will not mix cleanly.' },
-      { question: 'My voice and music are already in one file. What should I do?', answer: 'Choose "Both in one file" above. RangManch will enhance the whole song together, but it cannot change the voice volume on its own.' },
+      { question: 'My voice and music are already in one file. What should I do?', answer: 'Choose "Clean music" above. RangManch will enhance the whole song together, but it cannot change the voice volume on its own.' },
+      COST, PRIVACY,
+    ],
+  },
+  {
+    path: '/change-song-scale', kind: 'scale',
+    title: 'Change Song Scale Online: Karaoke Pitch Changer, Free',
+    description: 'Move a song or karaoke track up or down to suit your voice. Changes the scale without changing the speed. Free, private and no sign-up.',
+    heading: ['Sing in your scale,', 'not theirs!'],
+    intro: 'Add a song or karaoke track and move it higher or lower, one step at a time, until it suits your voice. The speed stays the same.',
+    fixes: [
+      { name: 'High notes strain', detail: 'Go lower one step at a time until the highest line feels easy.' },
+      { name: 'Low notes vanish', detail: 'Go higher until the lowest line is clear and steady.' },
+      { name: 'Male and female keys', detail: 'Many singers need about 4 to 6 steps to sing a song made for the other voice.' },
+      { name: 'Playing along', detail: 'Match a track to your harmonium, flute or capo position.' },
+    ],
+    faqs: [
+      { question: 'How do I change the scale of a karaoke track?', answer: 'Add the track, then press plus to go higher or minus to go lower. Each press moves every note by one semitone, for example from C to C sharp. Play it, sing along, and download the version that suits you.' },
+      { question: 'Does the speed change?', answer: 'No. The speed and length stay the same. Only the notes move.' },
+      { question: 'How far can I move a song?', answer: 'Up to 6 steps either way. One to three steps usually sound the most natural. With bigger changes, voices in the track can start to sound thin or heavy.' },
       COST, PRIVACY,
     ],
   },

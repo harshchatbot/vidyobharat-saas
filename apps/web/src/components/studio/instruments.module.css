@@ -1,0 +1,37 @@
+.solid { perspective: 900px; }
+.solid > div { position: relative; transform-style: preserve-3d; animation: turn 9s ease-in-out infinite alternate; }
+.solid svg { display: block; width: 100%; height: auto; overflow: visible; }
+.solid svg + svg { position: absolute; inset: 0; }
+.side, .side * { fill: #191919; stroke: #191919; }
+.solid svg:nth-child(1) { transform: translateZ(-12px); }
+.solid svg:nth-child(2) { transform: translateZ(-7px); }
+.solid svg:nth-child(3) { transform: translateZ(-2px); }
+.solid svg:nth-child(4) { transform: translateZ(3px); }
+.solid svg:nth-child(5) { transform: translateZ(8px); }
+@keyframes turn { from { transform: rotateY(-34deg) rotateX(9deg) rotateZ(-5deg); } to { transform: rotateY(34deg) rotateX(-5deg) rotateZ(6deg); } }
+
+.band { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: clamp(.6rem, 3vw, 1.8rem); width: min(100%, 34rem); padding-top: 4.5rem; }
+.band svg { overflow: visible; }
+.tabla { width: 34%; }
+.guitar { width: 17%; transform-origin: 50% 90%; animation: sway 1.28s ease-in-out infinite alternate; }
+.piano { width: 36%; }
+.tabla :global(.left), .tabla :global(.right) { transform-box: fill-box; transform-origin: 50% 100%; }
+.tabla :global(.left) { animation: hit 1.28s infinite; }
+.tabla :global(.right) { animation: hit .64s infinite .32s; }
+.guitar :global(.strings) { animation: strum .16s linear infinite alternate; }
+.piano :global(.key) { animation: press 1.6s infinite; }
+.note { position: absolute; bottom: 55%; left: 20%; width: 2.1rem; opacity: 0; animation: rise 2.6s linear infinite; }
+.note:nth-of-type(5) { left: 44%; animation-delay: .7s; }
+.note:nth-of-type(6) { left: 66%; animation-delay: 1.3s; }
+.note:nth-of-type(7) { left: 82%; animation-delay: 1.95s; }
+@keyframes sway { from { transform: rotate(3deg); } to { transform: rotate(13deg); } }
+@keyframes strum { from { transform: translateX(-.7px); } to { transform: translateX(.7px); } }
+@keyframes hit { 0%, 26%, 100% { transform: none; } 9% { transform: scale(1.05, .88); } 17% { transform: scale(.98, 1.05); } }
+@keyframes press { 0%, 22%, 100% { fill: #fffdf7; } 8% { fill: #f7b4cb; } }
+@keyframes rise { 0% { opacity: 0; transform: translateY(20px) rotate(-14deg) scale(.7); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-110px) rotate(16deg) scale(1.1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .solid > div { animation: none; transform: rotateY(-22deg) rotateX(6deg); }
+  .band *, .band svg { animation: none; }
+  .note { opacity: 1; }
+}

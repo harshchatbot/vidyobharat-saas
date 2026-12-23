@@ -19,6 +19,11 @@ function recording(seconds: number, hz: number): Buffer {
 }
 const file = (name: string, hz = 220) => ({ name, mimeType: 'audio/wav', buffer: recording(6, hz) });
 
+/** Waits for the page's code to load, as the hidden file input ignores files before that. */
+async function open(page: Page, path = '/') {
+  await page.goto(path, { waitUntil: 'networkidle' });
+}
+
 async function download(page: Page, name: RegExp) {
   const [saved] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()]);
   return saved.suggestedFilename();
@@ -30,7 +35,7 @@ test.describe('Audio studio', () => {
     page.on('pageerror', (error) => errors.push(error.message));
     const sent: string[] = [];
     page.on('request', (request) => { if (request.method() === 'POST') sent.push(request.url()); });
-    await page.goto('/');
+    await open(page);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.getByTestId('picker').setInputFiles(file('my riyaaz.wav'));
     await expect(page.getByRole('button', { name: 'Download MP3' })).toBeVisible({ timeout: 30_000 });
@@ -51,10 +56,10 @@ test.describe('Audio studio', () => {
   test('the singing AI cleans a voice on the device', async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 375, height: 760 });
-    await page.goto('/vocal-enhancer');
+    await open(page, '/vocal-enhancer');
     await page.getByTestId('picker').setInputFiles(file('voice.wav'));
     await page.getByRole('button', { name: 'Clean with AI' }).click();
-    await expect(page.getByRole('status').filter({ hasText: /singing AI|cleaning your voice/ })).toBeInViewport();
+    await expect(page.getByRole('dialog')).toContainText('Please wait');
     await expect(page.getByText('Cleaned with singing AI.')).toBeVisible({ timeout: 80_000 });
     const spill = await page.evaluate(() => {
       const edge = document.querySelector('#enhance')!.getBoundingClientRect().right;
@@ -65,8 +70,8 @@ test.describe('Audio studio', () => {
   });
 
   test('two files become one song with voice controls', async ({ page }) => {
-    await page.goto('/mix-vocals-with-music');
-    for (const [button, upload] of [['Choose voice file', file('voice.wav')], ['Choose music file', file('track.wav', 330)]] as const) {
+    await open(page, '/mix-vocals-with-music');
+    for (const [button, upload] of [['Choose voice file', file('voice.wav')], ['Choose karaoke file', file('track.wav', 330)]] as const) {
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: button }).click()]);
       await chooser.setFiles(upload);
     }
@@ -78,15 +83,26 @@ test.describe('Audio studio', () => {
     expect(await download(page, /download mp3/i)).toBe('voice-enhanced.mp3');
   });
 
+  test('a track moves to another scale', async ({ page }) => {
+    await open(page);
+    await page.getByText('Change scale', { exact: true }).last().click();
+    await page.getByTestId('picker').setInputFiles(file('karaoke.wav'));
+    await page.getByRole('button', { name: 'One step higher' }).click();
+    await expect(page.getByText('1 step higher')).toBeVisible();
+    await page.getByRole('button', { name: 'One step higher' }).click();
+    await expect(page.getByText('A song in C is now in D.')).toBeVisible();
+    expect(await download(page, /download mp3/i)).toBe('karaoke-scale+2.mp3');
+  });
+
   test('an unreadable file explains what to do', async ({ page }) => {
-    await page.goto('/');
+    await open(page);
     await page.getByTestId('picker').setInputFiles({ name: 'notes.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('not audio') });
     await expect(page.locator('p[role="alert"]')).toContainText('Try an MP3, M4A or WAV');
   });
 
   test('pages fit a small phone and carry search data', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 760 });
-    for (const path of ['/', '/vocal-enhancer', '/instrument-enhancer', '/mix-vocals-with-music']) {
+    for (const path of ['/', '/vocal-enhancer', '/instrument-enhancer', '/mix-vocals-with-music', '/change-song-scale']) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.rangmanchai.com${path === '/' ? '' : path}`);
