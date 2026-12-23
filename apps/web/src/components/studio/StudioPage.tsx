@@ -10,6 +10,9 @@ const NAMES: Record<string, string> = {
   '/': 'Enhance a recording', '/vocal-enhancer': 'Vocals', '/instrument-enhancer': 'Instruments', '/mix-vocals-with-music': 'Voice with music',
 };
 
+/** One wave repeated across double the width, so it can slide by half and loop without a seam. */
+const WAVE = `M0 100 ${Array.from({ length: 8 }, () => 'q75 -80 150 0 t150 0').join(' ')} V200 H0 Z`;
+
 function structuredData(page: StudioContent) {
   const site = getSiteUrl();
   const url = page.path === '/' ? `${site}/` : `${site}${page.path}`;
@@ -43,6 +46,9 @@ export function StudioPage({ page }: { page: StudioContent }) {
       </header>
       <main>
         <div className={styles.hero}>
+          <div className={styles.waves} aria-hidden="true">
+            {[0, 1, 2].map((layer) => <svg key={layer} viewBox="0 0 2400 200" preserveAspectRatio="none"><path d={WAVE} /></svg>)}
+          </div>
           <div>
             <h1>{page.heading[0]} <em>{page.heading[1]}</em></h1>
             <p>{page.intro}</p>

@@ -11,6 +11,14 @@ const RETIRED = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  headers: async () => [
+    // Cross-origin isolation lets the singing AI use several processor threads.
+    { source: '/:path*', headers: [
+      { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+      { key: 'Cross-Origin-Embedder-Policy', value: 'credentialless' },
+    ] },
+    { source: '/ai/:file(.*\\.onnx)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+  ],
   redirects: async () => RETIRED.map((path) => ({ source: `${path}/:rest*`, destination: '/', permanent: false })),
 };
 

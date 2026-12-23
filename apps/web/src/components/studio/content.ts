@@ -14,7 +14,7 @@ export type StudioContent = {
 
 const PRIVACY = {
   question: 'Is my recording uploaded anywhere?',
-  answer: 'No. The enhancer runs inside your browser, so your recording stays on your phone or computer. Closing the page clears it.',
+  answer: 'No. The enhancer and the singing AI both run inside your browser, so your recording stays on your phone or computer. Closing the page clears it.',
 };
 const COST = {
   question: 'Is it free, and do I need an account?',
@@ -22,7 +22,11 @@ const COST = {
 };
 const LIMITS = {
   question: 'What can it not fix?',
-  answer: 'It cannot correct off-key singing, repair a distorted recording, or remove strong room echo. It also cannot remove sudden sounds such as a horn or a door. For those, record again in a quieter, softly furnished room.',
+  answer: 'It cannot correct off-key singing. The singing AI can reduce room echo and sudden sounds on a solo voice, but not on instruments or full songs, and a badly distorted recording may still sound rough. A quiet, softly furnished room helps most.',
+};
+const AI = {
+  question: 'Does RangManch use AI?',
+  answer: 'Yes, if you choose it. The first result uses standard studio processing and takes a few moments. For a solo voice you can then press Clean with AI, which uses Smule Renaissance Small, an open model made for restoring singing. It downloads once, about 30 MB, and runs on your device.',
 };
 const FILES = {
   question: 'Which files work?',
@@ -44,7 +48,7 @@ export const HOME: StudioContent = {
   ],
   faqs: [
     { question: 'What does RangManch do to my recording?', answer: 'It reduces steady background noise, balances the tone, evens out loud and soft parts, adds a little room echo to vocals if you want it, and sets the final volume. You can hear the original and enhanced versions side by side before downloading.' },
-    COST, PRIVACY, LIMITS, FILES,
+    AI, COST, PRIVACY, LIMITS, FILES,
   ],
 };
 
@@ -64,7 +68,7 @@ export const TOOLS: StudioContent[] = [
     faqs: [
       { question: 'How do I make my singing sound better on a phone recording?', answer: 'Record in a quiet room with curtains or a bed nearby, hold the phone about 20 to 30 cm away, and leave two seconds of silence at the start. Then add the file here: the silence helps the enhancer learn what the background noise sounds like.' },
       { question: 'Does it tune my voice?', answer: 'No. It never changes your pitch or timing, so your meend, gamak and vibrato stay exactly as you sang them.' },
-      COST, PRIVACY,
+      AI, COST, PRIVACY,
     ],
   },
   {

@@ -1,18 +1,18 @@
 'use client';
 
-import { Download, Pause, Play, Plus, RotateCcw, ThumbsDown, ThumbsUp, Upload, X } from 'lucide-react';
+import { Download, Pause, Play, Plus, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, Upload, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { GA_ID, track } from '@/lib/analytics';
 import { SAMPLE_RATE, integratedLoudness, type Stereo } from '@/lib/audio/dsp';
 import type { EnhanceReport, Source, Space, Strength } from '@/lib/audio/enhance';
-import { MAX_MINUTES, decodeFile, peaks, useAudioWorker, useComparePlayer } from './useStudioAudio';
+import { MAX_MINUTES, decodeFile, peaks, useAudioWorker, useComparePlayer, useSingingAi } from './useStudioAudio';
 import { Waveform } from './Waveform';
 import styles from './studio.module.css';
 
 export type Kind = Source | 'pair';
 type Track = { name: string; audio: Stereo };
-type Stage = 'choose' | 'reading' | 'working' | 'done';
+type Stage = 'choose' | 'reading' | 'working' | 'ai' | 'done';
 
 const KINDS: { value: Kind; label: string }[] = [
   { value: 'voice', label: 'Singing or voice' },
@@ -28,7 +28,7 @@ const PROMPT: Record<Kind, string> = {
 };
 const STEPS: [number, string][] = [[0.1, 'Listening for background noise'], [0.7, 'Cleaning and balancing the tone'], [0.9, 'Evening out loud and soft parts'], [1.01, 'Setting the final volume']];
 const ACCEPT = 'audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac,.aif,.aiff,.mp4';
-const FLAT = Array.from({ length: 240 }, (_, i) => 0.1 + 0.32 * Math.abs(Math.sin(i * 0.21) * Math.sin(i * 0.047 + 1) * Math.cos(i * 0.013)));
+const FLAT = [0];
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const stem = (name: string) => name.replace(/\.[^.]+$/, '') || 'recording';
@@ -76,6 +76,8 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
   const [offsetMs, setOffsetMs] = useState(0);
   const [result, setResult] = useState<{ audio: Stereo; report: EnhanceReport } | null>(null);
   const [progress, setProgress] = useState(0);
+  const [restored, setRestored] = useState<Stereo | null>(null);
+  const [aiStep, setAiStep] = useState<'download' | 'progress'>('download');
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
   const [saving, setSaving] = useState<'mp3' | 'wav' | null>(null);
@@ -84,8 +86,10 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
   const picker = useRef<HTMLInputElement>(null);
   const slot = useRef<'voice' | 'music'>('voice');
   const compared = useRef(false);
+  const stageBox = useRef<HTMLDivElement>(null);
   const job = useRef(0);
   const { run, stop } = useAudioWorker();
+  const ai = useSingingAi();
 
   const original = useMemo(() => (tracks.length ? untouched(tracks, offsetMs) : null), [tracks, offsetMs]);
   const originalGain = useMemo(() => {
@@ -97,7 +101,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
   const player = useComparePlayer(original, result?.audio ?? null, originalGain);
   const rawPeaks = useMemo(() => (original ? peaks(original, 400) : FLAT), [original]);
   const newPeaks = useMemo(() => (result ? peaks(result.audio, 400) : null), [result]);
-  const { now, duration, playing } = player;
+  const { now, duration, playing, levels } = player;
   const place = useCallback(() => (duration ? now() / duration : 0), [now, duration]);
 
   useEffect(() => {
@@ -106,7 +110,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
     return () => window.clearInterval(timer);
   }, [playing, now, result]);
 
-  async function process(list: Track[], options: { strength: Strength; space: Space; kind: Kind }) {
+  async function process(list: Track[], options: { strength: Strength; space: Space; kind: Kind; voice?: Stereo | null }) {
     const ticket = (job.current += 1);
     stop();
     setStage('working'); setError(''); setProgress(0);
@@ -115,7 +119,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
       const sources: Source[] = options.kind === 'pair' ? ['voice', 'mix'] : [options.kind];
       const reply = await run({
         type: 'enhance', strength: options.strength, space: options.space, mix: { voiceDb, offsetMs },
-        tracks: list.map((item, index) => ({ audio: item.audio, source: sources[index] })),
+        tracks: list.map((item, index) => ({ audio: index === 0 && options.voice ? options.voice : item.audio, source: sources[index] })),
       }, (fraction) => { if (ticket === job.current) setProgress(fraction); });
       if (ticket !== job.current || reply.type !== 'audio' || !reply.report) return;
       const report = list.length > 1 ? { ...reply.report, afterLufs: integratedLoudness(reply.audio) } : reply.report;
@@ -162,6 +166,39 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
     }
   }
 
+  async function cleanWithAi() {
+    const ticket = (job.current += 1);
+    // The button sits below the waveform, so bring the progress back into view.
+    stageBox.current?.scrollIntoView({ block: 'center' });
+    player.pause(); setStage('ai'); setAiStep('download'); setProgress(0); setError('');
+    const began = performance.now();
+    try {
+      const voice = await ai.restore(tracks[0].audio, (step, fraction) => {
+        if (ticket === job.current) { setAiStep(step); setProgress(fraction); }
+      });
+      if (ticket !== job.current) return;
+      setRestored(voice);
+      track('ai_done', { source: kind, seconds: Math.round((performance.now() - began) / 1000) });
+      player.setVersion('enhanced');
+      await process(tracks, { strength, space, kind, voice });
+    } catch (cause) {
+      if (ticket !== job.current) return;
+      const reason = cause instanceof Error ? cause.message : 'unknown';
+      track('ai_failed', { source: kind, reason: reason.slice(0, 40) });
+      setError(reason === 'download'
+        ? 'The singing AI could not be downloaded. Check your connection and try again.'
+        : 'The singing AI could not run on this device. Your enhanced version is still ready to download.');
+      setStage('done');
+    }
+  }
+
+  function cancel() {
+    if (stage !== 'ai') { reset(); return; }
+    job.current += 1;
+    ai.stop();
+    setStage('done');
+  }
+
   async function remix(next: { voiceDb: number; offsetMs: number }) {
     if (tracks.length < 2 || !result) return;
     const ticket = (job.current += 1);
@@ -187,13 +224,15 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
 
   function reset() {
     job.current += 1;
-    player.pause(); player.seek(0); player.setVersion('enhanced'); stop();
+    player.pause(); player.seek(0); player.setVersion('enhanced'); stop(); ai.stop(); setRestored(null);
     setStage('choose'); setTracks([]); setSlots({}); setResult(null); setError(''); setVoiceDb(0); setOffsetMs(0); setSpace('room'); setRated(false);
     compared.current = false;
   }
 
   function pick(target: 'voice' | 'music') { slot.current = target; picker.current?.click(); }
-  const busy = stage === 'reading' || stage === 'working';
+  const busy = stage === 'reading' || stage === 'working' || stage === 'ai';
+  const canUseAi = kind === 'voice' || kind === 'pair';
+  const percent = Math.round(progress * 100);
   const step = STEPS.find(([until]) => progress < until)?.[1] ?? STEPS[3][1];
 
   return (
@@ -203,6 +242,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
       ) : null}
 
       <div
+        ref={stageBox}
         className={styles.stage}
         data-stage={stage}
         data-dragging={dragging || undefined}
@@ -216,7 +256,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
         }}
       >
         <div className={styles.wave}>
-          <Waveform original={rawPeaks} enhanced={newPeaks} progress={stage === 'working' ? progress : 0} showing={player.version} place={place} playing={playing} />
+          <Waveform original={rawPeaks} enhanced={stage === 'ai' ? null : newPeaks} progress={stage === 'working' || (stage === 'ai' && aiStep === 'progress') ? progress : 0} showing={player.version} place={place} playing={playing} levels={levels} idle={stage === 'choose' || stage === 'reading'} />
           {stage === 'done' ? (
             <input
               className={styles.seek} type="range" min={0} max={duration} step={0.1} aria-label="Position in the recording"
@@ -246,9 +286,9 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
 
         {busy ? (
           <div className={styles.working}>
-            <p role="status">{stage === 'reading' ? 'Opening your recording' : step}</p>
-            {stage === 'working' ? <progress value={progress} max={1} aria-label="Enhancing" /> : null}
-            <button type="button" className={styles.quiet} onClick={reset}><X size={16} aria-hidden="true" /> Cancel</button>
+            <p role="status">{stage === 'reading' ? 'Opening your recording' : stage === 'working' ? step : aiStep === 'progress' ? `The AI is cleaning your voice, ${percent}%` : progress < 1 ? `Getting the singing AI ready, ${percent}%` : 'Starting the singing AI'}</p>
+            {stage !== 'reading' ? <progress value={progress} max={1} aria-label="Enhancing" /> : null}
+            <button type="button" className={styles.quiet} onClick={cancel}><X size={16} aria-hidden="true" /> Cancel</button>
           </div>
         ) : null}
 
@@ -280,17 +320,28 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
             <button type="button" className={styles.secondary} disabled={saving !== null} onClick={() => void save('wav')}>{saving === 'wav' ? 'Preparing WAV' : 'Download WAV'}</button>
             <button type="button" className={styles.link} onClick={reset}><RotateCcw size={16} aria-hidden="true" /> Enhance another</button>
           </div>
+          {canUseAi ? (
+            <div className={styles.ai} data-on={restored ? true : undefined}>
+              <Sparkles size={26} aria-hidden="true" />
+              {restored ? <p><strong>Cleaned with singing AI.</strong> Switch between Original and Enhanced to hear it.</p> : (
+                <>
+                  <p><strong>Want it cleaner?</strong> Our singing AI removes noise, clicks and room echo, and keeps only the voice. The first use downloads about 30 MB, so Wi-Fi is best.</p>
+                  <button type="button" className={styles.secondary} onClick={() => void cleanWithAi()}>Clean with AI</button>
+                </>
+              )}
+            </div>
+          ) : null}
           <p className={styles.report}>
-            {result.report.noiseReductionDb >= 3
+            {restored ? 'The AI kept your voice and removed the sound around it. ' : result.report.noiseReductionDb >= 3
               ? `Steady background noise is up to ${result.report.noiseReductionDb} dB quieter. `
               : 'There were no clear pauses to learn the noise from, so noise was left alone. '}
             Volume is set for streaming apps. Both versions play at a similar volume so you can compare the sound fairly.
           </p>
           <div className={styles.controls}>
             <Choice label="Clean-up" value={strength} options={[{ value: 'light', label: 'Light' }, { value: 'balanced', label: 'Balanced' }, { value: 'strong', label: 'Strong' }]}
-              onChange={(value) => { setStrength(value); setResult(null); void process(tracks, { strength: value, space, kind }); }} />
+              onChange={(value) => { setStrength(value); setResult(null); void process(tracks, { strength: value, space, kind, voice: restored }); }} />
             <Choice label="Echo" value={space} options={[{ value: 'none', label: 'None' }, { value: 'room', label: 'Room' }, { value: 'hall', label: 'Hall' }]}
-              onChange={(value) => { setSpace(value); setResult(null); void process(tracks, { strength, space: value, kind }); }} />
+              onChange={(value) => { setSpace(value); setResult(null); void process(tracks, { strength, space: value, kind, voice: restored }); }} />
             {tracks.length > 1 ? (
               <>
                 <div className={styles.slider}><span><label htmlFor="voice-volume">Voice volume</label> <output htmlFor="voice-volume">{voiceDb > 0 ? '+' : ''}{voiceDb} dB</output></span>

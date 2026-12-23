@@ -48,6 +48,22 @@ test.describe('Audio studio', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the singing AI cleans a voice on the device', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 375, height: 760 });
+    await page.goto('/vocal-enhancer');
+    await page.getByTestId('picker').setInputFiles(file('voice.wav'));
+    await page.getByRole('button', { name: 'Clean with AI' }).click();
+    await expect(page.getByRole('status').filter({ hasText: /singing AI|cleaning your voice/ })).toBeInViewport();
+    await expect(page.getByText('Cleaned with singing AI.')).toBeVisible({ timeout: 80_000 });
+    const spill = await page.evaluate(() => {
+      const edge = document.querySelector('#enhance')!.getBoundingClientRect().right;
+      return [...document.querySelectorAll('#enhance *')].filter((node) => node.getBoundingClientRect().right > edge + 1).length;
+    });
+    expect(spill).toBe(0);
+    expect(await download(page, /download mp3/i)).toBe('voice-enhanced.mp3');
+  });
+
   test('two files become one song with voice controls', async ({ page }) => {
     await page.goto('/mix-vocals-with-music');
     for (const [button, upload] of [['Choose voice file', file('voice.wav')], ['Choose music file', file('track.wav', 330)]] as const) {

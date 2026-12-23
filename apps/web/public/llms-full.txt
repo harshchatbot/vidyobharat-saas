@@ -5,6 +5,7 @@
 - Price: free, no account needed.
 - Privacy: audio is processed inside the visitor's browser and is not uploaded.
 - Input: MP3, M4A or WAV, up to 6 minutes and 120 MB. Output: MP3 (192 kbps) or WAV (48 kHz, 24-bit).
+- Optional singing AI (Smule Renaissance Small, MIT) for solo vocals. It also runs in the browser.
 - Made by TechFi Labs.
 
 ## Tools
@@ -17,7 +18,7 @@
 ## What it does not do
 
 - It does not correct pitch or change timing.
-- It does not remove strong room echo, sudden sounds or distortion.
+- Echo and sudden sounds are reduced only on a solo voice, with the optional singing AI.
 - It does not separate vocals from a finished song.
 
 ## How to use it

@@ -6,6 +6,8 @@ type Events = {
   file_rejected: { reason: string };
   enhance_done: { source: string; strength: string; space: string; seconds: number };
   enhance_failed: { source: string; reason: string };
+  ai_done: { source: string; seconds: number };
+  ai_failed: { source: string; reason: string };
   compare_used: { source: string };
   download: { source: string; format: string };
   result_rating: { source: string; better: string };

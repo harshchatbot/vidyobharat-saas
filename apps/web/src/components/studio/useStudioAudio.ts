@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { SAMPLE_RATE, dbToGain, type Stereo } from '@/lib/audio/dsp';
+import type { RestoreReply } from '@/lib/audio/restore.worker';
 import type { WorkerReply, WorkerRequest } from '@/lib/audio/worker';
 
 export const MAX_MINUTES = 6;
@@ -75,11 +76,43 @@ export function useAudioWorker() {
   return { run, stop };
 }
 
+/** Runs a voice through the singing AI. The model is downloaded on first use and kept until the page closes. */
+export function useSingingAi() {
+  const worker = useRef<Worker | null>(null);
+  const cancel = useRef<(() => void) | null>(null);
+  const stop = useCallback(() => {
+    if (!cancel.current) return;
+    worker.current?.terminate();
+    worker.current = null;
+    cancel.current();
+    cancel.current = null;
+  }, []);
+  useEffect(() => () => { stop(); worker.current?.terminate(); }, [stop]);
+
+  const restore = useCallback((voice: Stereo, onStep: (step: 'download' | 'progress', fraction: number) => void) => new Promise<Stereo>((resolve, reject) => {
+    worker.current ??= new Worker(new URL('../../lib/audio/restore.worker.ts', import.meta.url));
+    const active = worker.current;
+    const fail = (reason: string) => { cancel.current = null; worker.current?.terminate(); worker.current = null; reject(new Error(reason)); };
+    cancel.current = () => reject(new Error('cancelled'));
+    active.onerror = () => fail('worker');
+    active.onmessage = ({ data }: MessageEvent<RestoreReply>) => {
+      if (data.type === 'error') fail(data.reason);
+      else if (data.type === 'voice') { cancel.current = null; resolve([data.voice, data.voice.slice()]); }
+      else onStep(data.type, data.fraction);
+    };
+    const mono = voice[0].map((sample, i) => (sample + voice[1][i]) / 2);
+    active.postMessage(mono, [mono.buffer]);
+  }), []);
+
+  return { restore, stop };
+}
+
 export type Version = 'original' | 'enhanced';
 
 /** Plays both versions in step, so switching never skips or restarts. */
 export function useComparePlayer(original: Stereo | null, enhanced: Stereo | null, originalGainDb: number) {
   const context = useRef<AudioContext | null>(null);
+  const meter = useRef<{ node: AnalyserNode; bins: Uint8Array<ArrayBuffer> } | null>(null);
   const live = useRef<{ sources: AudioBufferSourceNode[]; gains: Record<Version, GainNode>; startedAt: number } | null>(null);
   const position = useRef(0);
   const versionRef = useRef<Version>('enhanced');
@@ -105,6 +138,13 @@ export function useComparePlayer(original: Stereo | null, enhanced: Stereo | nul
     halt();
     context.current ??= new AudioContext();
     const audio = context.current;
+    if (!meter.current) {
+      const node = audio.createAnalyser();
+      node.fftSize = 512; node.smoothingTimeConstant = 0.72;
+      node.connect(audio.destination);
+      meter.current = { node, bins: new Uint8Array(node.frequencyBinCount) };
+    }
+    const output = meter.current.node;
     if (audio.state === 'suspended') await audio.resume();
     if (from !== undefined) position.current = from;
     if (position.current >= duration - 0.05) position.current = 0;
@@ -119,7 +159,7 @@ export function useComparePlayer(original: Stereo | null, enhanced: Stereo | nul
       const gain = audio.createGain();
       source.buffer = buffer;
       gain.gain.value = versionRef.current === name ? (name === 'original' ? dbToGain(originalGainDb) : 1) : 0;
-      source.connect(gain).connect(audio.destination);
+      source.connect(gain).connect(output);
       source.start(startedAt, Math.min(position.current, buffer.duration));
       sources.push(source);
       gains[name] = gain;
@@ -143,9 +183,16 @@ export function useComparePlayer(original: Stereo | null, enhanced: Stereo | nul
     else position.current = seconds;
   }, [play]);
 
+  /** How loud each part of the sound is right now, low notes first, 0 to 255. */
+  const levels = useCallback(() => {
+    if (!meter.current || !live.current) return null;
+    meter.current.node.getByteFrequencyData(meter.current.bins);
+    return meter.current.bins;
+  }, []);
+
   // New audio stops playback but keeps the place in the song.
   useEffect(() => () => halt(), [enhanced, halt]);
-  useEffect(() => () => { void context.current?.close(); context.current = null; }, []);
+  useEffect(() => () => { void context.current?.close(); context.current = null; meter.current = null; }, []);
 
-  return { version, setVersion, playing, play, pause: halt, seek, now, duration };
+  return { version, setVersion, playing, play, pause: halt, seek, now, levels, duration };
 }

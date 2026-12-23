@@ -26,15 +26,24 @@
 .header nav a { padding-block: .7rem; }
 .header nav a:hover, .header nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .4rem; }
 
-.hero { display: grid; grid-template-columns: 1.35fr .65fr; align-items: center; gap: 2rem; margin-top: 1.6rem; padding: clamp(1.5rem, 3.4vw, 2.6rem) clamp(1.3rem, 4vw, 3.2rem) clamp(3.6rem, 6vw, 4.6rem); border: 3px solid var(--ink); border-radius: 18px; background: var(--pink); box-shadow: 8px 8px 0 var(--ink); }
+.hero { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.35fr .65fr; align-items: center; gap: 2rem; margin-top: 1.6rem; padding: clamp(1.5rem, 3.4vw, 2.6rem) clamp(1.3rem, 4vw, 3.2rem) clamp(3.6rem, 6vw, 4.6rem); border: 3px solid var(--ink); border-radius: 18px; background: var(--pink); box-shadow: 8px 8px 0 var(--ink); }
 .hero h1 { font-size: clamp(2.15rem, 4.9vw, 3.9rem); line-height: 1.06; letter-spacing: -.05em; }
 .hero h1 em { display: block; color: #a02e5f; font-style: normal; }
 .hero p { max-width: 54ch; margin-top: 1rem; color: #3f3239; font-size: 1.05rem; }
-.art { position: relative; }
+.hero > div { position: relative; }
+.hero > .waves { position: absolute; inset: auto 0 0; height: 62%; pointer-events: none; }
+.waves svg { position: absolute; bottom: 0; left: 0; width: 200%; max-width: none; height: 100%; animation: drift 26s linear infinite; }
+.waves path { fill: #ffd2a3; opacity: .75; }
+.waves svg:nth-child(2) { height: 76%; animation-duration: 17s; animation-direction: reverse; }
+.waves svg:nth-child(2) path { fill: var(--lavender); }
+.waves svg:nth-child(3) { height: 50%; animation-duration: 11s; }
+.waves svg:nth-child(3) path { fill: var(--yellow); opacity: 1; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+@keyframes drift { to { transform: translateX(-50%); } }
+.art { transform: scale(calc(1 + var(--beat, 0) * .09)); }
 .photo { overflow: hidden; border: 3px solid var(--ink); border-radius: 12px; background: var(--yellow); box-shadow: 6px 6px 0 var(--ink); transform: rotate(4deg); }
 .photo img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .photo span { display: block; padding: .5rem .8rem; border-top: 3px solid var(--ink); font-size: .9rem; font-weight: 800; text-align: center; }
-.sticker { position: absolute; top: -1.4rem; right: -1.6rem; display: grid; place-items: center; width: 5.6rem; height: 5.6rem; padding: .5rem; border: 3px solid var(--ink); border-radius: 50%; background: var(--mint); font-family: var(--font-display), sans-serif; font-size: .9rem; font-weight: 800; line-height: 1.1; text-align: center; transform: rotate(-12deg); }
+.sticker { position: absolute; top: -1.4rem; right: -1.6rem; display: grid; place-items: center; width: 5.6rem; height: 5.6rem; padding: .5rem; border: 3px solid var(--ink); border-radius: 50%; background: var(--mint); font-family: var(--font-display), sans-serif; font-size: .9rem; font-weight: 800; line-height: 1.1; text-align: center; transform: rotate(calc(-12deg + var(--beat, 0) * 40deg)); }
 
 .choice { min-width: 0; border: 0; }
 .choice legend { margin-bottom: .5rem; font-weight: 800; }
@@ -50,7 +59,7 @@
 .stage[data-dragging] { box-shadow: 0 0 0 5px var(--yellow); }
 .wave { position: relative; height: 8.5rem; }
 .wave canvas { display: block; width: 100%; height: 100%; }
-.stage[data-stage='choose'] .wave { position: absolute; inset: auto 0 0; height: 6rem; padding-inline: clamp(1.1rem, 3vw, 2rem); opacity: .38; }
+.stage[data-stage='choose'] .wave { position: absolute; inset: auto 0 0; height: 7rem; padding-inline: clamp(1.1rem, 3vw, 2rem); opacity: .75; }
 .seek { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .wave:has(.seek:focus-visible) { outline: 3px solid #fff; outline-offset: 6px; border-radius: .5rem; }
 
@@ -87,12 +96,15 @@
 .versions button:first-child[aria-pressed='true'] { background: #d6cff0; }
 
 .error { margin-top: 1rem; padding: .8rem 1rem; border-radius: .7rem; background: #fdecea; color: #8c1d18; }
-.after { display: grid; gap: 1.4rem; padding-top: 1.4rem; }
+.after { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-top: 1.4rem; }
 .save { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
 .link { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding-inline: .6rem; color: var(--soft); }
 .link:hover { color: var(--ink); }
+.ai { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.1rem; padding: 1.1rem 1.3rem; border: var(--line); border-radius: 11px; background: var(--mint); }
+.ai svg { flex: none; }
+.ai p { flex: 1 1 14rem; }
 .report { max-width: 70ch; color: var(--soft); }
-.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.4rem 2rem; padding: 1.3rem; border: var(--line); border-radius: 11px; background: var(--lavender); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem 2rem; padding: 1.3rem; border: var(--line); border-radius: 11px; background: var(--lavender); }
 .slider { display: grid; gap: .5rem; font-weight: 600; }
 .slider span { display: flex; justify-content: space-between; gap: 1rem; }
 .slider output { color: var(--soft); font-weight: 400; }
@@ -126,10 +138,10 @@
 .meter i:nth-child(3n + 1) { animation-delay: -.8s; }
 .meter i:nth-child(4n) { animation-duration: .8s; }
 @keyframes level { to { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) { .meter i { animation: none; transform: scaleY(.6); } }
+@media (prefers-reduced-motion: reduce) { .waves svg { animation: none; } .meter i { animation: none; transform: scaleY(.6); } }
 
 @media (max-width: 60rem) { .fixes dl { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 54rem) { .hero { grid-template-columns: 1fr; } .art { display: none; } }
+@media (max-width: 54rem) { .hero { grid-template-columns: 1fr; padding-bottom: 8rem; } .hero > .waves { height: 9rem; } .waves svg { width: 500%; } .art { display: none; } }
 @media (max-width: 46rem) {
   .header > div { flex-wrap: wrap; gap: 0 1rem; padding-top: .7rem; }
   .header nav { gap: 1.2rem; }
