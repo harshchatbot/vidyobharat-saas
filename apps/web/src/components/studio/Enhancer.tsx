@@ -1,32 +1,34 @@
 'use client';
 
-import { ArrowUpDown, Download, Guitar, Mic, MicVocal, Minus, Pause, Play, Plus, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, Upload, X, type LucideIcon } from 'lucide-react';
+import { ArrowUpDown, Download, Guitar, Mic, MicOff, MicVocal, Minus, Pause, Play, Plus, RotateCcw, Sparkles, ThumbsDown, ThumbsUp, Upload, X, type LucideIcon } from 'lucide-react';
 import * as m from 'framer-motion/m';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { GA_ID, track } from '@/lib/analytics';
 import { SAMPLE_RATE, integratedLoudness, type Stereo } from '@/lib/audio/dsp';
 import type { EnhanceReport, Source, Space, Strength } from '@/lib/audio/enhance';
-import { MAX_MINUTES, decodeFile, peaks, useAudioWorker, useComparePlayer, useSingingAi } from './useStudioAudio';
+import { MAX_MINUTES, decodeFile, peaks, useAudioWorker, useComparePlayer, useKaraokeAi, useSingingAi } from './useStudioAudio';
 import { WaitScreen } from './WaitScreen';
 import { Waveform } from './Waveform';
 import styles from './studio.module.css';
 
-export type Kind = Source | 'pair' | 'scale';
+export type Kind = Source | 'pair' | 'scale' | 'karaoke';
 type Track = { name: string; audio: Stereo };
 type Stage = 'choose' | 'reading' | 'working' | 'ai' | 'done';
 
 const JOBS: { value: Kind; label: string; hint: string; icon: LucideIcon }[] = [
   { value: 'voice', label: 'Clean my voice', hint: 'Only singing or speech, no music', icon: Mic },
   { value: 'mix', label: 'Clean music', hint: 'An instrument, or a song with music', icon: Guitar },
-  { value: 'pair', label: 'Join voice and karaoke', hint: 'Two files become one song', icon: MicVocal },
+  { value: 'karaoke', label: 'Make karaoke', hint: 'Remove the singer, keep the music', icon: MicOff },
   { value: 'scale', label: 'Change scale', hint: 'Make a song higher or lower', icon: ArrowUpDown },
+  { value: 'pair', label: 'Join voice and karaoke', hint: 'Your singing and a karaoke track become one song', icon: MicVocal },
 ];
 const PROMPT: Record<Kind, string> = {
   voice: 'Add your voice recording',
   mix: 'Add your music recording',
   pair: 'Add your voice, then the karaoke track',
   scale: 'Add the song or karaoke track',
+  karaoke: 'Add the song you want to sing',
 };
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const STEPS: [number, string][] = [[0.1, 'Listening for background noise'], [0.7, 'Cleaning and balancing the tone'], [0.9, 'Evening out loud and soft parts'], [1.01, 'Setting the final volume']];
@@ -80,6 +82,8 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
   const [semitones, setSemitones] = useState(0);
   const [result, setResult] = useState<{ audio: Stereo; report: EnhanceReport } | null>(null);
   const [progress, setProgress] = useState(0);
+  /** The song without its singer, before any scale change. */
+  const [backing, setBacking] = useState<Track | null>(null);
   const [restored, setRestored] = useState<Stereo | null>(null);
   const [aiStep, setAiStep] = useState<'download' | 'progress'>('download');
   const [error, setError] = useState('');
@@ -94,6 +98,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
   const job = useRef(0);
   const { run, stop } = useAudioWorker();
   const ai = useSingingAi();
+  const karaoke = useKaraokeAi();
 
   const original = useMemo(() => (tracks.length ? untouched(tracks, offsetMs) : null), [tracks, offsetMs]);
   const originalGain = useMemo(() => {
@@ -156,6 +161,9 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
         if (!next.voice || !next.music) { setStage('choose'); return; }
         setTracks([next.voice, next.music]);
         await process([next.voice, next.music], { strength, space, kind });
+      } else if (kind === 'karaoke') {
+        setTracks([item]);
+        await makeKaraoke(item);
       } else if (kind === 'scale') {
         setTracks([item]);
         await shift([item], 0);
@@ -192,6 +200,30 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
     }
   }
 
+  async function makeKaraoke(song: Track) {
+    const ticket = (job.current += 1);
+    setStage('ai'); setAiStep('download'); setProgress(0);
+    const began = performance.now();
+    try {
+      const audio = await karaoke.separate(song.audio, (step, fraction) => {
+        if (ticket === job.current) { setAiStep(step); setProgress(fraction); }
+      });
+      if (ticket !== job.current) return;
+      const music = { name: song.name, audio };
+      setBacking(music);
+      track('ai_done', { source: 'karaoke', seconds: Math.round((performance.now() - began) / 1000) });
+      await shift([music], 0);
+    } catch (cause) {
+      if (ticket !== job.current) return;
+      const reason = cause instanceof Error ? cause.message : 'unknown';
+      track('ai_failed', { source: 'karaoke', reason: reason.slice(0, 40) });
+      reset();
+      setError(reason === 'download'
+        ? 'The karaoke AI could not be downloaded. Check your connection and add the song again.'
+        : 'The karaoke AI could not finish on this device. Close other tabs, try a shorter song, or use a laptop.');
+    }
+  }
+
   async function cleanWithAi() {
     const ticket = (job.current += 1);
     // The button sits below the waveform, so have the result in view when the wait screen closes.
@@ -219,7 +251,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
   }
 
   function cancel() {
-    if (stage !== 'ai') { reset(); return; }
+    if (stage !== 'ai' || kind === 'karaoke') { reset(); return; }
     job.current += 1;
     ai.stop();
     setStage('done');
@@ -235,13 +267,15 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
   }
 
   async function save(format: 'mp3' | 'wav') {
+    const moved = semitones === 0 ? '' : `${semitones > 0 ? '+' : ''}${semitones}`;
+    const suffix = kind === 'karaoke' ? `karaoke${moved}` : kind === 'scale' ? `scale${moved}` : 'enhanced';
     setSaving(format); setError('');
     try {
       const reply = await run({ type: 'encode', format });
       if (reply.type !== 'file') return;
       const url = URL.createObjectURL(reply.blob);
       const link = document.createElement('a');
-      link.href = url; link.download = `${stem(tracks[0].name)}-${kind === 'scale' ? `scale${semitones > 0 ? '+' : ''}${semitones}` : 'enhanced'}.${format}`;
+      link.href = url; link.download = `${stem(tracks[0].name)}-${suffix}.${format}`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
       track('download', { source: kind, format });
@@ -250,13 +284,15 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
 
   function reset() {
     job.current += 1;
-    player.pause(); player.seek(0); player.setVersion('enhanced'); stop(); ai.stop(); setRestored(null);
+    player.pause(); player.seek(0); player.setVersion('enhanced'); stop(); ai.stop(); karaoke.stop(); setRestored(null); setBacking(null);
     setStage('choose'); setTracks([]); setSlots({}); setResult(null); setError(''); setVoiceDb(0); setOffsetMs(0); setSemitones(0); setSpace('room'); setRated(false);
     compared.current = false;
   }
 
   function pick(target: 'voice' | 'music') { slot.current = target; picker.current?.click(); }
   const busy = stage === 'reading' || stage === 'working';
+  const scalable = kind === 'scale' || kind === 'karaoke';
+  const scaleFrom = backing ? [backing] : tracks;
   const canUseAi = kind === 'voice' || kind === 'pair';
   const step = STEPS.find(([until]) => progress < until)?.[1] ?? STEPS[3][1];
 
@@ -314,15 +350,15 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
                 ))}
               </div>
             ) : (
-              <button type="button" className={styles.primary} onClick={() => pick('voice')}><Upload size={18} aria-hidden="true" /> Choose a recording</button>
+              <button type="button" className={styles.primary} onClick={() => pick('voice')}><Upload size={18} aria-hidden="true" /> {scalable ? 'Choose a song' : 'Choose a recording'}</button>
             )}
-            <p className={styles.hint}>MP3, M4A or WAV, up to {MAX_MINUTES} minutes. It stays on your device.</p>
+            <p className={styles.hint}>MP3, M4A or WAV, up to {MAX_MINUTES} minutes. It stays on your device.{kind === 'karaoke' ? ' The first use downloads about 30 MB, so Wi-Fi is best.' : ''}</p>
           </div>
         ) : null}
 
         {busy ? (
           <div className={styles.working}>
-<p role="status">{stage === 'reading' ? 'Opening your recording' : kind === 'scale' ? 'Moving every note' : step}</p>
+<p role="status">{stage === 'reading' ? 'Opening your recording' : scalable ? 'Moving every note' : step}</p>
             {stage === 'working' ? <progress value={progress} max={1} aria-label="Enhancing" /> : null}
             <button type="button" className={styles.quiet} onClick={cancel}><X size={16} aria-hidden="true" /> Cancel</button>
           </div>
@@ -339,27 +375,27 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
                 <button key={name} type="button" aria-pressed={player.version === name} onClick={() => {
                   player.setVersion(name);
                   if (!compared.current) { compared.current = true; track('compare_used', { source: kind }); }
-                }}>{name === 'original' ? 'Original' : kind === 'scale' ? 'New scale' : 'Enhanced'}</button>
+                }}>{name === 'original' ? 'Original' : kind === 'karaoke' ? 'Karaoke' : kind === 'scale' ? 'New scale' : 'Enhanced'}</button>
               ))}
             </div>
           </div>
         ) : null}
       </div>
 
-      {stage === 'ai' ? <WaitScreen step={aiStep} progress={progress} onCancel={cancel} /> : null}
+      {stage === 'ai' ? <WaitScreen job={kind === 'karaoke' ? 'karaoke' : 'voice'} step={aiStep} progress={progress} onCancel={cancel} /> : null}
       <input ref={picker} type="file" accept={ACCEPT} hidden data-testid="picker" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void add(file); }} />
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
       {stage === 'done' && result ? (
         <m.div className={styles.after} initial={{ y: 24, rotateX: -14 }} animate={{ y: 0, rotateX: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 18 }} style={{ transformPerspective: 1000, originY: 0 }}>
-          {kind === 'scale' ? (
+          {scalable ? (
             <div className={styles.steps} role="group" aria-label="Scale">
-              <button type="button" aria-label="One step lower" disabled={semitones <= -6} onClick={() => void shift(tracks, semitones - 1)}><Minus size={22} /></button>
+              <button type="button" aria-label="One step lower" disabled={semitones <= -6} onClick={() => void shift(scaleFrom, semitones - 1)}><Minus size={22} /></button>
               <p aria-live="polite">
                 <strong>{semitones === 0 ? 'Original scale' : `${Math.abs(semitones)} ${Math.abs(semitones) === 1 ? 'step' : 'steps'} ${semitones > 0 ? 'higher' : 'lower'}`}</strong>
                 <span>{semitones === 0 ? 'Press + if the song is too low for you, or − if it is too high.' : `A song in C is now in ${NOTES[(semitones + 12) % 12]}. The speed is the same.`}</span>
               </p>
-              <button type="button" aria-label="One step higher" disabled={semitones >= 6} onClick={() => void shift(tracks, semitones + 1)}><Plus size={22} /></button>
+              <button type="button" aria-label="One step higher" disabled={semitones >= 6} onClick={() => void shift(scaleFrom, semitones + 1)}><Plus size={22} /></button>
             </div>
           ) : null}
           <div className={styles.save}>
@@ -367,6 +403,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
             <button type="button" className={styles.secondary} disabled={saving !== null} onClick={() => void save('wav')}>{saving === 'wav' ? 'Preparing WAV' : 'Download WAV'}</button>
             <button type="button" className={styles.link} onClick={reset}><RotateCcw size={16} aria-hidden="true" /> Start again</button>
           </div>
+          {kind === 'karaoke' ? <p className={styles.report}>The singer has been removed. A faint voice or echo can remain, and backing singers may go too. Check the whole track before you perform with it.</p> : null}
           {canUseAi ? (
             <div className={styles.ai} data-on={restored ? true : undefined}>
               <Sparkles size={26} aria-hidden="true" />
@@ -378,7 +415,7 @@ export function Enhancer({ initialKind = 'voice' }: { initialKind?: Kind }) {
               )}
             </div>
           ) : null}
-          {kind !== 'scale' ? (
+          {!scalable ? (
             <>
           <p className={styles.report}>
             {restored ? 'The AI kept your voice and removed the sound around it. ' : result.report.noiseReductionDb >= 3

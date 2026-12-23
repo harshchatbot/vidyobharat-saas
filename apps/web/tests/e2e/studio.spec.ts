@@ -94,6 +94,18 @@ test.describe('Audio studio', () => {
     expect(await download(page, /download mp3/i)).toBe('karaoke-scale+2.mp3');
   });
 
+  test('a song becomes a karaoke track in a new scale', async ({ page }) => {
+    test.setTimeout(90_000);
+    await open(page);
+    await page.getByText('Make karaoke', { exact: true }).click();
+    await page.getByTestId('picker').setInputFiles(file('song.wav'));
+    await expect(page.getByRole('dialog')).toContainText('Please wait');
+    await expect(page.getByText('The singer has been removed.')).toBeVisible({ timeout: 80_000 });
+    await page.getByRole('button', { name: 'One step lower' }).click();
+    await expect(page.getByText('1 step lower')).toBeVisible();
+    expect(await download(page, /download mp3/i)).toBe('song-karaoke-1.mp3');
+  });
+
   test('an unreadable file explains what to do', async ({ page }) => {
     await open(page);
     await page.getByTestId('picker').setInputFiles({ name: 'notes.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('not audio') });
@@ -102,7 +114,7 @@ test.describe('Audio studio', () => {
 
   test('pages fit a small phone and carry search data', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 760 });
-    for (const path of ['/', '/vocal-enhancer', '/instrument-enhancer', '/mix-vocals-with-music', '/change-song-scale']) {
+    for (const path of ['/', '/vocal-enhancer', '/instrument-enhancer', '/mix-vocals-with-music', '/change-song-scale', '/karaoke-maker']) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.rangmanchai.com${path === '/' ? '' : path}`);

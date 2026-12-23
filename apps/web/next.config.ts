@@ -12,10 +12,10 @@ const RETIRED = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   headers: async () => [
-    // Cross-origin isolation lets the singing AI use several processor threads.
+    // Cross-origin isolation lets the AI tools use several processor threads. Safari supports only require-corp.
     { source: '/:path*', headers: [
       { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
-      { key: 'Cross-Origin-Embedder-Policy', value: 'credentialless' },
+      { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
     ] },
     { source: '/ai/:file(.*\\.onnx)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
   ],

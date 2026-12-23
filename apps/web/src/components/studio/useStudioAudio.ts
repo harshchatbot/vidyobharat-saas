@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { SAMPLE_RATE, dbToGain, type Stereo } from '@/lib/audio/dsp';
+import type { KaraokeReply } from '@/lib/audio/karaoke.worker';
 import type { RestoreReply } from '@/lib/audio/restore.worker';
 import type { WorkerReply, WorkerRequest } from '@/lib/audio/worker';
 
@@ -105,6 +106,33 @@ export function useSingingAi() {
   }), []);
 
   return { restore, stop };
+}
+
+/** Removes the singer from a song. The worker lives only as long as one song, as it holds a lot of memory. */
+export function useKaraokeAi() {
+  const live = useRef<{ worker: Worker; reject: (reason: Error) => void } | null>(null);
+  const stop = useCallback(() => {
+    live.current?.worker.terminate();
+    live.current?.reject(new Error('cancelled'));
+    live.current = null;
+  }, []);
+  useEffect(() => stop, [stop]);
+
+  const separate = useCallback((song: Stereo, onStep: (step: 'download' | 'progress', fraction: number) => void) => new Promise<Stereo>((resolve, reject) => {
+    stop();
+    const worker = new Worker(new URL('../../lib/audio/karaoke.worker.ts', import.meta.url));
+    live.current = { worker, reject };
+    const end = () => { worker.terminate(); if (live.current?.worker === worker) live.current = null; };
+    worker.onerror = () => { end(); reject(new Error('worker')); };
+    worker.onmessage = ({ data }: MessageEvent<KaraokeReply>) => {
+      if (data.type === 'error') { end(); reject(new Error(data.reason)); }
+      else if (data.type === 'done') { end(); resolve(data.audio); }
+      else onStep(data.type, data.fraction);
+    };
+    worker.postMessage(song);
+  }), [stop]);
+
+  return { separate, stop };
 }
 
 export type Version = 'original' | 'enhanced';

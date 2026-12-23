@@ -1,5 +1,4 @@
-import type * as Ort from 'onnxruntime-web';
-
+import { download, open } from './onnx.ts';
 import { BINS, FRAMES, restoreVoice } from './restore.ts';
 
 export type RestoreReply =
@@ -12,33 +11,10 @@ const MODEL = '/ai/singing-v1.onnx';
 const MODEL_BYTES = 21_829_194;
 const reply = (message: RestoreReply, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(message, transfer);
 
-let session: Promise<{ ort: typeof Ort; model: Ort.InferenceSession }> | null = null;
-
-async function download(): Promise<Uint8Array> {
-  const response = await fetch(MODEL);
-  if (!response.ok || !response.body) throw new Error('download');
-  const bytes = new Uint8Array(MODEL_BYTES);
-  let at = 0;
-  const reader = response.body.getReader();
-  for (let part = await reader.read(); !part.done; part = await reader.read()) {
-    bytes.set(part.value, at);
-    at += part.value.length;
-    reply({ type: 'download', fraction: at / MODEL_BYTES });
-  }
-  if (at !== MODEL_BYTES) throw new Error('download');
-  return bytes;
-}
-
-async function open(kind: 'webgpu' | 'wasm', bytes: Uint8Array) {
-  const base = `${self.location.origin}/ai/runtime/`;
-  const ort = await import(/* webpackIgnore: true */ `${base}ort.${kind}.min.mjs`) as typeof Ort;
-  ort.env.wasm.wasmPaths = base;
-  ort.env.wasm.numThreads = kind === 'wasm' && self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-  return { ort, model: await ort.InferenceSession.create(bytes, { executionProviders: [kind] }) };
-}
+let session: ReturnType<typeof open> | null = null;
 
 async function load() {
-  const bytes = await download();
+  const bytes = await download(MODEL, MODEL_BYTES, (fraction) => reply({ type: 'download', fraction }));
   const { gpu } = navigator as unknown as { gpu?: { requestAdapter(): Promise<object | null> } };
   if (await gpu?.requestAdapter().catch(() => null)) {
     try { return await open('webgpu', bytes); } catch { /* This graphics chip cannot run it, so use the processor. */ }

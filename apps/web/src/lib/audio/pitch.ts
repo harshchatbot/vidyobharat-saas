@@ -92,7 +92,7 @@ function stretch(input: Stereo, ratio: number, progress: (fraction: number) => v
 }
 
 /** Reads a track at `ratio` times its speed with a windowed-sinc filter. */
-function resample(input: Float32Array, ratio: number, length: number): Float32Array {
+export function resample(input: Float32Array, ratio: number, length: number): Float32Array {
   const cutoff = Math.min(1, 1 / ratio) * 0.97;
   const reach = Math.ceil(TAPS / cutoff);
   const width = reach * 2;

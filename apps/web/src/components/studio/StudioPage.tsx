@@ -10,7 +10,7 @@ import { PluckString } from './PluckString';
 import styles from './studio.module.css';
 
 const NAMES: Record<string, string> = {
-  '/': 'Music studio', '/vocal-enhancer': 'Voice', '/instrument-enhancer': 'Music', '/mix-vocals-with-music': 'Voice + karaoke', '/change-song-scale': 'Scale',
+  '/': 'Music studio', '/vocal-enhancer': 'Voice', '/instrument-enhancer': 'Music', '/karaoke-maker': 'Karaoke', '/change-song-scale': 'Scale', '/mix-vocals-with-music': 'Mix',
 };
 
 /** One wave repeated across double the width, so it can slide by half and loop without a seam. */
@@ -70,7 +70,7 @@ export function StudioPage({ page }: { page: StudioContent }) {
         </div>
         <Enhancer key={page.path} initialKind={page.kind} />
         <section className={styles.fixes} aria-labelledby="fixes">
-          <h2 id="fixes">{page.kind === 'scale' ? 'Why change the scale' : 'What it fixes'}</h2>
+          <h2 id="fixes">{page.kind === 'scale' ? 'Why change the scale' : page.kind === 'karaoke' ? 'Ready for your performance' : 'What it fixes'}</h2>
           <ul>{page.fixes.map((fix, index) => <li key={fix.name}><StandUp index={index}><h3>{fix.name}</h3><p>{fix.detail}</p></StandUp></li>)}</ul>
         </section>
         <section className={styles.faq} aria-labelledby="faq">
@@ -81,7 +81,6 @@ export function StudioPage({ page }: { page: StudioContent }) {
       </main>
       <footer className={styles.footer}>
         <nav aria-label="All tools">{[HOME, ...TOOLS].map((tool) => <Link key={tool.path} href={tool.path}>{NAMES[tool.path]}</Link>)}</nav>
-        <p>Next planned tool: a karaoke maker that separates the voice from the music.</p>
         <p>© 2026 RangManch AI, made by <a href="https://techfilabs.com/">TechFi Labs</a></p>
       </footer>
     </div>

@@ -14,7 +14,7 @@ export type StudioContent = {
 
 const PRIVACY = {
   question: 'Is my recording uploaded anywhere?',
-  answer: 'No. The enhancer and the singing AI both run inside your browser, so your recording stays on your phone or computer. Closing the page clears it.',
+  answer: 'No. Every tool, including the AI, runs inside your browser, so your recording stays on your phone or computer. Closing the page clears it.',
 };
 const COST = {
   question: 'Is it free, and do I need an account?',
@@ -123,6 +123,27 @@ export const TOOLS: StudioContent[] = [
       { question: 'How do I change the scale of a karaoke track?', answer: 'Add the track, then press plus to go higher or minus to go lower. Each press moves every note by one semitone, for example from C to C sharp. Play it, sing along, and download the version that suits you.' },
       { question: 'Does the speed change?', answer: 'No. The speed and length stay the same. Only the notes move.' },
       { question: 'How far can I move a song?', answer: 'Up to 6 steps either way. One to three steps usually sound the most natural. With bigger changes, voices in the track can start to sound thin or heavy.' },
+      COST, PRIVACY,
+    ],
+  },
+  {
+    path: '/karaoke-maker', kind: 'karaoke',
+    title: 'Karaoke Maker: Remove Vocals From a Song Online, Free',
+    description: 'Turn a song into a karaoke track. The AI removes the singer and keeps the music, then you can change the scale to suit your voice. Free, private and no sign-up.',
+    heading: ['Remove the singer,', 'take the stage!'],
+    intro: 'Add a song and get its music without the voice, ready for a family function, a stage show or practice. Then move it to your scale.',
+    fixes: [
+      { name: 'No karaoke version', detail: 'Make your own when you cannot find a ready karaoke track for the song.' },
+      { name: 'Wrong scale for you', detail: 'Move the music up or down by up to 6 steps without changing its speed.' },
+      { name: 'Practice at home', detail: 'Sing with the real arrangement instead of over the original singer.' },
+      { name: 'Record your cover', detail: 'Download the music, then use Join voice and karaoke to mix in your singing.' },
+    ],
+    faqs: [
+      { question: 'How do I make a karaoke track from a song?', answer: 'Choose Make karaoke and add the song as an MP3, M4A or WAV file. The AI finds the voice and removes it. Listen to the result, change the scale if you need to, and download it.' },
+      { question: 'How long does it take?', answer: 'Usually a few minutes for a full song. Laptops are faster and older phones can be slow, so keep the page open. The first use also downloads about 30 MB.' },
+      { question: 'Will the voice be completely gone?', answer: 'Often nearly, but not always. A faint voice or echo can remain, especially in songs with heavy effects, and backing singers may be removed too. If a good official karaoke track exists, it will usually sound cleaner.' },
+      { question: 'Can I use the track anywhere?', answer: 'The original song still belongs to its owners. Singing at home is different from posting online or performing commercially, which can need permission.' },
+      { question: 'Which AI does it use?', answer: 'SCNet, an open music separation model by its researchers, running inside your browser.' },
       COST, PRIVACY,
     ],
   },

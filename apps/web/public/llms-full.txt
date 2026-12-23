@@ -13,6 +13,7 @@
 - [Audio enhancer](https://www.rangmanchai.com/): voice, instrument or full-song clean-up.
 - [Vocal enhancer](https://www.rangmanchai.com/vocal-enhancer): noise reduction, softer S sounds, even volume and optional echo for singing and speech.
 - [Instrument enhancer](https://www.rangmanchai.com/instrument-enhancer): gentler clean-up for guitar, harmonium, flute, sitar, tabla and keyboard.
+- [Karaoke maker](https://www.rangmanchai.com/karaoke-maker): removes the singer from a song with an AI (SCNet, MIT) that runs in the browser, then changes the scale if needed.
 - [Change song scale](https://www.rangmanchai.com/change-song-scale): moves a song or karaoke track up or down by up to 6 semitones without changing its speed.
 - [Mix vocals with music](https://www.rangmanchai.com/mix-vocals-with-music): joins a vocal file and a backing track, with voice volume and timing controls.
 
@@ -20,11 +21,11 @@
 
 - It does not correct off-key singing.
 - Echo and sudden sounds are reduced only on a solo voice, with the optional singing AI.
-- It does not separate vocals from a finished song.
+- Removing the singer can leave a faint voice, and may remove backing singers too.
 
 ## How to use it
 
-1. Choose a job: clean my voice, clean music, join voice and karaoke, or change scale.
+1. Choose a job: clean my voice, clean music, make karaoke, change scale, or join voice and karaoke.
 2. Add the recording. Enhancement starts straight away.
 3. Switch between Original and Enhanced while it plays. Both play at a similar volume.
 4. Change Clean-up (Light, Balanced, Strong) or Echo (None, Room, Hall) if needed.
