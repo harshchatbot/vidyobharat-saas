@@ -79,7 +79,21 @@ LATIN = re.compile(r"[A-Za-z]")
 TOON_DIR = {"harsh": "harsh", "anu": "anu", "riya": "riya", "panditji": "pandit", "patelsir": "patel", "moudi": "moudi", "sallu": "sallu", "aditi": "aditi", "neelu": "neelu"}
 RIG_CHARS = {"harsh", "anu", "riya", "bit"}
 SCENE_MOOD = {"set": "play", "street": "tense", "room": "tense", "phone": "tense", "machine": "wonder", "number": "wonder",
-              "title": "wonder", "space": "wonder", "worldmap": "wonder", "steps": "play", "versus": "play", "tip": "win", "endcard": "win"}
+              "title": "wonder", "space": "wonder", "worldmap": "wonder", "steps": "play", "versus": "play", "tip": "win", "endcard": "win", "closeup": "tense", "evidence": "tense",
+              "moneytrail": "tense", "cutaway": "wonder", "rail": "wonder", "restore": "win", "callsplit": "tense",
+              "crowd": "wonder", "share": "win"}
+# Sounds that belong to what the picture does (user, 26 Dec 2026: new SFX relevant to the content). Scene entry sound,
+# then (path to a time ref in params, sound) for moments inside the scene. A scene's own "sfx" or a line's "sfx" wins.
+SCENE_SFX = {"closeup": "dhol_hit", "evidence": "pin_board", "moneytrail": "swipe_up", "cutaway": "whoosh_deep", "rail": "scooter_start",
+             "restore": "camera_flash", "callsplit": "phone_ring", "crowd": "whoosh_deep", "share": "swipe_up"}
+MOMENT_SFX = {"evidence": [("stamp.at", "stamp_thud"), ("cards.1.at", "pin_board"), ("cards.2.at", "pin_board")],
+              "moneytrail": [("at", "cash_count"), ("gate.at", "pin_beeps"), ("until", "money_drain")],
+              "cutaway": [("floors.1.at", "elevator_ding"), ("floors.2.at", "elevator_ding"), ("floors.3.at", "elevator_ding")],
+              "rail": [("stops.1.at", "comic_pop"), ("stops.2.at", "comic_pop"), ("stops.3.at", "comic_pop")],
+              "restore": [("at", "shimmer")], "crowd": [("at", "counter_ticks")], "share": [("at", "message_sent")],
+              "phone": [("items.0.at", "message_pop"), ("items.1.at", "message_pop"), ("items.2.at", "typing")],
+              "worldmap": [], "closeup": [("at", "dhol_hit")]}
+TRANSITION_SFX = {"wipe": "swipe_up", "iris": "comic_pop", "whip": "swipe_up", "drop": "whoosh_deep", "spin": "whoosh_deep", "split": "paper_swipe"}
 
 
 sys.path.insert(0, str(KIT))
@@ -136,7 +150,7 @@ def _refs(obj: Any) -> list[Any]:
     out: list[Any] = []
     if isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ("at", "from", "enter", "exit"):
+            if k in ("at", "from", "enter", "exit") and not isinstance(v, dict):
                 out.append(v)
             else:
                 out += _refs(v)
@@ -158,6 +172,20 @@ def _icons(obj: Any, pack_key: str = "icon") -> list[str]:
         for v in obj:
             out += _icons(v, pack_key)
     return out
+
+
+def _keyed(obj: Any, keys: tuple[str, ...]) -> list[tuple[str, Any]]:
+    """Every (key, value) pair with one of `keys`, at any depth."""
+    if isinstance(obj, list):
+        return [x for v in obj for x in _keyed(v, keys)]
+    if not isinstance(obj, dict):
+        return []
+    return [(k, v) for k, v in obj.items() if k in keys and v] + [x for v in obj.values() for x in _keyed(v, keys)]
+
+
+def object_ids() -> set[str]:
+    """Hero objects drawn in engine/objects.mjs."""
+    return set(re.findall(r"^  (\w+): (?:o|\(\)) =>", (KIT / "engine/objects.mjs").read_text(), re.M))
 
 
 def validate(ep: dict[str, Any]) -> list[str]:
@@ -199,6 +227,16 @@ def validate(ep: dict[str, Any]) -> list[str]:
         lid = ref_line(r)
         if lid and lid not in ids:
             probs.append(f"time ref '{r}' points to no line")
+    objects = object_ids()
+    for key, val in _keyed({"scenes": scenes, "cover": ep.get("cover")}, ("object", "who")):
+        for v in val if isinstance(val, list) else [val]:
+            if key == "object" and v not in objects:
+                probs.append(f"object '{v}' not in engine/objects.mjs ({', '.join(sorted(objects))})")
+            if key == "who" and v not in TOON_DIR:
+                probs.append(f"scene who '{v}' has no toon poses ({', '.join(TOON_DIR)})")
+    cover = ep.get("cover")
+    if cover and not (KIT / "engine/scenes" / f"{cover.get('type', 'closeup')}.mjs").exists():
+        probs.append(f"cover: unknown type {cover.get('type')}")
     neon = {p.stem for p in (LIB / "packs/neon-glass-v1/png").glob("*.png")}
     rw = {p.stem for p in (LIB / "packs/real-world-v1/png").glob("*.png")}
     for ic in _icons(scenes):
@@ -563,7 +601,8 @@ def stage_timeline(run: Path, ep: dict[str, Any]) -> dict[str, Any]:
     sf.write(comp / "narration.wav", out[:int(dur*SR)], SR)
     words = sum(len(ln["caption"].split()) for ln in ep["lines"])
     print(f"timeline: {dur:.1f}s, {words} words, {words/max(1, t):.2f} words/s")
-    for w in pacing_warnings(ep, lines, dur):
+    recent = recent_use(run)
+    for w in pacing_warnings(ep, lines, dur, recent) + variety_warnings(ep, recent):
         print(f"WARNING: {w}")
     if dur > MAX_SECONDS + 2:
         raise KitError("too_long", f"video is {dur:.1f}s (limit {MAX_SECONDS:.0f}s)", True,
@@ -592,7 +631,7 @@ def spoken_warnings(ep: dict[str, Any]) -> list[str]:
 PEOPLE_SCENES = ("set", "street", "room")
 
 
-def hook_warnings(ep: dict[str, Any]) -> list[str]:
+def hook_warnings(ep: dict[str, Any], recent: dict[str, Any] | None = None) -> list[str]:
     """Reference-reel rules (user approved 5 Dec 2026): pinned topic tag, acted lines, 3+ characters, 2+ places."""
     out = []
     speakers = {ln.get("who") for ln in ep.get("lines", [])}
@@ -606,15 +645,16 @@ def hook_warnings(ep: dict[str, Any]) -> list[str]:
         out.append("no topic_tag: pin a 2-4 word topic title for the whole video (e.g. 'ATM Fail ❌ Paisa Safe ✅')")
     if not any(ln.get("act") for ln in ep.get("lines", [])):
         out.append("no line has an 'act': mark the argument/comedy lines angry, excited, sarcastic, scared, timid or calm")
-    if not any(sc.get("type") in ("space", "worldmap") for sc in ep.get("scenes", [])):
+    mapped = any({"space", "worldmap"} & set(r) for r in (recent or {}).get("runs", [])[:2])   # often, not every single day
+    if not mapped and not any(sc.get("type") in ("space", "worldmap") for sc in ep.get("scenes", [])):
         out.append("no map scene: show it on the map where it fits (space = India map/globe/satellites to a city, "
                    "worldmap = route between places) - user, 9 Dec 2026: use the map often")
     return out
 
 
-def pacing_warnings(ep: dict[str, Any], lines: list[dict[str, Any]], dur: float) -> list[str]:
+def pacing_warnings(ep: dict[str, Any], lines: list[dict[str, Any]], dur: float, recent: dict[str, Any] | None = None) -> list[str]:
     """Learnings-based pacing checks (see LEARNINGS.md); never block a render."""
-    out = spoken_warnings(ep) + hook_warnings(ep)
+    out = spoken_warnings(ep) + hook_warnings(ep, recent)
     if dur > TARGET_SECONDS:
         out.append(f"video is {dur:.1f}s; learnings target is 30-{TARGET_SECONDS:.0f}s (viewers leave early), cut a line")
     beats = {ln["id"]: ln.get("beat") for ln in ep.get("lines", [])}
@@ -645,6 +685,87 @@ def scene_windows(ep: dict[str, Any], tl: dict[str, Any]) -> list[tuple[float, f
     return [(t0s[i], t0s[i + 1] if i + 1 < len(t0s) else tl["duration"], sc) for i, sc in enumerate(ep["scenes"])]
 
 
+# ------------------------------------------------------------------ variety
+STAPLES = {"set", "endcard", "steps"}            # every video may use these
+STYLE_SCENES = {"closeup", "evidence", "moneytrail", "cutaway", "rail", "restore", "callsplit", "crowd", "space", "worldmap", "number",
+                "machine", "versus", "phone", "street", "room"}
+
+
+def recent_use(run: Path, last: int = 7) -> dict[str, Any]:
+    """What the last videos next to this run already used: {"runs": [[scene types]...] newest first, "scenes": {type: n},
+    "sfx": {id: n}}. Runs sit side by side in a runs/ folder named by date."""
+    out: dict[str, Any] = {"runs": [], "scenes": {}, "sfx": {}}
+    older = [p for p in sorted(run.parent.iterdir(), reverse=True) if p.name < run.name and (p / "episode.json").exists()] \
+        if run.parent.name == "runs" and run.parent.is_dir() else []
+    for p in older[:last]:
+        try:
+            types = [s["type"] for s in json.loads((p / "episode.json").read_text())["scenes"]]
+            cues = p / "composition/cues.json"
+            sfx = {c["id"] for c in json.loads(cues.read_text())} if cues.exists() else set()
+        except (ValueError, KeyError, TypeError, OSError):
+            continue
+        out["runs"].append(types)
+        for k in set(types):
+            out["scenes"][k] = out["scenes"].get(k, 0) + 1
+        for k in sfx:
+            out["sfx"][k] = out["sfx"].get(k, 0) + 1
+    return out
+
+
+def variety_warnings(ep: dict[str, Any], recent: dict[str, Any]) -> list[str]:
+    """User, 26 Dec 2026: "we are usually using few selected animations only". Nine videos in a row had the same
+    people -> phone -> map -> machine -> people -> steps order."""
+    out = []
+    types = [s["type"] for s in ep.get("scenes", [])]
+    runs = recent["runs"]
+    if runs:
+        last3 = {k for r in runs[:3] for k in r}
+        fresh = (set(types) & STYLE_SCENES) - last3
+        idle = sorted(STYLE_SCENES - last3)
+        if len(fresh) < 2:
+            out.append(f"only {len(fresh)} scene types the last 3 videos did not use; use 2+ (not seen lately: {', '.join(idle)})")
+        if any(types == r for r in runs):
+            out.append("same scene order as a recent video; change the order or the scene types")
+        if types and types[0] == runs[0][0]:
+            out.append(f"opens with a '{types[0]}' scene like the last video; open differently (closeup, callsplit, street, room, restore)")
+    trans = [s.get("transition", "fade") for s in ep.get("scenes", [])[1:] if s["type"] != "endcard"]
+    if len(trans) >= 4 and len(set(trans)) < 3:
+        out.append("fewer than 3 kinds of transition; mix wipe, iris, whip, drop, spin, split, slide, up, zoom, flash")
+    if not ep.get("cover"):
+        out.append("no 'cover': add a designed cover (one big face + the key object + the amount), not a frame of people in a row")
+    lines = " ".join(ln.get("caption", "") for ln in ep.get("lines", [])).lower()
+    if not re.search(r"\b(bhej|bhejo|bhej do|share|forward)\b", lines):
+        out.append("no spoken share ask: one line that names who to send it to and why (\"Papa ko abhi bhejo, agla QR unhe aayega\")")
+    return out
+
+
+def _dig(obj: Any, path: str) -> Any:
+    for k in path.split("."):
+        if isinstance(obj, list):
+            obj = obj[int(k)] if int(k) < len(obj) else None
+        elif isinstance(obj, dict):
+            obj = obj.get(k)
+        else:
+            return None
+    return obj
+
+
+def add_moment_sfx(beats: list[dict[str, Any]], ep: dict[str, Any], tl: dict[str, Any], gap: float = .55, per_scene: int = 2) -> list[dict[str, Any]]:
+    """Add the sounds of what happens on screen (a pin, a stamp, notes counting) where no asked-for sound is near."""
+    out = list(beats)
+    for t0, t1, sc in scene_windows(ep, tl):
+        n = 0
+        for path, sfx in MOMENT_SFX.get(sc["type"], []):
+            ref = _dig(sc.get("params") or {}, path)
+            if ref is None or isinstance(ref, dict) or n >= per_scene:
+                continue
+            t = round(resolve(ref, tl), 3)
+            if t0 <= t < t1 and not any(b.get("sfx") and abs(b["t"] - t) < gap for b in out):
+                out.append({"t": t, "beat": "accent", "sfx": sfx})
+                n += 1
+    return out
+
+
 # ------------------------------------------------------------------ mix
 def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     import numpy as np
@@ -657,11 +778,17 @@ def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     N = int(D*msr)
     # 1. beats -> SFX cues with the library picker (semantic, rate-limited, accents only in pauses)
     beats: list[dict[str, Any]] = []
+    first = ep["scenes"][0]
+    opener = first.get("sfx") or SCENE_SFX.get(first["type"])
+    if opener and opener != "none" and not ep["lines"][0].get("sfx"):   # a slam, a ringing phone: the first second needs a sound
+        beats.append({"t": .25, "beat": "accent", "sfx": opener})
+    line_fx = [resolve(ln["id"], tl) for ln in ep["lines"] if ln.get("sfx")]
     for t0, _, sc in scene_windows(ep, tl)[1:]:
         # every cut gets a transition sound unless the scene sets its own ("sfx": "none" to keep it silent);
         # the picker drops unforced accents near speech, which left cuts silent (QA sfx_no_accent, 29 Nov)
-        fx_id = sc.get("sfx", "short_whoosh")
-        beats.append({"t": round(t0, 3), "beat": "scene_change", **({"sfx": fx_id} if fx_id != "none" else {})})
+        fx_id = sc.get("sfx") or SCENE_SFX.get(sc["type"]) or TRANSITION_SFX.get(sc.get("transition", ""), "short_whoosh")
+        beats.append({"t": round(t0, 3), "beat": "scene_change",
+                      **({"sfx": fx_id} if fx_id != "none" and not any(0 <= t - t0 < .55 for t in line_fx) else {})})   # a line's own sound wins
     L = {x["id"]: x for x in tl["lines"]}
     for ln in ep["lines"]:
         b: dict[str, Any] = {"t": L[ln["id"]]["start"], "beat": ln.get("beat", ""), "mood": ln.get("mood", ""),
@@ -674,11 +801,13 @@ def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     for cue in ep.get("sfx", []):
         beats.append({"t": round(resolve(cue["at"], tl), 3), "beat": cue.get("beat", "accent"), "sfx": cue.get("sfx"),
                       **({"gain": cue["gain"]} if "gain" in cue else {})})
+    beats = add_moment_sfx(beats, ep, tl)
     beats = [b for b in beats if not b.get("skip")]
+    (comp / "recent_sfx.json").write_text(json.dumps(recent_use(run)["sfx"]))
     (comp / "beats.json").write_text(json.dumps(sorted(beats, key=lambda b: b["t"]), ensure_ascii=False, indent=1))
     (comp / "alignment.json").write_text(json.dumps([{"start": x["start"], "end": x["end"]} for x in tl["lines"]]))
     subprocess.run([sys.executable, "-I", str(LIB / "sfx/sfx_pick.py"), str(comp / "beats.json"), "--speech",
-                    str(comp / "alignment.json"), "--out", str(comp / "cues.json")], check=True, capture_output=True)
+                    str(comp / "alignment.json"), "--out", str(comp / "cues.json"), "--recent", str(comp / "recent_sfx.json")], check=True, capture_output=True)
     cues = json.loads((comp / "cues.json").read_text())
     cues = cues.get("cues", cues) if isinstance(cues, dict) else cues
     fx = np.zeros(N + 10*msr)
@@ -770,13 +899,15 @@ def cast_ids(ep: dict[str, Any]) -> set[str]:
     for sc in ep["scenes"]:
         for c in sc.get("cast", []) or []:
             ids.add(c if isinstance(c, str) else c["id"])
+    for _, v in _keyed({"s": [sc.get("params") for sc in ep["scenes"]], "c": ep.get("cover")}, ("who",)):
+        ids |= set(v if isinstance(v, list) else [v])
     return ids
 
 
 def stage_compose(run: Path, ep: dict[str, Any]) -> None:
     comp = run / "composition"
     comp.mkdir(parents=True, exist_ok=True)
-    for f in ("index.html", "kit.css", "engine.mjs", "util.mjs"):
+    for f in ("index.html", "kit.css", "engine.mjs", "util.mjs", "objects.mjs"):
         shutil.copy(KIT / "engine" / f, comp / f)
     shutil.copytree(KIT / "engine/scenes", comp / "scenes", dirs_exist_ok=True)
     (comp / "chars").mkdir(exist_ok=True)
@@ -807,12 +938,12 @@ def ws_ids() -> set[str]:
     return set(re.findall(r"^A\.(\w+) =", (LIB / "packs/world-space-v1/assets.mjs").read_text(), re.M))
 
 
-def render_frames(run: Path, out: Path, times: list[float] | None = None, workers: int = 3) -> None:
+def render_frames(run: Path, out: Path, times: list[float | str] | None = None, workers: int = 3) -> None:
     out.mkdir(parents=True, exist_ok=True)
     cmd = ["node", str(KIT / "render.mjs"), str(run / "composition"), str(out)]
     env = {**os.environ}
     if times is not None:
-        subprocess.run(cmd + [",".join(f"{t:.2f}" for t in times)], check=True, env=env)
+        subprocess.run(cmd + [",".join(t if isinstance(t, str) else f"{t:.2f}" for t in times)], check=True, env=env)
         return
     procs = []
     for w in range(workers):
@@ -830,6 +961,13 @@ def stage_render(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> Path:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(frames / "%05d.jpg"),
                     "-i", str(run / "mix.wav"), "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", str(mp4)], check=True)
+    if ep.get("cover"):                      # designed cover (user's grid looked like the same row of people every day)
+        render_frames(run, frames, ["cover"])
+        (frames / "cover.jpg").replace(run / "cover.jpg")
+        shutil.rmtree(frames)
+        write_script_md(run, ep, tl)
+        print("rendered", mp4)
+        return mp4
     cover_t = resolve(ep.get("cover_at", ep["lines"][0]["id"] + "@0.6"), tl)
     idx = min(int(cover_t*FPS), len(list(frames.glob("*.jpg"))) - 1)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(frames / f"{idx:05d}.jpg"), "-q:v", "3",
@@ -915,12 +1053,13 @@ def main(argv: list[str] | None = None) -> int:
             elif st == "compose":
                 stage_compose(run, ep)
             elif st == "qa":
-                state["qa"] = {k: stage_qa(run).get(k) for k in ("score", "verdict")}
+                rep = stage_qa(run)              # once: it used to run the whole QA twice
+                state["qa"] = {k: rep.get(k) for k in ("score", "verdict")}
             state["done"] = sorted(set(state["done"]) | {st}, key=STAGES.index)
             state.setdefault("seconds", {})[st] = round(time.time() - t0, 1)
             state.pop("error", None)
         if a.preview:
-            times = [float(x) for x in a.preview.split(",")]
+            times = [x if x == "cover" else float(x) for x in a.preview.split(",")]
             render_frames(run, run / "preview", times)
             print("preview frames in", run / "preview")
         state["current"] = None

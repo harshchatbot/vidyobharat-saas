@@ -1,4 +1,5 @@
 // node render.mjs <composition dir> <out dir> [t1,t2,...]
+// A list entry "cover" renders the designed cover (put it last: it hides the captions).
 // No list: every frame, split across WORKERS processes (env WORKER / WORKERS / PORT). Frames are <out>/00000.jpg ...
 import { createRequire } from 'module';
 import { spawn } from 'child_process';
@@ -24,12 +25,12 @@ try {
   if (bad.length) { console.log('integrity: ' + bad.join(' | ')); code = 4; }   // broken character: fail the render
   const D = await p.evaluate(() => window.__D), FPS = await p.evaluate(() => window.__FPS);
   const N = Math.floor(D*FPS);
-  const jobs = list ? list.split(',').map(t => [Number(t), `t${Number(t).toFixed(2)}`])
+  const jobs = list ? list.split(',').map(t => t === 'cover' ? ['cover', 'cover'] : [Number(t), `t${Number(t).toFixed(2)}`])
     : [...Array(N).keys()].filter(i => i % WS === W).map(i => [i/FPS, String(i).padStart(5, '0')]);
   const t0 = Date.now();
   let k = 0;
   for (const [t, name] of jobs) {
-    await p.evaluate(t => window.__draw(t), t);
+    await p.evaluate(t => t === 'cover' ? window.__cover() : window.__draw(t), t);
     await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 90 });
     if (++k % 200 === 0) console.log(`worker ${W}: ${k}/${jobs.length} ${((Date.now() - t0)/1000).toFixed(0)}s`);
   }

@@ -5,6 +5,7 @@ import { mountAnu, poseAnu } from './chars/anu.mjs';
 import { mountRiya, poseRiya } from './chars/riya.mjs';
 import { mountBit, poseBit } from './chars/bit.mjs';
 import { uniquifyIds } from './util.mjs';
+import { obj } from './objects.mjs';
 
 const EP = await (await fetch('episode.json')).json();
 const TL = await (await fetch('timeline.json')).json();
@@ -56,6 +57,17 @@ async function loadToon(dir) {
   toonMeta[dir] ??= (await (await fetch(`assets/toon/${dir}/poses.json`)).json());
   return toonMeta[dir];
 }
+// Head-and-shoulders crop of a toon character for scenes that draw people themselves (closeup, evidence, callsplit...).
+// BUST = share of the figure's height that shows head + shoulders in a square crop (tall characters need a tighter one).
+const BUST = { anu: .36, pandit: .42, moudi: .42 };
+export function bust(id, mood = 'neutral', w = 300, h = w) {
+  const dir = TOON_DIR[id] ?? id, m = toonMeta[dir];
+  if (!m) { console.error('no toon poses for ' + id); return ''; }
+  const poses = Object.keys(m.poses).filter(p => !(TOON_BLOCK[dir] ?? []).includes(p)), pose = pickPose({ poses }, mood);
+  const ih = w/(BUST[dir] ?? .5), iw = ih*m.canvas[0]/m.canvas[1];
+  return `<div style="position:relative;width:${w}px;height:${h}px;overflow:hidden"><img src="assets/toon/${dir}/${pose}.png" style="position:absolute;left:${(w - iw)/2}px;top:0;width:${iw}px;height:${ih}px"></div>`;
+}
+const whoIn = o => !o || typeof o !== 'object' ? [] : Object.entries(o).flatMap(([k, v]) => k === 'who' ? [].concat(v) : whoIn(v));
 export function mountBitSafe(el) { const b = mountBit(el); uniquifyIds(el); return b; }
 
 async function mountCast(host, list) {
@@ -151,13 +163,14 @@ window.__check = () => {
 
 // ------------------------------------------------------------------ scenes
 const MODULES = {};
-const types = [...new Set(EP.scenes.map(s => s.type))];
+const types = [...new Set([...EP.scenes.map(s => s.type), ...(EP.cover ? [EP.cover.type ?? 'closeup'] : [])])];
+for (const id of new Set([...EP.scenes.flatMap(s => whoIn(s.params)), ...whoIn(EP.cover)])) await loadToon(TOON_DIR[id] ?? id);
 await Promise.all(types.map(async ty => { MODULES[ty] = (await import(`./scenes/${ty}.mjs`)).default; }));
 
 // With a pinned topic tag (y 204-270), info scenes move their top heading down by TAG_SHIFT (machine, steps, versus).
 const TAG_SHIFT = EP.topic_tag ? 70 : 0;
 const PEOPLE_SCENES = new Set(['set', 'room', 'street']);   // the teaser shows only here; info scenes have headings
-const api = { T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast, TAG_SHIFT };
+const api = { T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast, TAG_SHIFT, bust, obj };
 const root = document.getElementById('scenes');
 const scenes = EP.scenes.map((sc, i) => {
   const el = document.createElement('div'); el.className = 'scene'; el.style.zIndex = i + 1;
@@ -224,6 +237,14 @@ const XF = .35;
 function transition(s, t) {
   const u = clamp((t - s.t0)/XF), e = ease.out(u), kind = s.sc.transition ?? 'fade';
   if (s.t0 === 0) return { o: 1, tf: '' };
+  const on = u > 0 ? 1 : 0;
+  if (u >= 1) return { o: 1, tf: '' };
+  if (kind === 'wipe') return { o: on, tf: '', clip: `polygon(0 0,${e*150}% 0,${e*150 - 50}% 100%,0 100%)` };
+  if (kind === 'iris') return { o: on, tf: '', clip: `circle(${e*115}% at 50% 42%)` };
+  if (kind === 'whip') return { o: on, tf: `translateX(${(1 - e)*-1080}px)`, blur: (1 - e)*22 };
+  if (kind === 'drop') return { o: on, tf: `translateY(${-(1 - ease.back(u))*1920}px)` };
+  if (kind === 'spin') return { o: e, tf: `rotate(${(1 - e)*-25}deg) scale(${.4 + .6*e})` };
+  if (kind === 'split') return { o: on, tf: '', clip: `inset(0 ${50 - e*50}% 0 ${50 - e*50}%)` };
   if (kind === 'slide') return { o: 1, tf: `translateX(${(1 - e)*1080}px)` };
   if (kind === 'up') return { o: 1, tf: `translateY(${(1 - e)*1920}px)` };
   if (kind === 'zoom') return { o: e, tf: `scale(${1.25 - .25*e})` };
@@ -274,7 +295,7 @@ function draw(t) {
     s.el.style.display = on ? 'block' : 'none';
     if (!on) continue;
     const tr = transition(s, t);
-    s.el.style.opacity = tr.o; s.el.style.transform = tr.tf;
+    s.el.style.opacity = tr.o; s.el.style.transform = tr.tf; s.el.style.clipPath = tr.clip ?? '';
     s.cam.style.transform = camera(s, t);
     const local = t - s.t0, u = clamp(local/Math.max(.1, s.t1 - s.t0));
     MODULES[s.sc.type].draw(t, { local, u, t0: s.t0, t1: s.t1 }, s.st, api, s.sc);
@@ -282,7 +303,7 @@ function draw(t) {
       s.night.stars.style.opacity = n*(.6 + .4*Math.sin(t*3)); }
     drawCast(s.st.cast, t);
     const l = lineAt(t);
-    s.el.style.filter = l?.freeze ? 'saturate(.35) brightness(.8)' : '';
+    s.el.style.filter = l?.freeze ? 'saturate(.35) brightness(.8)' : tr.blur ? `blur(${tr.blur}px)` : '';
     if (t >= s.t0 && t < s.t1) active = s;
   }
   // flash on 'flash' transitions and on lines with flash:true
@@ -308,6 +329,14 @@ function draw(t) {
   caption(t);
 }
 
+// Designed cover (episode "cover": {type = closeup, params}): its own picture, never a frame of people standing in a row.
+if (EP.cover) {
+  const el = document.createElement('div'); el.className = 'scene'; el.style.cssText = 'display:none;opacity:1;z-index:100';
+  root.appendChild(el);
+  const M = MODULES[EP.cover.type ?? 'closeup'], sc = { type: EP.cover.type ?? 'closeup', params: EP.cover.params ?? {}, cover: true }, st = M.mount(el, sc.params, api, sc) ?? {};
+  window.__cover = () => { draw(0); el.style.display = 'block'; for (const x of [compEl, capEl, whoEl, teaseEl, flashEl]) x.style.display = 'none';
+    M.draw(5.9, { local: 5.9, u: .5, t0: 0, t1: 6 }, st, api, sc); };
+}
 window.__draw = draw; window.__D = D; window.__FPS = FPS;
 await document.fonts.ready;
 // preload every image before the renderer starts

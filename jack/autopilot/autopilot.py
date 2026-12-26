@@ -85,7 +85,8 @@ def scorecard(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "ig_views": views, "ig_reach": ig.get("reach"), "ig_avg_watch_s": watch,
             "ig_hold": round(watch / dur, 2) if isinstance(watch, (int, float)) and dur else None,
             "ig_saves_per_1k": _per_k(ig.get("saved"), views), "ig_shares_per_1k": _per_k(ig.get("shares"), views),
-            "ig_comments_per_1k": _per_k(ig.get("comments"), views),
+            "ig_comments_per_1k": _per_k(ig.get("comments"), views), "ig_likes_per_1k": _per_k(ig.get("likes"), views),
+            "ig_shares": ig.get("shares"), "ig_likes": ig.get("likes"),
             "fb_views": fb.get("views"), "yt_views": yt.get("views"),
             "errors": {p: v.get("error") or v.get("insights_error") for p, v in plats.items()
                        if v.get("error") or v.get("insights_error")},
@@ -136,6 +137,21 @@ def side_cast_plan(items: list[dict[str, Any]]) -> dict[str, Any]:
             "used_recently": sorted(set(used))}
 
 
+def variety_plan() -> dict[str, Any]:
+    """User, 26 Dec 2026: "we are usually using few selected animations only". What the last videos used, and what is rested."""
+    sys.path.insert(0, str(REPO / "jack/kit"))
+    import make  # noqa: E402  (jack/kit)
+    recent = make.recent_use(HOME / "runs" / "9999-next")
+    last3 = {k for r in recent["runs"][:3] for k in r}
+    worn = sorted((k for k, n in recent["sfx"].items() if n >= 4), key=lambda k: -recent["sfx"][k])
+    return {"rule": "use 2+ scene types from use_these, a scene order no recent video had, a different opener, 3+ kinds of "
+                    "transition, a designed cover, and 2+ sounds that fit this story and are not in worn_out_sounds",
+            "use_these": sorted(make.STYLE_SCENES - last3), "last_scene_orders": [" > ".join(r) for r in recent["runs"][:5]],
+            "last_opener": recent["runs"][0][0] if recent["runs"] else None, "worn_out_sounds": worn,
+            "unused_sounds": sorted(p.stem for p in (REPO / "jack/library/sfx/wav").glob("*.wav")
+                                    if p.stem not in recent["sfx"] and not p.stem.startswith("super_mario"))}
+
+
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40]
 
@@ -176,6 +192,7 @@ def cmd_brief(a: argparse.Namespace) -> None:
         "learnings": ltext,   # apply every rule under "In force" (RUNBOOK step 1-2)
         "recent_posts": cards[-7:] or why,
         "side_cast": side_cast_plan(history()),
+        "variety": variety_plan(),
         "already_queued_today": [h for h in recent if h.get("date") == day.isoformat() and h.get("status") in ("queued", "posted")],
     }
     print(json.dumps(brief, indent=1, ensure_ascii=False))
@@ -284,7 +301,7 @@ def cmd_learn(a: argparse.Namespace) -> int:
     for c in cards:
         hold = f"{c['ig_hold']:.0%}" if c["ig_hold"] is not None else "-"
         print(f"{c['slot'][:16]} {c['checkpoint']:>6}  IG {c['ig_views']!s:>5} views (x{c['ig_views_vs_median']}) "
-              f"hold {hold:>4} saves/1k {c['ig_saves_per_1k']}  FB {c['fb_views']}  YT {c['yt_views']}  | {c['title'][:45]}")
+              f"hold {hold:>4} saves/1k {c['ig_saves_per_1k']}  shares {c['ig_shares']}  likes/1k {c['ig_likes_per_1k']}  FB {c['fb_views']}  YT {c['yt_views']}  | {c['title'][:45]}")
     return 0
 
 
