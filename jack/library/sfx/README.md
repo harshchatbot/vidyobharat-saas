@@ -5,6 +5,10 @@
 - `manifest.json` gives each sound a category, moods, uses (scene beats), register, duration, loudness, default_gain and licence, plus the mix rules.
 - `sfx_pick.py` is the audio-step picker.
 
+- v2 (26 Dec 2026): 31 more original sounds from `gen_everyday_v2.py` (phone ring/vibrate, messages, typing, PIN beeps, coins, cash
+  count, cash register, pin, stamp, page, door knock, cooker whistle, temple bell, auto horn, scooter, siren, sitar, tabla, dhol,
+  shimmer, locks, lift ding, counter ticks, whooshes, camera flash). Free to use. Re-run the script to rebuild them.
+
 ## How the audio step uses it
 
 1. While storyboarding, write `beats.json`: one entry per scene beat, `{"t": secs, "beat": "...", "mood": "...", "text": "spoken line"}`. Take `t` from the narration word timings (audio drives timing).

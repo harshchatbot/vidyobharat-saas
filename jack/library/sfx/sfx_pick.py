@@ -47,8 +47,13 @@ SYNONYMS = {
     "oops": "oops", "fall": "fall", "jump": "jump", "pop": "pop_in", "bit": "character_enter", "harsh": "character_enter",
     "boom": "boom", "explode": "explosion", "stat": "big_stat", "number": "big_stat", "title": "title_hit", "save": "save",
     "screenshot": "screenshot", "photo": "snapshot", "win": "win", "outro": "outro", "follow": "outro", "awkward": "awkward_silence",
+    "call": "call", "ring": "phone_call", "otp": "otp", "pin": "pin_entry", "bheja": "send", "bhejo": "share", "share": "share", "forward": "forward",
+    "paisa": "money_flow", "refund": "refund", "wapas": "money_back", "passbook": "passbook", "darwaza": "door", "police": "police", "horn": "horn",
+    "lock": "locked", "unlock": "unlock", "khul": "unlock", "purani": "old_photo", "tasveer": "old_photo", "scooter": "scooter", "auto": "auto",
     "nobody": "nobody_cares", "myth": "myth", "facepalm": "facepalm", "relief": "relief", "phew": "relief", "build": "build_up",
 }
+RECENT: dict[str, float] = {}   # id -> penalty for sounds the last videos already used (--recent)
+FORCED_GAP_S = 0.55   # asked-for sounds may follow each other faster (a cut, then the stamp that lands)
 REGISTER_PENALTY = {"subtle": 0.0, "bed": 0.6, "accent": 0.8, "meme": 1.6}
 
 
@@ -71,7 +76,7 @@ def score(item: dict, words: list[str], used: dict[str, int]) -> float:
         if w == item["category"]: s += 2
         if w in item["moods"]: s += 1
     if s == 0: return 0.0
-    return s - REGISTER_PENALTY[item["register"]] - 1.5 * used.get(item["id"], 0)
+    return s - REGISTER_PENALTY[item["register"]] - 1.5 * used.get(item["id"], 0) - RECENT.get(item["id"], 0)
 
 
 def load_speech(p: str | None) -> list[tuple[float, float]]:
@@ -89,11 +94,13 @@ def pick(beats: list[dict], speech: list[tuple[float, float]] | None = None) -> 
     speech = speech or []
     by_id = {i["id"]: i for i in ITEMS}
     cues: list[dict] = []; used: dict[str, int] = {}; memes = 0
+    asked = [float(b["t"]) for b in beats if b.get("sfx") in by_id and not b.get("skip")]   # keep room for sounds the script asked for
     for b in sorted(beats, key=lambda x: float(x["t"])):
         if b.get("skip"): continue
         t = float(b["t"])
-        if cues and t - cues[-1]["t"] < RULES["min_gap_s"]: continue
         forced = b.get("sfx") in by_id   # asked for by the script/scene: keeps its place even in a busy stretch
+        if cues and t - cues[-1]["t"] < (FORCED_GAP_S if forced else RULES["min_gap_s"]): continue
+        if not forced and any(0 <= a - t < RULES["min_gap_s"] for a in asked): continue
         if not forced and sum(1 for c in cues if t - c["t"] < 10 and c["register"] != "bed") >= RULES["max_sfx_per_10s"]: continue
         if b.get("sfx") in by_id:
             item, why = by_id[b["sfx"]], "forced"
@@ -143,7 +150,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("beats"); ap.add_argument("--out", required=True); ap.add_argument("--txt")
     ap.add_argument("--speech"); ap.add_argument("--mix"); ap.add_argument("--bgm"); ap.add_argument("--mixout")
+    ap.add_argument("--recent", help="json {id: times used in the last videos}; those sounds are picked less")
     a = ap.parse_args()
+    if a.recent: RECENT.update({k: min(2.5, .5 * n) for k, n in json.loads(Path(a.recent).read_text()).items()})
     cues = pick(json.loads(Path(a.beats).read_text()), load_speech(a.speech))
     Path(a.out).write_text(json.dumps(cues, indent=1))
     if a.txt: Path(a.txt).write_text("".join(f"{c['id']} {c['t']} {c['gain']}\n" for c in cues))

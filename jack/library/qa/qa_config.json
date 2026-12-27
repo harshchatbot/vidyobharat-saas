@@ -12,7 +12,7 @@
       "bit_question_re": "socha|pata hai|jaante ho|yaad hai|kya hota|kaise|kahan",
       "show_re": "dikhata|dikhaata|batata|batata|chalo|andar|dekhte|aao|chal",
       "takeaway_re": "yaad rakh|tip|matlab|hamesha|kabhi mat|bas ek|isliye|toh agli baar",
-      "cta_re": "follow|part \\d|save kar|share kar|comment"
+      "cta_re": "follow|part \\d|save kar|share kar|bhejo|comment"
     },
     "min_speaker_switches": 4,
     "banned": [

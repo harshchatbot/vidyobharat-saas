@@ -87,6 +87,26 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   `worldmap` (plane flight between places), `night_at` (day turns to night: late-night panic stories), `room`
   `furniture: "bed"` (late night in bed). Use world-space props (`"pack": "ws"`) and real-world props for detail.
   Example: `jack/kit/examples/gps-offline-skit/`.
+- **Different animations every day** (user, 26 Dec 2026: "we are usually using few selected ones only"; 14-26 Dec almost
+  every video was people -> phone -> map -> machine -> people -> steps). `brief` prints `variety`: use 2+ scene types from
+  `use_these`, never repeat an order in `last_scene_orders`, do not open like `last_opener`, mix 3+ transitions
+  (wipe, iris, whip, drop, spin, split, slide, up, zoom, flash). The timeline stage warns when a video repeats. Pick by meaning:
+  - money cheated or lost -> `moneytrail`, `evidence`, `callsplit` (caller vs family, `object: "thief"`);
+  - how a system works -> `cutaway` (floors), `machine`, `space`; - time running out or years passing -> `rail`;
+  - old photo, video, voice -> `restore`; - a sourced "X out of 100" -> `crowd`; - first 2 seconds -> `closeup`, `callsplit`, `street`, `restore`.
+  Objects for these scenes: `engine/objects.mjs` (qr, passbook, note, cash, wallet, phone, otp, card, letter, photo, sim, memorycard,
+  scooter, key, lock, bell, heart, laptop, thief). This rule is about pictures only: voices and characters stay as decided.
+  The map stays welcome where a place matters, but not every day.
+- **Designed cover** (26 Dec 2026: every cover was the same row of shocked people): set `"cover": {"params": {...}}` (closeup scene
+  params): one big face, the key object, the amount, 3-5 words. Change `palette` and `side` from the last cover. Look at it:
+  `make.py $RUN --stages compose --preview cover`.
+- **Sounds that fit the story** (user, 26 Dec 2026: "new sfx relevant to content"): new scenes bring their own sounds (pins, stamp, notes,
+  ring, ding). Add 1-2 that name the story with a line `"sfx"` or the episode `"sfx"` list: scooter_start, cooker_whistle, temple_bell,
+  door_knock, typing, coins, cash_register, lock_open, tabla_tihai (instead of ba_dun_tss)... Skip `worn_out_sounds`.
+- **Ask for the share** (user, 26 Dec 2026: likes and shares are too low; shares were 0 on nearly every post): right after the payoff one
+  spoken line names WHO to send it to and WHY now ("Papa ko abhi bhejo, agla QR unhe aa sakta hai"), over a `share` scene with a
+  small `like` nudge. It replaces the spoken follow line; "Follow karo" stays on the endcard and in the caption. Never more than one
+  spoken ask besides "save kar lo". Caption line 2 repeats the same person.
 - **Hook + pinned topic tag** (reference-reel review, user approved 5 Dec 2026):
   - `"topic_tag"`: 2-4 words pinned at the top for the whole video, readable muted, ideally promising the twist
     ("ATM Fail ❌ Paisa Safe ✅", "Root Cause Analysis", "Bug ❌ Feature ✅"). Max 28 characters.

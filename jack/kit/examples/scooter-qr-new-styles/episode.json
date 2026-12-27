@@ -1,0 +1,447 @@
+{
+ "id": "scooter-new-styles-demo",
+ "title": "Abba ka scooter becha, ulta ₹8,000 gaye! QR scan se paisa aata hai ya jaata hai?",
+ "pillar": "explainer",
+ "clone_voices": false,
+ "voice_energy": 0.93,
+ "topic_tag": "Bit ka Jugaad #27",
+ "teaser": "Scooter ka kya hua? 🤣",
+ "teaser_until": "a09",
+ "sources": [
+  "https://npci.org.in/what-we-do/upi/upi-safety-shield (UPI PIN and QR scan only for paying, never for receiving)",
+  "https://www.freepressjournal.in/amp/mumbai/fpj-cyber-secure-1930-helpline-the-first-weapon-against-cybercrime-in-maharashtra (1930 coordinates with banks to freeze money)",
+  "https://www.devdiscourse.com/article/politics/3916067-mumbai-polices-cyber-cell-saved-rs-101-cr-lost-by-citizens-to-fraudsters-in-five-months (about 26% of reported fraud money held in Mumbai, so not guaranteed)"
+ ],
+ "lines": [
+  {
+   "id": "s01",
+   "who": "sallu",
+   "act": "scared",
+   "mood": "panic",
+   "beat": "hook",
+   "caption": "Abba ka scooter becha, ulta mere ₹8,000 chale gaye!",
+   "voice": "अब्बा का स्कूटर बेचा, उल्टा मेरे आठ हज़ार चले गए!",
+   "shake": true,
+   "react": {
+    "harsh": "shocked",
+    "anu": "shocked"
+   }
+  },
+  {
+   "id": "h02",
+   "who": "harsh",
+   "act": "scared",
+   "mood": "worried",
+   "beat": "doubt",
+   "caption": "Becha tune, toh paisa tera kaise gaya?",
+   "voice": "बेचा तूने, तो पैसा तेरा कैसे गया?",
+   "gap": 0.1,
+   "react": {
+    "sallu": "panic"
+   }
+  },
+  {
+   "id": "b03",
+   "who": "bit",
+   "act": "excited",
+   "mood": "grin",
+   "beat": "question",
+   "caption": "Kabhi socha hai, QR ke andar kya hota hai? Chalo andar dekhte hain!",
+   "voice": "कभी सोचा है, QR के अंदर क्या होता है? चलो, अंदर देखते हैं!",
+   "gap": 0.12
+  },
+  {
+   "id": "b04",
+   "who": "bit",
+   "act": "calm",
+   "mood": "proud",
+   "beat": "concept",
+   "caption": "QR mein paisa nahi, sirf paisa lene wale ka pata hai!",
+   "voice": "QR में पैसा नहीं, सिर्फ पैसा लेने वाले का पता है!",
+   "gap": 0.1
+  },
+  {
+   "id": "b05",
+   "who": "bit",
+   "act": "excited",
+   "mood": "shocked",
+   "beat": "concept",
+   "caption": "Jaise hi PIN daala, paisa chor ke paas gaya!",
+   "voice": "जैसे ही पिन डाला, पैसा चोर के पास गया!",
+   "gap": 0.1
+  },
+  {
+   "id": "b06",
+   "who": "bit",
+   "act": "excited",
+   "mood": "proud",
+   "beat": "reveal",
+   "caption": "Yaad rakho! Paisa lena ho, toh PIN ki zaroorat nahi!",
+   "voice": "याद रखो! पैसा लेना हो, तो पिन की ज़रूरत नहीं!",
+   "gap": 0.1
+  },
+  {
+   "id": "s07",
+   "who": "sallu",
+   "act": "excited",
+   "mood": "laugh",
+   "beat": "aha",
+   "caption": "Turant 1930 pe call kiya, mera paisa bach gaya!",
+   "voice": "तुरंत उन्नीस सौ तीस पे कॉल किया, मेरा पैसा बच गया!",
+   "gap": 0.12,
+   "shot": "wide",
+   "react": {
+    "anu": "laugh",
+    "harsh": "laugh"
+   }
+  },
+  {
+   "id": "h08b",
+   "who": "harsh",
+   "act": "excited",
+   "mood": "worried",
+   "beat": "cta",
+   "caption": "Ye video Papa ko abhi bhejo, agla QR unhe aa sakta hai!",
+   "voice": "ये वीडियो पापा को अभी भेजो, अगला QR उन्हें आ सकता है!",
+   "gap": 0.1
+  },
+  {
+   "id": "a09",
+   "who": "anu",
+   "act": "sarcastic",
+   "mood": "laugh",
+   "beat": "twist",
+   "caption": "Aur scooter? Chor khud wapas de gaya, start hi nahi hua!",
+   "voice": "और स्कूटर? चोर खुद वापस दे गया, स्टार्ट ही नहीं हुआ!",
+   "gap": 0.1,
+   "shot": "wide",
+   "react": {
+    "harsh": "laugh",
+    "sallu": "laugh"
+   },
+   "sfx": "ba_dun_tss"
+  },
+  {
+   "id": "b10",
+   "who": "bit",
+   "act": "calm",
+   "mood": "proud",
+   "beat": "tip",
+   "caption": "Save kar lo! PIN matlab paisa gaya. Dhokha hua, toh turant 1930!",
+   "voice": "सेव कर लो! PIN मतलब पैसा गया. धोखा हुआ, तो तुरंत उन्नीस सौ तीस!",
+   "gap": 0.15
+  }
+ ],
+ "scenes": [
+  {
+   "type": "closeup",
+   "mood": "tense",
+   "params": {
+    "who": "sallu",
+    "mood": "panic",
+    "object": "scooter",
+    "big": "₹8,000",
+    "small": "Abba ka scooter becha"
+   }
+  },
+  {
+   "type": "set",
+   "mood": "tense",
+   "params": {
+    "place": "shop",
+    "board": "SALLU GENERAL STORE"
+   },
+   "cast": [
+    {
+     "id": "harsh",
+     "x": 220
+    },
+    {
+     "id": "anu",
+     "x": 520
+    },
+    {
+     "id": "sallu",
+     "x": 850,
+     "mood": "panic"
+    }
+   ],
+   "from": "h02",
+   "transition": "whip"
+  },
+  {
+   "type": "evidence",
+   "from": "b03",
+   "transition": "drop",
+   "companion": {
+    "x": 850,
+    "y": 1180
+   },
+   "params": {
+    "title": "Case: ₹8,000",
+    "cards": [
+     {
+      "object": "thief",
+      "label": "Naya buyer",
+      "at": "b03@0.04"
+     },
+     {
+      "object": "qr",
+      "label": "QR bheja",
+      "at": "b03@0.32"
+     },
+     {
+      "object": "phone",
+      "object_text": "PIN\n••••",
+      "label": "PIN daala",
+      "at": "b03@0.55"
+     }
+    ],
+    "stamp": {
+     "text": "DHOKHA!",
+     "at": "b03@0.76"
+    }
+   }
+  },
+  {
+   "type": "cutaway",
+   "from": "b04",
+   "transition": "iris",
+   "params": {
+    "title": "QR ke andar",
+    "packet": "?",
+    "floors": [
+     {
+      "label": "Paisa? Nahi!",
+      "object": "wallet",
+      "at": "b04@0.05"
+     },
+     {
+      "label": "Kisko dena: UPI ID",
+      "object": "phone",
+      "object_text": "UPI",
+      "at": "b04@0.4"
+     },
+     {
+      "label": "Kitna dena: ₹8,000",
+      "object": "note",
+      "object_text": "₹8,000",
+      "at": "b04@0.72"
+     }
+    ]
+   }
+  },
+  {
+   "type": "moneytrail",
+   "from": "b05",
+   "transition": "wipe",
+   "params": {
+    "title": {
+     "text": "Paisa gaya kahan?"
+    },
+    "from": {
+     "who": "sallu",
+     "label": "Sallu ka khaata",
+     "start": 8000,
+     "end": 0
+    },
+    "to": {
+     "object": "thief",
+     "label": "Chor ka khaata",
+     "start": 0,
+     "end": 8000
+    },
+    "gate": {
+     "text": "PIN daala ✓",
+     "at": "b05@0.1"
+    },
+    "at": "b05@0.2",
+    "until": "b05@0.95"
+   }
+  },
+  {
+   "type": "versus",
+   "from": "b06",
+   "transition": "split",
+   "mood": "wonder",
+   "params": {
+    "left": {
+     "title": "Paisa dena",
+     "icon": "cross",
+     "color": "#ff8fc7",
+     "at": "b06@0.02",
+     "items": [
+      {
+       "text": "QR scan karo",
+       "at": "b06@0.12",
+       "ok": true
+      },
+      {
+       "text": "PIN daalo",
+       "at": "b06@0.24",
+       "ok": true
+      }
+     ]
+    },
+    "right": {
+     "title": "Paisa lena",
+     "icon": "check",
+     "color": "#5ff2d8",
+     "at": "b06@0.35",
+     "items": [
+      {
+       "text": "Scan? Kabhi nahi",
+       "at": "b06@0.5",
+       "ok": false
+      },
+      {
+       "text": "PIN? Kabhi nahi",
+       "at": "b06@0.68",
+       "ok": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "rail",
+   "from": "s07",
+   "transition": "spin",
+   "mood": "play",
+   "params": {
+    "title": "Turant 1930!",
+    "stops": [
+     {
+      "when": "PIN daala",
+      "text": "₹8,000 gaye",
+      "object": "phone",
+      "object_text": "PIN\n••••",
+      "at": "s07",
+      "bad": true
+     },
+     {
+      "when": "Turant",
+      "text": "1930 pe call",
+      "object": "phone",
+      "object_text": "1930",
+      "at": "s07@0.25"
+     },
+     {
+      "when": "Bank",
+      "text": "Paisa ruk gaya!",
+      "object": "lock",
+      "at": "s07@0.68"
+     }
+    ]
+   }
+  },
+  {
+   "type": "share",
+   "from": "h08b",
+   "transition": "up",
+   "params": {
+    "text": "Papa ko abhi bhejo",
+    "why": "Agla QR unhe aa sakta hai",
+    "to": [
+     {
+      "who": "patelsir",
+      "label": "Papa"
+     },
+     {
+      "who": "moudi",
+      "label": "Mummy"
+     },
+     {
+      "who": "anu",
+      "label": "Dost"
+     }
+    ],
+    "like": "Mummy-Papa ke liye ek ❤️",
+    "at": "h08b@0.35"
+   }
+  },
+  {
+   "type": "set",
+   "from": "a09",
+   "transition": "flash",
+   "mood": "play",
+   "sfx": "sparkle",
+   "params": {
+    "place": "street",
+    "board": "CYBER HELPLINE 1930",
+    "props": [
+     {
+      "id": "scooter",
+      "x": 545,
+      "y": 1400,
+      "w": 330
+     }
+    ]
+   },
+   "cast": [
+    {
+     "id": "harsh",
+     "x": 170
+    },
+    {
+     "id": "anu",
+     "x": 410
+    },
+    {
+     "id": "sallu",
+     "x": 890,
+     "mood": "laugh"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "b10",
+   "transition": "up",
+   "mood": "win",
+   "params": {
+    "title": "QR wala dhokha",
+    "steps": [
+     {
+      "icon": "cross",
+      "label": "Paisa lene ke liye PIN mat daalo",
+      "at": "b10@0.05"
+     },
+     {
+      "icon": "phone",
+      "label": "Dhokha hua? Turant 1930 call",
+      "at": "b10@0.3"
+     },
+     {
+      "icon": "check",
+      "label": "Bank ko batao + cybercrime.gov.in",
+      "at": "b10@0.52"
+     }
+    ]
+   },
+   "companion": {
+    "x": 840,
+    "y": 1160
+   }
+  },
+  {
+   "type": "endcard",
+   "from": "outro",
+   "transition": "fade",
+   "params": {
+    "cta": "Follow karo"
+   }
+  }
+ ],
+ "cover": {
+  "params": {
+   "who": "sallu",
+   "mood": "panic",
+   "object": "qr",
+   "big": "₹8,000",
+   "small": "QR scan kiya aur gaya!",
+   "palette": "yellow",
+   "side": "right"
+  }
+ }
+}

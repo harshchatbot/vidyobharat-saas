@@ -23,6 +23,8 @@ saves + shares per 1,000 views (value signal), comments per 1,000 views (convers
 - Pillar and topic: which pillars beat the channel median at 48h?
 - Hook: first line type (question, number, POV, problem) vs hold rate.
 - Characters: Harsh-only vs with a side character (which one?) vs views and comments.
+- Pictures: which scene types (episode.json `scenes`) and opener the best and worst posts used.
+- Asks: shares and likes per 1,000 views for posts with the spoken share line vs the older follow line.
 - Length and pace: duration and words/s vs hold rate.
 - Slot and weekday: same content type on different days.
 - Platform: where each type does best (IG vs FB vs YT).

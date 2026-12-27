@@ -28,7 +28,7 @@ try {
   await page.waitForFunction(() => window.__ready, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
   if (extraCss && fs.existsSync(extraCss)) await page.addStyleTag({ content: fs.readFileSync(extraCss, 'utf8') });
-  await page.addStyleTag({ content: '.__qa_notext, .__qa_notext *{color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0!important;fill-opacity:1}' });
+  await page.addStyleTag({ content: '.__qa_notext, .__qa_notext *{color:transparent!important;text-shadow:none!important;-webkit-text-stroke:0!important;fill-opacity:1} .__qa_notext svg text{fill-opacity:0!important;stroke-opacity:0!important}' });
   const D = await page.evaluate(() => window.__D);
   const fps = await page.evaluate(() => window.__FPS || 30);
   const fonts = await page.evaluate(() => [...document.fonts].map(f => ({ family: f.family, status: f.status })));

@@ -193,3 +193,57 @@ def test_bit_is_never_sped_up_and_old_effect_scenes_exist() -> None:
     assert make.validate(ep) == []
     assert {"space", "phone"} <= {s["type"] for s in ep["scenes"]}
     assert "gps_satellite" in make.ws_ids()
+
+
+def _run(tmp_path, name: str, types: list[str], sfx: list[str]):  # type: ignore[no-untyped-def]
+    d = tmp_path / "runs" / name
+    (d / "composition").mkdir(parents=True)
+    (d / "episode.json").write_text(json.dumps({"scenes": [{"type": t} for t in types]}))
+    (d / "composition/cues.json").write_text(json.dumps([{"id": s} for s in sfx]))
+    return d
+
+
+def test_variety_compares_with_recent_runs(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    same = ["set", "phone", "worldmap", "machine", "set", "steps", "endcard"]
+    for day in ("2026-12-24-a", "2026-12-25-b"):
+        _run(tmp_path, day, same, ["mystery", "short_whoosh"])
+    recent = make.recent_use(tmp_path / "runs/2026-12-26-c")
+    assert recent["sfx"]["mystery"] == 2 and recent["runs"][0] == same
+    w = " | ".join(make.variety_warnings({"scenes": [{"type": t} for t in same], "lines": []}, recent))
+    assert "same scene order" in w and "opens with a 'set'" in w and "only 0 scene types" in w and "cover" in w and "share ask" in w
+    good = {"cover": {"params": {"who": "sallu"}}, "lines": [{"caption": "Papa ko abhi bhejo, agla QR unhe aayega!"}],
+            "scenes": [{"type": "closeup"}, {"type": "evidence", "transition": "drop"}, {"type": "moneytrail", "transition": "wipe"},
+                       {"type": "set", "transition": "iris"}, {"type": "share", "transition": "up"}]}
+    assert make.variety_warnings(good, recent) == []
+    assert make.recent_use(tmp_path / "elsewhere/x")["runs"] == []          # only a runs/ folder is compared
+
+
+def test_objects_and_people_in_scene_params_are_checked() -> None:
+    ep = json.loads(EX.read_text())
+    ep["scenes"].insert(1, {"type": "evidence", "from": "h12", "params": {"cards": [{"object": "spaceship"}, {"who": "bit"}]}})
+    ep["cover"] = {"type": "hologram", "params": {"who": "panditji"}}
+    probs = " | ".join(make.validate(ep))
+    assert "object 'spaceship'" in probs and "who 'bit'" in probs and "cover: unknown type hologram" in probs
+    assert "panditji" in make.cast_ids(ep)                                   # poses of cover-only people get copied
+
+
+def test_every_scene_sound_exists_in_the_library() -> None:
+    have = {s["id"] for s in json.loads((make.LIB / "sfx/manifest.json").read_text())["sfx"] if (make.LIB / "sfx" / s["file"]).exists()}
+    used = {*make.SCENE_SFX.values(), *make.TRANSITION_SFX.values(), *(s for m in make.MOMENT_SFX.values() for _, s in m)}
+    assert used <= have
+    scenes = {p.stem for p in (make.KIT / "engine/scenes").glob("*.mjs")}
+    assert {*make.SCENE_SFX, *make.MOMENT_SFX, *make.STYLE_SCENES} <= scenes
+
+
+def test_moment_sfx_keep_clear_of_other_sounds() -> None:
+    tl = {"duration": 12.0, "outro": 10.0, "lines": [{"id": "a", "start": 0.0, "end": 4.0}, {"id": "b", "start": 5.0, "end": 9.0}]}
+    ep = {"scenes": [{"type": "set"}, {"type": "evidence", "from": "b", "params": {
+        "cards": [{"at": "b"}, {"at": "b@0.25"}, {"at": "b@0.5"}], "stamp": {"text": "X", "at": "b@0.8"}}}]}
+    got = make.add_moment_sfx([{"t": 6.1, "sfx": "sparkle"}], ep, tl)
+    assert [(b["t"], b["sfx"]) for b in got[1:]] == [(8.2, "stamp_thud"), (7.0, "pin_board")]     # 6.0 is too close to 6.1; max 2 a scene
+
+
+def test_new_styles_example_is_valid() -> None:
+    ep = json.loads((Path(__file__).parent / "examples/scooter-qr-new-styles/episode.json").read_text())
+    assert make.validate(ep) == []
+    assert {"closeup", "evidence", "cutaway", "moneytrail", "rail", "share"} <= {s["type"] for s in ep["scenes"]} and ep["cover"]

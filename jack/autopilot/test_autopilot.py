@@ -106,3 +106,15 @@ def test_side_cast_due_every_second_video(tmp_path, monkeypatch) -> None:  # typ
     assert plan["side_cast_due"] is True and plan["used_recently"] == ["sallu"]
     items.append({"date": "2026-12-03", "status": "posted", "run": run("c", ["harsh", "patelsir"])})
     assert autopilot.side_cast_plan(items)["side_cast_due"] is False
+
+
+def test_brief_lists_rested_scenes_and_worn_sounds(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setattr(autopilot, "HOME", tmp_path)
+    for k in range(4):
+        d = tmp_path / f"runs/2026-12-2{k}-x"
+        (d / "composition").mkdir(parents=True)
+        (d / "episode.json").write_text(json.dumps({"scenes": [{"type": "set"}, {"type": "machine"}]}))
+        (d / "composition/cues.json").write_text(json.dumps([{"id": "mystery"}]))
+    v = autopilot.variety_plan()
+    assert "machine" not in v["use_these"] and "evidence" in v["use_these"]
+    assert v["worn_out_sounds"] == ["mystery"] and "stamp_thud" in v["unused_sounds"] and v["last_opener"] == "set"

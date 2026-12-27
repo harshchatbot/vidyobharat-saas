@@ -113,6 +113,15 @@ notification, scene_change and any word from the SFX manifest's `uses`.
 | `versus` | free vs paid, myth vs fact | `left`/`right` {title,icon,color,at,items [{text,at,ok}]} |
 | `tip` | the takeaway card | `heading`, `text`, `icon`, `at` |
 | `title` | hook question / chapter card | `text`, `sub`, `icon`, `at`, `style` question/dark/brand/alert |
+| `closeup` | opener: huge face + object + slammed amount | `who`, `mood`, `object`, `object_text`, `big`, `small`, `at`, `palette` red/yellow/blue/green/purple, `side` |
+| `evidence` | detective board: pinned cards, red string, stamp | `title`, `cards` (2-5) [{who/object/icon, label, mood, at, x, y}], `links`, `stamp` {text,at,color} |
+| `moneytrail` | notes fly between two accounts, balances count | `from`/`to` {who/object/icon, label, start, end, good}, `at`, `until`, `gate` {text,at,state open/block}, `title` {text,at}, `note` |
+| `cutaway` | building sliced open, floors light up, a ball travels | `title`, `floors` (2-4) [{label, object/icon, at}], `dir` down/up, `packet` |
+| `rail` | road through time with stops | `title`, `stops` (2-5) [{when, text, object/icon, at, bad}], `vehicle` (emoji) |
+| `restore` | damaged photo wiped clean | `who` [1-2 cast ids] or `object`, `damage` faded/blurry/torn/locked, `before`, `after`, `at`, `until` |
+| `callsplit` | phone call in split screen | `a`/`b` {who or object (e.g. "thief"), label, mood} |
+| `crowd` | N of 100 people light up | `title`, `count`, `total`, `label`, `color`, `at`, `until` |
+| `share` | share sheet: "Papa ko abhi bhejo" | `text`, `why`, `to` [{who,label}] (first one is picked), `at`, `like` |
 | `endcard` | brand outro, Bit waving | `title`, `sub`, `cta`, `handle` |
 
 Icons are neon-glass-v1 ids (`library/packs/neon-glass-v1/manifest.json`), props are real-world-v1 ids, or
@@ -129,13 +138,28 @@ Scene option `night_at` (time ref): day turns to night inside the scene (sky dar
 old hand-built videos. Example of the old effects together: `examples/gps-offline-skit/` (night street -> phone dive
 -> Earth + satellites -> tapri).
 
-Scene options: `transition` fade/slide/up/zoom/flash/cut, `camera` push/pull/drift/none, `zoom`, `lead` (seconds before
+Scene options: `transition` fade/slide/up/zoom/flash/cut/wipe/iris/whip/drop/spin/split, `camera` push/pull/drift/none, `zoom`, `lead` (seconds before
 the `from` line that the scene starts, default 0.3), `mood` tense/wonder/play/win (music bed), `companion` {x,y} or false.
+
+`object` ids are the hand-drawn hero objects in `engine/objects.mjs`; `validate` lists them. `who` in scene params is a cast id
+with toon poses (not Bit).
+
+**Cover**: `"cover": {"type": "closeup", "params": {...}}` renders a separate designed `cover.jpg` (any scene type works);
+without it the cover is the frame at `cover_at`. Check it with `--preview cover`.
+
+**Sounds that follow the picture**: each new scene has an entry sound and sounds for its key moments (`make.SCENE_SFX`,
+`MOMENT_SFX`), transitions have their own (`TRANSITION_SFX`), and the picker avoids what the last 7 videos used. A scene's or
+line's own `"sfx"` always wins. All ids: `library/sfx/manifest.json`.
+
+**Variety check**: the timeline stage compares with the last runs in the same `runs/` folder and warns about repeated scene
+types, scene order, opener and transitions, a missing cover and a missing share line (`make.variety_warnings`).
 
 ## Adding a scene type
 
 Create `engine/scenes/<type>.mjs` exporting `{ mount(el, params, api, scene), draw(t, window, state, api, scene) }`,
 optionally `companion: {x, y}`. `api` has `T`, `pop`, `ease`, `clamp`, `lerp`, `lineAt`, `env`, `asset(pack, id)`.
 Keep text inside the safe zone (y 200-1600, x ≤ 940 below y 1050); captions sit at y 1390-1600.
+
+New scene types together: `examples/scooter-qr-new-styles/episode.json`.
 
 See `examples/upi-demo/episode.json` for a full 39 s video.
