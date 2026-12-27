@@ -168,16 +168,47 @@ def energize(a: Any, sr: int, who: str = "", strength: float = 1.0, act: str | N
     return out.mean(1) if out.ndim > 1 else out
 
 
-if __name__ == "__main__":
+# ------------------------------------------------------------------ natural style (default since 27 Dec 2026)
+# User, 27 Dec 2026: "sound our voices more natural ... the pace should be right so that people can understand". Measured
+# on the bangles video: the energetic chain pushed Anu to 4.1 words/s and 307 Hz (her own voice: 3.0 and 235 Hz) and most
+# lines to 3.5-3.8 words/s. Natural keeps the speaker's own pitch and timing: no pitch or tempo change after the take.
+NATURAL_WPS = (2.6, 3.25)                  # words per second inside a line that people can follow
+CLEAR = .9                                 # Whisper match a take needs before its pace and melody count
+NATURAL_PAUSE = .24                        # longest pause left inside a line (user, 9 Dec: keep pauses short)
+# act -> (Sarvam pace factor, temperature, level in dB): the act comes from the take itself, not from processing
+NATURAL_ACTS: dict[str, tuple[float, float, float]] = {
+    "angry": (1.03, .9, 1.0), "excited": (1.02, .9, .5), "sarcastic": (.97, .9, 0.0), "scared": (1.03, .85, 0.0),
+    "timid": (.95, .7, -1.5), "calm": (.98, .7, -.5)}
+
+
+def words_per_second(a: Any, sr: int, text: str) -> float:
+    return len(text.split())/max(len(a)/sr, .2)
+
+
+def natural_score(a: Any, sr: int, text: str, match: float) -> float:
+    """Ranks takes: clear first, then an easy pace, then a pitch that moves like real talk (up to 13 semitones)."""
+    import numpy as np
+    f = _pitch(a, sr)
+    rng = float(np.ptp(np.percentile(12*np.log2(f/np.median(f)), [5, 95]))) if len(f) > 10 else 0.0
+    lo, hi = NATURAL_WPS
+    wps = words_per_second(a, sr, text)
+    return round(8*min(match, .97) - 20*max(0.0, CLEAR - match) + .12*min(rng, 13) - 6*max(0.0, wps - hi, lo - wps), 3)
+
+
+def soften(a: Any, sr: int, act: str | None = None) -> Any:
+    """Light clean-up only: rumble out, a little clarity for dull voices, gentle 2:1 levelling."""
+    import numpy as np
     import soundfile as sf
-    x, rate = sf.read(sys.argv[1], dtype="float32")
-    x = x.mean(1) if x.ndim > 1 else x
-    who = sys.argv[3] if len(sys.argv) > 3 else ""
-    act = sys.argv[4] if len(sys.argv) > 4 else None     # e.g. angry, excited, sarcastic (ACTS)
-    print("energy before", energy_score(x, rate))
-    z = energize(x, rate, who, act=act)
-    print("energy after ", energy_score(z, rate))
-    sf.write(sys.argv[2], z, rate)
+    boost = float(np.clip(-16 - band_rel_db(a, sr, 1000, 3000), 0, 3))
+    gain = NATURAL_ACTS.get(act or "", (1, 1, 0.0))[2]
+    chain = (f"highpass=f=80,equalizer=f=2600:t=q:w=0.9:g={boost:.1f},acompressor=threshold=-20dB:ratio=2:attack=12:release=140:makeup=2,"
+             f"volume={gain:.1f}dB,alimiter=limit=0.9:level=false")
+    with tempfile.TemporaryDirectory() as td:
+        src, dst = Path(td)/"in.wav", Path(td)/"out.wav"
+        sf.write(src, a, sr)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-af", chain, "-ar", str(sr), str(dst)], check=True)
+        out, _ = sf.read(dst, dtype="float32")
+    return out.mean(1) if out.ndim > 1 else out
 
 
 # ------------------------------------------------------------------ natural pauses
@@ -284,3 +315,15 @@ def natural_pauses(a: Any, sr: int, text: str, max_other: float = .14, scale: fl
         cur = e0
     pieces.append(a[cur:])
     return np.concatenate(pieces).astype(a.dtype)
+
+
+if __name__ == "__main__":
+    import soundfile as sf
+    x, rate = sf.read(sys.argv[1], dtype="float32")
+    x = x.mean(1) if x.ndim > 1 else x
+    who = sys.argv[3] if len(sys.argv) > 3 else ""
+    act = sys.argv[4] if len(sys.argv) > 4 else None     # e.g. angry, excited, sarcastic (ACTS)
+    print("energy before", energy_score(x, rate))
+    z = energize(x, rate, who, act=act)
+    print("energy after ", energy_score(z, rate))
+    sf.write(sys.argv[2], z, rate)

@@ -6,6 +6,8 @@ import { mountRiya, poseRiya } from './chars/riya.mjs';
 import { mountBit, poseBit } from './chars/bit.mjs';
 import { uniquifyIds } from './util.mjs';
 import { obj } from './objects.mjs';
+import { animate, drawPop, drawSign, mountPop, signHtml, split, TEXT_STYLES } from './text.mjs';
+import { loadHeads } from './rig.mjs';
 
 const EP = await (await fetch('episode.json')).json();
 const TL = await (await fetch('timeline.json')).json();
@@ -67,7 +69,7 @@ export function bust(id, mood = 'neutral', w = 300, h = w) {
   const ih = w/(BUST[dir] ?? .5), iw = ih*m.canvas[0]/m.canvas[1];
   return `<div style="position:relative;width:${w}px;height:${h}px;overflow:hidden"><img src="assets/toon/${dir}/${pose}.png" style="position:absolute;left:${(w - iw)/2}px;top:0;width:${iw}px;height:${ih}px"></div>`;
 }
-const whoIn = o => !o || typeof o !== 'object' ? [] : Object.entries(o).flatMap(([k, v]) => k === 'who' ? [].concat(v) : whoIn(v));
+const whoIn = o => !o || typeof o !== 'object' ? [] : Object.entries(o).flatMap(([k, v]) => ['who', 'passenger'].includes(k) ? [].concat(v) : whoIn(v));
 export function mountBitSafe(el) { const b = mountBit(el); uniquifyIds(el); return b; }
 
 async function mountCast(host, list) {
@@ -165,18 +167,23 @@ window.__check = () => {
 const MODULES = {};
 const types = [...new Set([...EP.scenes.map(s => s.type), ...(EP.cover ? [EP.cover.type ?? 'closeup'] : [])])];
 for (const id of new Set([...EP.scenes.flatMap(s => whoIn(s.params)), ...whoIn(EP.cover)])) await loadToon(TOON_DIR[id] ?? id);
+for (const id of new Set(EP.scenes.filter(s => s.type === 'action').flatMap(s => whoIn(s.params)))) await loadHeads(id);
 await Promise.all(types.map(async ty => { MODULES[ty] = (await import(`./scenes/${ty}.mjs`)).default; }));
 
 // With a pinned topic tag (y 204-270), info scenes move their top heading down by TAG_SHIFT (machine, steps, versus).
 const TAG_SHIFT = EP.topic_tag ? 70 : 0;
-const PEOPLE_SCENES = new Set(['set', 'room', 'street']);   // the teaser shows only here; info scenes have headings
-const api = { T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast, TAG_SHIFT, bust, obj };
+const PEOPLE_SCENES = new Set(['set', 'room', 'street', 'action']);   // the teaser shows only here; info scenes have headings
+const api = { T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast, TAG_SHIFT, bust, obj, signHtml };
 const root = document.getElementById('scenes');
 const scenes = EP.scenes.map((sc, i) => {
   const el = document.createElement('div'); el.className = 'scene'; el.style.zIndex = i + 1;
   const cam = document.createElement('div'); cam.className = 'cam'; el.appendChild(cam); root.appendChild(el);
   const t0 = i === 0 ? 0 : Math.max(0, T(sc.from) - (sc.lead ?? .3));
   const st = MODULES[sc.type].mount(cam, sc.params ?? {}, api, sc) ?? {};
+  // titles come in letter by letter, shop signs drop in on ropes (episode or scene "text_style" picks one style)
+  const style = sc.text_style ?? EP.text_style ?? TEXT_STYLES[i % TEXT_STYLES.length];
+  const texts = [...cam.querySelectorAll('.ttl, .board')].filter(e => !e.closest('.num')).map(e => ({ spans: split(e), style }));
+  const signs = [...cam.querySelectorAll('.sign')].map(e => ({ el: e, letters: split(e.querySelector('.sgt')), bulbs: [...e.querySelectorAll('.bulbs i')] }));
   // day -> night inside a scene (scene option "night_at": time ref), like the old hand-built videos: the sky darkens,
   // stars come out, warm windows glow
   let night = null;
@@ -188,7 +195,7 @@ const scenes = EP.scenes.map((sc, i) => {
       return `<div class="abs" style="left:${r(1)*1080}px;top:${r(2)*700}px;width:${3 + 4*r(3)}px;height:${3 + 4*r(3)}px;border-radius:50%;background:#fff"></div>`; }).join('');
     el.appendChild(night); el.appendChild(stars); night.stars = stars;
   }
-  return { sc, el, cam, t0, st, night };
+  return { sc, el, cam, t0, st, night, texts, signs };
 });
 for (const s of scenes) s.st.cast = await mountCast(s.cam, s.sc.cast);
 
@@ -251,15 +258,27 @@ function transition(s, t) {
   if (kind === 'cut' || kind === 'flash') return { o: u > 0 ? 1 : 0, tf: '' };
   return { o: e, tf: '' };
 }
+// Camera life on every scene (user, 27 Dec 2026: "slight shake effect, pan and zoom also slightly"): a tiny handheld
+// float, a slow push / pan / pull that changes from scene to scene, and a short hit on hook, twist and reveal lines.
+const MOVES = ['push', 'pan_r', 'pull', 'pan_l'];
+const HIT_BEATS = new Set(['hook', 'twist', 'reveal']);
+const hits = TL.lines.filter(l => l.shake || HIT_BEATS.has(l.beat)).map(l => [l.start, l.shake ? 13 : 8])
+  .concat(TL.lines.filter(l => l.pop).map(l => [T(l.pop.at ?? l.id) + .14, 10]));
+function handheld(t, info) {
+  let x = 3.2*Math.sin(t*1.7) + 1.8*Math.sin(t*3.1 + 1), y = 3*Math.sin(t*1.3 + 2) + 1.6*Math.sin(t*3.7);
+  for (const [at, amp] of hits) { const d = t - at; if (d >= 0 && d < .5) { const k = amp*Math.exp(-d*7); x += k*Math.sin(d*75); y += k*.7*Math.sin(d*92 + 1); } }
+  return `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${(.13*Math.sin(t*.9)).toFixed(3)}deg) scale(${info ? 1 : 1.025})`;
+}
 function camera(s, t) {
-  const u = clamp((t - s.t0)/Math.max(.1, s.t1 - s.t0)), kind = s.sc.camera ?? 'push';
-  const line = lineAt(t), shake = line?.shake && t < line.start + .4 ? Math.sin(t*90)*10*(1 - (t - line.start)/.4) : 0;
-  const z = s.sc.zoom ?? 1;
-  if (s.shots) { const f = shotTransform(s, t, u); return `translate(${f.tx + shake}px, ${f.ty}px) scale(${f.k})`; }
-  if (kind === 'push') return `translateX(${shake}px) scale(${z*(1 + .06*u)})`;
-  if (kind === 'pull') return `translateX(${shake}px) scale(${z*(1.08 - .06*u)})`;
-  if (kind === 'drift') return `translateX(${shake + 30*Math.sin(u*Math.PI) - 15}px) scale(${z*1.04})`;
-  return `translateX(${shake}px) scale(${z})`;
+  const u = clamp((t - s.t0)/Math.max(.1, s.t1 - s.t0)), kind = s.sc.camera ?? MOVES[scenes.indexOf(s) % MOVES.length];
+  const info = !PEOPLE_SCENES.has(s.sc.type) && s.sc.type !== 'closeup';   // headings sit close to the pinned tag: move less
+  const z = s.sc.zoom ?? 1, hh = s.sc.type === 'endcard' ? '' : handheld(t, info) + ' ', a = info ? .025 : .06;
+  if (s.shots) { const f = shotTransform(s, t, u); return `${hh}translate(${f.tx}px, ${f.ty}px) scale(${f.k})`; }
+  if (kind === 'push') return `${hh}scale(${z*(1 + a*u)})`;
+  if (kind === 'pull') return `${hh}scale(${z*(1 + a - a*u)})`;
+  if (kind === 'pan_r' || kind === 'pan_l') return `${hh}translateX(${(kind === 'pan_r' ? 1 : -1)*(20 - 40*u)}px) scale(${z*(info ? 1.02 : 1.045)})`;
+  if (kind === 'drift') return `${hh}translateX(${30*Math.sin(u*Math.PI) - 15}px) scale(${z*1.04})`;
+  return `${hh}scale(${z})`;
 }
 
 // companion Bit: pops in a corner when Bit talks in a scene without Bit on stage
@@ -267,6 +286,7 @@ const compEl = document.getElementById('companion'); const comp = mountBitSafe(c
 const tagEl = document.getElementById('tag'), teaseEl = document.getElementById('tease');
 tagEl.textContent = EP.topic_tag ?? ''; teaseEl.textContent = EP.teaser ?? '';
 const teaseUntil = EP.teaser_until !== undefined ? T(EP.teaser_until) : null;
+const pops = TL.lines.filter(l => l.pop).map(l => ({ ...mountPop(document.getElementById('pops'), l.pop), at: T(l.pop.at ?? l.id), until: l.pop.until !== undefined ? T(l.pop.until) : Math.min(l.end, T(l.pop.at ?? l.id) + 1.5), style: l.pop.style }));
 const capEl = document.getElementById('cap'), whoEl = document.getElementById('who'), flashEl = document.getElementById('flash');
 let capFor = null;
 
@@ -299,6 +319,8 @@ function draw(t) {
     s.cam.style.transform = camera(s, t);
     const local = t - s.t0, u = clamp(local/Math.max(.1, s.t1 - s.t0));
     MODULES[s.sc.type].draw(t, { local, u, t0: s.t0, t1: s.t1 }, s.st, api, s.sc);
+    for (const x of s.texts) animate(x.spans, t, s.t0 + .12, x.style);
+    for (const x of s.signs) drawSign(x.el, x, t, s.sc.params?.sign?.at !== undefined ? T(s.sc.params.sign.at) : s.t0 + .1);
     if (s.night) { const n = ease.inOut(clamp((t - T(s.sc.night_at))/1.4)); s.night.style.opacity = n;
       s.night.stars.style.opacity = n*(.6 + .4*Math.sin(t*3)); }
     drawCast(s.st.cast, t);
@@ -326,6 +348,7 @@ function draw(t) {
   tagEl.style.opacity = 1 - end;
   const people = active && PEOPLE_SCENES.has(active.sc.type) ? clamp((t - active.t0)/.25) : 0;
   teaseEl.style.opacity = people*(1 - end)*(teaseUntil === null ? 1 : 1 - clamp((t - teaseUntil)/.3));
+  for (const p of pops) drawPop(p, t, p.at, p.until, p.style);
   caption(t);
 }
 

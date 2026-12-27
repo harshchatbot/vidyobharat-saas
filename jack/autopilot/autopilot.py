@@ -145,7 +145,9 @@ def variety_plan() -> dict[str, Any]:
     last3 = {k for r in recent["runs"][:3] for k in r}
     worn = sorted((k for k, n in recent["sfx"].items() if n >= 4), key=lambda k: -recent["sfx"][k])
     return {"rule": "use 2+ scene types from use_these, a scene order no recent video had, a different opener, 3+ kinds of "
-                    "transition, a designed cover, and 2+ sounds that fit this story and are not in worn_out_sounds",
+                    "transition, a designed cover, 3+ action scenes (people doing things) with 3+ actions from do_these, at most 2 "
+                    "text screens (phone, steps, versus, machine, tip, title), 1-3 line pops, and 2+ sounds that fit this story and are not in worn_out_sounds",
+            "do_these": sorted(make.action_ids() - {"stand", "take"}, key=lambda k: (recent["actions"].get(k, 0), k)),
             "use_these": sorted(make.STYLE_SCENES - last3), "last_scene_orders": [" > ".join(r) for r in recent["runs"][:5]],
             "last_opener": recent["runs"][0][0] if recent["runs"] else None, "worn_out_sounds": worn,
             "unused_sounds": sorted(p.stem for p in (REPO / "jack/library/sfx/wav").glob("*.wav")

@@ -1,0 +1,441 @@
+{
+ "id": "kangan-actions",
+ "title": "Maa ke kangan: the same story acted out",
+ "pillar": "Sunday recap",
+ "clone_voices": false,
+ "topic_tag": "Bit ka Jugaad #28",
+ "sources": [
+  "https://www.bis.gov.in/hallmarking-overview/hallmarking-faqs/mandatory/ (compensation = two times the difference for shortage of purity plus testing charges; testing at any BIS recognised centre; complaint via BIS CARE app)",
+  "https://www.businesstoday.in/personal-finance/story/dhanteras-2026-bought-gold-jewellery-heres-how-to-check-if-your-huid-number-is-genuine-in-2-minutes-566193-2026-11-06 (Verify HUID in the BIS Care app)",
+  "https://www.ujjivansfb.bank.in/banking-blogs/gold-loan/how-to-check-gold-purity-verify-huid-bis-care-app (HUID result shows article type, purity, jeweller registration, hallmarking centre)",
+  "https://theprint.in/india/bis-seizes-duplicate-hallmarked-gold-items-laser-machine-in-andhra/2851456 (fake HUID marking on ornaments seized)"
+ ],
+ "lines": [
+  {
+   "id": "p01",
+   "who": "patelsir",
+   "act": "scared",
+   "mood": "panic",
+   "beat": "hook",
+   "shake": true,
+   "caption": "Maa ke ₹90,000 ke kangan nakli nikle! Main loot gaya!",
+   "voice": "माँ के नब्बे हज़ार के कंगन नकली निकले! मैं लुट गया!",
+   "react": {
+    "harsh": "shocked",
+    "anu": "shocked"
+   },
+   "pop": {
+    "text": "NAKLI!",
+    "at": "p01@0.52",
+    "until": "p01:end",
+    "style": "stamp",
+    "y": 330
+   }
+  },
+  {
+   "id": "h02",
+   "who": "harsh",
+   "act": "scared",
+   "mood": "worried",
+   "beat": "doubt",
+   "gap": 0.1,
+   "shot": "wide",
+   "caption": "Par Sir, hallmark toh laga hai!",
+   "voice": "पर सर, हॉलमार्क तो लगा है!",
+   "react": {
+    "patelsir": "panic"
+   }
+  },
+  {
+   "id": "b03",
+   "who": "bit",
+   "act": "excited",
+   "mood": "grin",
+   "beat": "question",
+   "gap": 0.12,
+   "caption": "Kabhi socha hai, hallmark ke andar kya hota hai?",
+   "voice": "कभी सोचा है, हॉलमार्क के अंदर क्या होता है?"
+  },
+  {
+   "id": "b04",
+   "who": "bit",
+   "act": "calm",
+   "mood": "proud",
+   "beat": "concept",
+   "gap": 0.1,
+   "caption": "Har gehne ka apna code hota hai, bilkul Aadhaar jaisa!",
+   "voice": "हर गहने का अपना कोड होता है, बिल्कुल आधार जैसा!"
+  },
+  {
+   "id": "b05",
+   "who": "bit",
+   "act": "excited",
+   "mood": "shocked",
+   "beat": "reveal",
+   "gap": 0.1,
+   "caption": "BIS Care mein code daala. Arre, ye toh anguthi ka code hai!",
+   "voice": "BIS Care में कोड डाला. अरे, ये तो अंगूठी का कोड है!",
+   "pop": {
+    "text": "ANGUTHI?!",
+    "at": "b05@0.72",
+    "until": "b05:end",
+    "style": "slam",
+    "y": 330
+   }
+  },
+  {
+   "id": "b06",
+   "who": "bit",
+   "act": "excited",
+   "mood": "proud",
+   "beat": "concept",
+   "gap": 0.1,
+   "caption": "Ab sona test karao, aur shikayat seedha BIS ko bhejo!",
+   "voice": "अब सोना टेस्ट कराओ, और शिकायत सीधा BIS को भेजो!"
+  },
+  {
+   "id": "p07",
+   "who": "patelsir",
+   "act": "excited",
+   "mood": "laugh",
+   "beat": "aha",
+   "gap": 0.12,
+   "shot": "wide",
+   "caption": "Sona kam nikla, toh jeweller ne farak ka double lautaya!",
+   "voice": "सोना कम निकला, तो ज्वेलर ने फ़र्क का डबल लौटाया!",
+   "react": {
+    "harsh": "laugh",
+    "anu": "laugh"
+   },
+   "pop": {
+    "text": "DOUBLE!",
+    "at": "p07@0.7",
+    "until": "p07:end",
+    "style": "burst",
+    "y": 330
+   }
+  },
+  {
+   "id": "a08",
+   "who": "anu",
+   "act": "excited",
+   "mood": "laugh",
+   "beat": "cta",
+   "gap": 0.1,
+   "shot": "wide",
+   "caption": "Ye video Mummy ko abhi bhejo, unke kangan bhi check karo!",
+   "voice": "ये वीडियो मम्मी को अभी भेजो, उनके कंगन भी चेक करो!"
+  },
+  {
+   "id": "p09",
+   "who": "patelsir",
+   "act": "excited",
+   "mood": "laugh",
+   "beat": "twist",
+   "gap": 0.1,
+   "shot": "wide",
+   "sfx": "ba_dun_tss",
+   "caption": "Double milta hai? Toh do nakli kangan aur dila do!",
+   "voice": "डबल मिलता है? तो दो नकली कंगन और दिला दो!",
+   "react": {
+    "harsh": "laugh",
+    "anu": "shocked"
+   }
+  },
+  {
+   "id": "b10",
+   "who": "bit",
+   "act": "calm",
+   "mood": "proud",
+   "beat": "tip",
+   "gap": 0.15,
+   "caption": "Save kar lo! Pehle code check karo, phir sona test karao!",
+   "voice": "सेव कर लो! पहले कोड चेक करो, फिर सोना टेस्ट कराओ!"
+  }
+ ],
+ "scenes": [
+  {
+   "type": "action",
+   "mood": "tense",
+   "sfx": "dhol_hit",
+   "params": {
+    "place": "shop",
+    "actors": [
+     {
+      "who": "patelsir",
+      "do": "inspect",
+      "object": "bangles",
+      "object_text": "22K?",
+      "at": "p01@0.3",
+      "mood": "panic"
+     }
+    ]
+   }
+  },
+  {
+   "type": "action",
+   "from": "h02",
+   "transition": "whip",
+   "mood": "tense",
+   "params": {
+    "place": "home",
+    "actors": [
+     {
+      "who": "harsh",
+      "do": "show",
+      "object": "bangles",
+      "at": "h02@0.2"
+     },
+     {
+      "who": "patelsir",
+      "do": "stand",
+      "mood": "panic"
+     }
+    ]
+   }
+  },
+  {
+   "type": "action",
+   "from": "b03",
+   "transition": "wipe",
+   "mood": "play",
+   "companion": {
+    "x": 800,
+    "y": 400
+   },
+   "params": {
+    "place": "road",
+    "actors": [
+     {
+      "who": "harsh",
+      "do": "ride",
+      "passenger": "patelsir",
+      "mood": "laugh"
+     }
+    ]
+   }
+  },
+  {
+   "type": "cutaway",
+   "from": "b04",
+   "transition": "iris",
+   "params": {
+    "title": "Hallmark ke andar",
+    "packet": "🔍",
+    "floors": [
+     {
+      "label": "BIS ka nishaan",
+      "icon": "shield",
+      "at": "b04@0.05"
+     },
+     {
+      "label": "Shuddhata: 22K916",
+      "object": "bangles",
+      "at": "b04@0.35"
+     },
+     {
+      "label": "Code: AB12C3",
+      "object": "card",
+      "at": "b04@0.62"
+     }
+    ]
+   }
+  },
+  {
+   "type": "action",
+   "from": "b05",
+   "transition": "drop",
+   "mood": "tense",
+   "companion": {
+    "x": 440,
+    "y": 525
+   },
+   "params": {
+    "place": "office",
+    "actors": [
+     {
+      "who": "patelsir",
+      "do": "type",
+      "screen": "BIS CARE\nCODE AB12C3",
+      "mood": "smile",
+      "answer": {
+       "text": "RING!",
+       "object": "ring",
+       "color": "#a3182f",
+       "at": "b05@0.6"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "action",
+   "from": "b06",
+   "transition": "split",
+   "mood": "play",
+   "companion": {
+    "x": 440,
+    "y": 560
+   },
+   "params": {
+    "place": "shop",
+    "actors": [
+     {
+      "who": "patelsir",
+      "do": "give",
+      "object": "bangles",
+      "at": "b06@0.22"
+     },
+     {
+      "who": "sallu",
+      "do": "take",
+      "at": "b06@0.22"
+     }
+    ],
+    "sign": {
+     "text": "SONA TEST CENTRE"
+    }
+   }
+  },
+  {
+   "type": "worldmap",
+   "from": "b06@0.5",
+   "transition": "zoom",
+   "mood": "tense",
+   "params": {
+    "from": {
+     "lon": 72.6,
+     "lat": 23.0,
+     "label": "Patel Sir, Ahmedabad"
+    },
+    "to": {
+     "lon": 77.2,
+     "lat": 28.6,
+     "label": "BIS, Delhi"
+    },
+    "at": "b06@0.55",
+    "until": "b06:end",
+    "zoom": 8
+   }
+  },
+  {
+   "type": "action",
+   "from": "p07",
+   "transition": "flash",
+   "mood": "win",
+   "params": {
+    "place": "shop",
+    "actors": [
+     {
+      "who": "patelsir",
+      "do": "count",
+      "mood": "laugh"
+     },
+     {
+      "who": "harsh",
+      "do": "celebrate",
+      "mood": "laugh"
+     }
+    ]
+   }
+  },
+  {
+   "type": "share",
+   "from": "a08",
+   "transition": "up",
+   "params": {
+    "text": "Mummy ko abhi bhejo",
+    "why": "Unke kangan bhi check karo",
+    "to": [
+     {
+      "who": "moudi",
+      "label": "Mummy"
+     },
+     {
+      "who": "neelu",
+      "label": "Didi"
+     },
+     {
+      "who": "anu",
+      "label": "Bhabhi"
+     }
+    ],
+    "like": "Maa ke liye ek ❤️",
+    "at": "a08@0.35"
+   }
+  },
+  {
+   "type": "action",
+   "from": "p09",
+   "transition": "spin",
+   "mood": "play",
+   "params": {
+    "place": "tapri",
+    "actors": [
+     {
+      "who": "patelsir",
+      "do": "show",
+      "object": "bangles",
+      "at": "p09@0.45",
+      "mood": "laugh"
+     },
+     {
+      "who": "anu",
+      "do": "stand"
+     },
+     {
+      "who": "harsh",
+      "do": "sip"
+     }
+    ]
+   }
+  },
+  {
+   "type": "steps",
+   "from": "b10",
+   "transition": "up",
+   "mood": "win",
+   "params": {
+    "title": "Sona asli hai?",
+    "steps": [
+     {
+      "icon": "phone",
+      "label": "BIS Care app: Verify HUID",
+      "at": "b10@0.05"
+     },
+     {
+      "icon": "magnifier",
+      "label": "Shak ho? BIS centre pe test",
+      "at": "b10@0.3"
+     },
+     {
+      "icon": "check",
+      "label": "Kam nikla? App pe Complaint",
+      "at": "b10@0.52"
+     }
+    ]
+   },
+   "companion": {
+    "x": 840,
+    "y": 1160
+   }
+  },
+  {
+   "type": "endcard",
+   "from": "outro",
+   "transition": "fade",
+   "params": {
+    "cta": "Follow karo"
+   }
+  }
+ ],
+ "cover": {
+  "params": {
+   "who": "patelsir",
+   "mood": "panic",
+   "object": "bangles",
+   "big": "₹90,000",
+   "small": "Maa ke kangan nakli?"
+  }
+ }
+}

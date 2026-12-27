@@ -7,7 +7,7 @@ export default {
   mount(el, p, api) {
     const sh = api.TAG_SHIFT ?? 0, to = p.to ?? [{ who: 'panditji', label: 'Papa' }], n = to.length;
     el.innerHTML = `<div class="abs" style="inset:-60px;background:linear-gradient(#ff8f70,#c0397a 60%,#5a2ea6)"></div>
-      <div class="ttl" style="top:${240 + sh}px;font-size:${Math.min(96, 1750/(p.text ?? '').length)}px;text-shadow:0 6px 0 #0005">${p.text ?? 'Papa ko abhi bhejo'}</div>
+      <div class="ttl" style="top:${240 + sh}px;font-size:${Math.min(96, 1540/(p.text ?? '').length)}px;text-shadow:0 6px 0 #0005">${p.text ?? 'Papa ko abhi bhejo'}</div>
       ${p.why ? `<div class="abs" style="left:60px;right:60px;top:${370 + sh}px;text-align:center;font:800 ${Math.min(46, 1650/p.why.length)}px/1.15 Inter;color:#fff">${p.why}</div>` : ''}
       <div class="abs sheet" style="left:90px;top:${500 + sh}px;width:820px;height:560px;border-radius:56px;background:#fffdf6;box-shadow:0 30px 60px #0006">
         <div class="abs" style="left:360px;top:22px;width:100px;height:12px;border-radius:6px;background:#cfc7de"></div>

@@ -67,8 +67,9 @@ CLONE_ACTS_DIR = "voice/{who}-acts"
 # a heated acting line (voice_energy.HEATED) in the episode, so the voice stays the same within a video.
 PERSONA = {"rehan": "rehan_hi_social", "ratan": "ratan_hi_social", "suhani": "suhani_hi_social",
            "shubh": "shubh_hi_stories_dramatic"}
-# User approved the energetic style for every video on 4 Dec 2026 ("classic" in episode.json = the old voice step)
-VOICE_STYLE = "energetic"
+# "natural" (user, 27 Dec 2026: "more natural ... the pace should be right so that people can understand"): the speaker's own
+# pitch and timing, 2.6-3.25 words/s. "energetic" (4 Dec: wider pitch, faster) and "classic" stay as episode options.
+VOICE_STYLE = "natural"
 # Spoken-Hindi check (user, 4 Dec 2026: script still sounds read out in places). Bookish word -> what people say.
 BOOKISH = {"सहेजना": "सेव करना", "सहेजें": "सेव करो", "प्रति": "हर", "अतः": "तो", "किन्तु": "पर", "किंतु": "पर",
            "परंतु": "लेकिन", "तथा": "और", "एवं": "और", "अर्थात": "मतलब", "उपयोग": "इस्तेमाल", "प्रयोग": "इस्तेमाल",
@@ -86,11 +87,16 @@ SCENE_MOOD = {"set": "play", "street": "tense", "room": "tense", "phone": "tense
 # then (path to a time ref in params, sound) for moments inside the scene. A scene's own "sfx" or a line's "sfx" wins.
 SCENE_SFX = {"closeup": "dhol_hit", "evidence": "pin_board", "moneytrail": "swipe_up", "cutaway": "whoosh_deep", "rail": "scooter_start",
              "restore": "camera_flash", "callsplit": "phone_ring", "crowd": "whoosh_deep", "share": "swipe_up"}
+# action scenes sound like what the first person does
+ACTION_SFX = {"type": "typing", "ride": "scooter_start", "call": "phone_ring", "scan": "digital_ping", "search": "paper_swipe",
+              "count": "cash_count", "give": "coins", "celebrate": "crowd_cheering_and_clapping", "inspect": "shimmer", "show": "sparkle",
+              "run": "swipe_up", "sip": "short_whoosh", "walk": "short_whoosh", "sit": "short_whoosh"}
 MOMENT_SFX = {"evidence": [("stamp.at", "stamp_thud"), ("cards.1.at", "pin_board"), ("cards.2.at", "pin_board")],
               "moneytrail": [("at", "cash_count"), ("gate.at", "pin_beeps"), ("until", "money_drain")],
               "cutaway": [("floors.1.at", "elevator_ding"), ("floors.2.at", "elevator_ding"), ("floors.3.at", "elevator_ding")],
               "rail": [("stops.1.at", "comic_pop"), ("stops.2.at", "comic_pop"), ("stops.3.at", "comic_pop")],
               "restore": [("at", "shimmer")], "crowd": [("at", "counter_ticks")], "share": [("at", "message_sent")],
+              "action": [("sign.at", "elevator_ding"), ("actors.0.answer.at", "incorrect"), ("actors.0.at", "comic_pop")],
               "phone": [("items.0.at", "message_pop"), ("items.1.at", "message_pop"), ("items.2.at", "typing")],
               "worldmap": [], "closeup": [("at", "dhol_hit")]}
 TRANSITION_SFX = {"wipe": "swipe_up", "iris": "comic_pop", "whip": "swipe_up", "drop": "whoosh_deep", "spin": "whoosh_deep", "split": "paper_swipe"}
@@ -137,6 +143,12 @@ def load_episode(run: Path) -> dict[str, Any]:
     if not p.exists():
         raise KitError("no_episode", f"{p} not found", False, "write episode.json first")
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+def scene_sfx(sc: dict[str, Any]) -> str | None:
+    """The entry sound that belongs to a scene: its own "sfx", else the sound of what happens in it."""
+    actors = (sc.get("params") or {}).get("actors") or [{}]
+    return sc.get("sfx") or (ACTION_SFX.get(actors[0].get("do", "")) if sc.get("type") == "action" else SCENE_SFX.get(sc["type"]))
 
 
 def ref_line(ref: Any) -> str | None:
@@ -188,6 +200,43 @@ def object_ids() -> set[str]:
     return set(re.findall(r"^  (\w+): (?:o|\(\)) =>", (KIT / "engine/objects.mjs").read_text(), re.M))
 
 
+def action_ids() -> set[str]:
+    """What people can do in an `action` scene (engine/rig.mjs)."""
+    return set(re.findall(r"^  (\w+)\(c(?:, run = 0)?\) \{", (KIT / "engine/rig.mjs").read_text(), re.M))
+
+
+def place_ids() -> set[str]:
+    return {"road"} | set(re.findall(r"^  (\w+): `", (KIT / "engine/scenes/set.mjs").read_text(), re.M))
+
+
+def action_problems(ep: dict[str, Any]) -> list[str]:
+    """Mistakes in action scenes, signs and line pops that would render as something odd."""
+    probs, does, places = [], action_ids(), place_ids()
+    for i, sc in enumerate(ep.get("scenes", [])):
+        p = sc.get("params") or {}
+        if p.get("sign") and not 1 <= len(str(p["sign"].get("text", ""))) <= 26:
+            probs.append(f"scene {i}: sign text must be 1-26 characters")
+        if sc.get("type") != "action":
+            continue
+        actors = p.get("actors") or []
+        if not 1 <= len(actors) <= 3:
+            probs.append(f"scene {i}: action needs 1-3 actors")
+        if p.get("place") and p["place"] not in places:
+            probs.append(f"scene {i}: unknown place '{p['place']}' ({', '.join(sorted(places))})")
+        for a in actors:
+            if a.get("do", "stand") not in does:
+                probs.append(f"scene {i}: unknown action '{a.get('do')}' ({', '.join(sorted(does))})")
+            for who in filter(None, (a.get("who", "?"), a.get("passenger"))):
+                if not (LIB / f"characters/toon-cast/{TOON_DIR.get(who, who)}/heads/heads.json").exists():
+                    probs.append(f"scene {i}: '{who}' has no action head (toon-cast/cut_heads.py)")
+        if any(a.get("do") == "give" for a in actors) and not any(a.get("do") == "take" for a in actors):
+            probs.append(f"scene {i}: 'give' needs a second actor with do: take")
+    for ln in ep.get("lines", []):
+        if ln.get("pop") and not 1 <= len(str(ln["pop"].get("text", ""))) <= 16:
+            probs.append(f"line {ln.get('id')}: pop text must be 1-16 characters")
+    return probs
+
+
 def validate(ep: dict[str, Any]) -> list[str]:
     probs: list[str] = []
     ids = [ln["id"] for ln in ep.get("lines", [])]
@@ -228,11 +277,11 @@ def validate(ep: dict[str, Any]) -> list[str]:
         if lid and lid not in ids:
             probs.append(f"time ref '{r}' points to no line")
     objects = object_ids()
-    for key, val in _keyed({"scenes": scenes, "cover": ep.get("cover")}, ("object", "who")):
+    for key, val in _keyed({"scenes": scenes, "cover": ep.get("cover")}, ("object", "who", "passenger")):
         for v in val if isinstance(val, list) else [val]:
             if key == "object" and v not in objects:
                 probs.append(f"object '{v}' not in engine/objects.mjs ({', '.join(sorted(objects))})")
-            if key == "who" and v not in TOON_DIR:
+            if key != "object" and v not in TOON_DIR:
                 probs.append(f"scene who '{v}' has no toon poses ({', '.join(TOON_DIR)})")
     cover = ep.get("cover")
     if cover and not (KIT / "engine/scenes" / f"{cover.get('type', 'closeup')}.mjs").exists():
@@ -249,6 +298,7 @@ def validate(ep: dict[str, Any]) -> list[str]:
             if pr.get("id") not in pool:
                 probs.append(f"prop '{pr.get('id')}' not in {dict(neon='neon-glass-v1', ws='world-space-v1').get(pack, 'real-world-v1')}"
                              f" ({', '.join(sorted(pool))})")
+    probs += action_problems(ep)
     words = sum(len(ln.get("caption", "").split()) for ln in ep.get("lines", []))
     if words > 150:
         probs.append(f"{words} words is too many for {MAX_SECONDS:.0f} s; cut lines")
@@ -427,8 +477,9 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
     # "energetic" (user, 4 Dec 2026): hotter Sarvam takes, best take by liveliness among clear ones, then
     # jack/kit/voice_energy.py widens intonation, brightens and compresses each line. "classic" = old behaviour.
     energetic = ep.get("voice_style", VOICE_STYLE) == "energetic" and not dummy
-    from voice_energy import energize, energy_score, natural_pauses   # jack/kit (make.py's own folder is on sys.path)
-    if energetic:
+    natural = ep.get("voice_style", VOICE_STYLE) == "natural" and not dummy
+    from voice_energy import CLEAR, NATURAL_ACTS, NATURAL_PAUSE, NATURAL_WPS, energize, energy_score, natural_pauses, natural_score, soften, words_per_second   # jack/kit (make.py's own folder is on sys.path)
+    if energetic or natural:
         takes = int(ep.get("voice_takes", 3))
         scorer = scorer or (Scorer() if takes > 1 else None)
 
@@ -442,7 +493,9 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
         return max(pool, key=lambda c: energy_score(c[1], SR))[1]
 
     def polish(a: Any, who: str, text: str, act: str | None = None) -> Any:
-        """Energetic style: energize the chosen take, but never at the cost of clarity. `act` = acting style."""
+        """Natural: light clean-up only. Energetic: energize the chosen take, but never at the cost of clarity. `act` = acting style."""
+        if natural:
+            return soften(a, SR, act)
         if not energetic:
             return a
         scale = float(ACTS.get(act or "", {}).get("pause", 1.0))
@@ -463,8 +516,8 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
             k["act"] = ln["act"]
             if engine == "clone":
                 k["ref"] = clone_ref(ln)[0]
-        if energetic:
-            k["style"] = "energetic"
+        if energetic or natural:
+            k["style"] = "energetic" if energetic else "natural"
             k["speaker"] = voice_for(ln["who"], ep) if engine != "clone" else None
         if engine == "clone":
             k["voice_clone"] = clone_text(ln)
@@ -512,6 +565,30 @@ def stage_voice(run: Path, ep: dict[str, Any], dummy: bool) -> None:
         # model does not leave dead air, then long pauses inside the line are tightened like the studio's Auto Edit.
         text = re.sub(r"\s*\.\.\.\s*", ", ", ln["voice"]).strip(", ")
         cands: list[tuple[float, Any]] = []
+        if natural:
+            f_act, temp_act, _ = NATURAL_ACTS.get(ln.get("act") or "", (1.0, .75, 0.0))
+            pace = min(v.get("pace", 1.0), 1.0)*energy*f_act
+            for k in range(takes + 3):                       # + up to 3 more when no take is both clear and easy to follow
+                try:
+                    a, sr = sf.read(io.BytesIO(sarvam_tts(text, v, max(.6, temp_act - .08*(k % 3)), pace)), dtype="float32")
+                except KitError:
+                    if cands:
+                        break
+                    raise
+                a = tighten(trim(a.mean(1) if a.ndim > 1 else a), SR, max_pause=NATURAL_PAUSE)
+                cands.append((scorer.score(a, text) if scorer else 0.0, a))
+                wps = words_per_second(a, SR, text)
+                lo, hi = NATURAL_WPS
+                if k + 1 >= takes and any((c[0] >= CLEAR or scorer is None or scorer.model is None) and lo <= words_per_second(c[1], SR, text) <= hi for c in cands):
+                    break
+                pace = min(1.12, max(.8, pace*(1 if lo <= wps <= hi else (lo + hi)/2/wps)))
+            best_a = max(cands, key=lambda c: natural_score(c[1], SR, text, c[0]))[1]
+            sf.write(out, polish(best_a, ln["who"], ln["voice"], ln.get("act")), SR)
+            meta.write_text(json.dumps(key, ensure_ascii=False))
+            engines[ln["id"]] = {"who": ln["who"], "engine": "sarvam-fallback" if want_clone else "sarvam", "words_per_s": round(words_per_second(best_a, SR, text), 2),
+                                 **({"why": clone_problem or "clone take missing"} if want_clone else {})}
+            print("voiced", ln["id"], engines[ln["id"]]["words_per_s"], "words/s", flush=True)
+            continue
         temps = [1.0, .9, .95, 1.0] if energetic else [.9, .75, 1.0]
         for k, temp in enumerate(temps[:takes]):
             try:
@@ -602,7 +679,7 @@ def stage_timeline(run: Path, ep: dict[str, Any]) -> dict[str, Any]:
     words = sum(len(ln["caption"].split()) for ln in ep["lines"])
     print(f"timeline: {dur:.1f}s, {words} words, {words/max(1, t):.2f} words/s")
     recent = recent_use(run)
-    for w in pacing_warnings(ep, lines, dur, recent) + variety_warnings(ep, recent):
+    for w in pacing_warnings(ep, lines, dur) + variety_warnings(ep, recent) + action_warnings(ep):
         print(f"WARNING: {w}")
     if dur > MAX_SECONDS + 2:
         raise KitError("too_long", f"video is {dur:.1f}s (limit {MAX_SECONDS:.0f}s)", True,
@@ -628,10 +705,10 @@ def spoken_warnings(ep: dict[str, Any]) -> list[str]:
     return out
 
 
-PEOPLE_SCENES = ("set", "street", "room")
+PEOPLE_SCENES = ("set", "street", "room", "action")
 
 
-def hook_warnings(ep: dict[str, Any], recent: dict[str, Any] | None = None) -> list[str]:
+def hook_warnings(ep: dict[str, Any]) -> list[str]:
     """Reference-reel rules (user approved 5 Dec 2026): pinned topic tag, acted lines, 3+ characters, 2+ places."""
     out = []
     speakers = {ln.get("who") for ln in ep.get("lines", [])}
@@ -645,18 +722,21 @@ def hook_warnings(ep: dict[str, Any], recent: dict[str, Any] | None = None) -> l
         out.append("no topic_tag: pin a 2-4 word topic title for the whole video (e.g. 'ATM Fail ❌ Paisa Safe ✅')")
     if not any(ln.get("act") for ln in ep.get("lines", [])):
         out.append("no line has an 'act': mark the argument/comedy lines angry, excited, sarcastic, scared, timid or calm")
-    mapped = any({"space", "worldmap"} & set(r) for r in (recent or {}).get("runs", [])[:2])   # often, not every single day
-    if not mapped and not any(sc.get("type") in ("space", "worldmap") for sc in ep.get("scenes", [])):
-        out.append("no map scene: show it on the map where it fits (space = India map/globe/satellites to a city, "
-                   "worldmap = route between places) - user, 9 Dec 2026: use the map often")
+    if not any(sc.get("type") in ("space", "worldmap") for sc in ep.get("scenes", [])):
+        out.append("no map scene: every video has one, viewers like it most (space = India map/globe/satellites to a city, "
+                   "worldmap = route between places) - user, 27 Dec 2026: use the map always")
     return out
 
 
-def pacing_warnings(ep: dict[str, Any], lines: list[dict[str, Any]], dur: float, recent: dict[str, Any] | None = None) -> list[str]:
+def pacing_warnings(ep: dict[str, Any], lines: list[dict[str, Any]], dur: float) -> list[str]:
     """Learnings-based pacing checks (see LEARNINGS.md); never block a render."""
-    out = spoken_warnings(ep) + hook_warnings(ep, recent)
+    out = spoken_warnings(ep) + hook_warnings(ep)
     if dur > TARGET_SECONDS:
         out.append(f"video is {dur:.1f}s; learnings target is 30-{TARGET_SECONDS:.0f}s (viewers leave early), cut a line")
+    for ln in lines:
+        wps = len(str(ln.get("voice", "")).split())/max(.2, float(ln["end"]) - float(ln["start"]))
+        if wps > 3.5:
+            out.append(f"{ln['id']}: {wps:.1f} words/s is hard to follow (aim for 2.6-3.25); shorten the line or voice it again")
     beats = {ln["id"]: ln.get("beat") for ln in ep.get("lines", [])}
     starts = [float(ln["start"]) for ln in lines if beats.get(ln.get("id")) in PAYOFF_BEATS]
     if not starts or min(starts) > PAYOFF_BY_S:
@@ -686,20 +766,22 @@ def scene_windows(ep: dict[str, Any], tl: dict[str, Any]) -> list[tuple[float, f
 
 
 # ------------------------------------------------------------------ variety
-STAPLES = {"set", "endcard", "steps"}            # every video may use these
-STYLE_SCENES = {"closeup", "evidence", "moneytrail", "cutaway", "rail", "restore", "callsplit", "crowd", "space", "worldmap", "number",
+STAPLES = {"set", "endcard", "steps", "action", "space", "worldmap"}            # every video may use these
+STYLE_SCENES = {"closeup", "evidence", "moneytrail", "cutaway", "rail", "restore", "callsplit", "crowd", "number",
                 "machine", "versus", "phone", "street", "room"}
 
 
 def recent_use(run: Path, last: int = 7) -> dict[str, Any]:
     """What the last videos next to this run already used: {"runs": [[scene types]...] newest first, "scenes": {type: n},
     "sfx": {id: n}}. Runs sit side by side in a runs/ folder named by date."""
-    out: dict[str, Any] = {"runs": [], "scenes": {}, "sfx": {}}
+    out: dict[str, Any] = {"runs": [], "scenes": {}, "sfx": {}, "actions": {}}
     older = [p for p in sorted(run.parent.iterdir(), reverse=True) if p.name < run.name and (p / "episode.json").exists()] \
         if run.parent.name == "runs" and run.parent.is_dir() else []
     for p in older[:last]:
         try:
-            types = [s["type"] for s in json.loads((p / "episode.json").read_text())["scenes"]]
+            scenes = json.loads((p / "episode.json").read_text())["scenes"]
+            types = [s["type"] for s in scenes]
+            does = {a.get("do", "stand") for s in scenes if s["type"] == "action" for a in s["params"]["actors"]}
             cues = p / "composition/cues.json"
             sfx = {c["id"] for c in json.loads(cues.read_text())} if cues.exists() else set()
         except (ValueError, KeyError, TypeError, OSError):
@@ -707,8 +789,35 @@ def recent_use(run: Path, last: int = 7) -> dict[str, Any]:
         out["runs"].append(types)
         for k in set(types):
             out["scenes"][k] = out["scenes"].get(k, 0) + 1
+        for k in does:
+            out["actions"][k] = out["actions"].get(k, 0) + 1
         for k in sfx:
             out["sfx"][k] = out["sfx"].get(k, 0) + 1
+    return out
+
+
+TEXT_SCREENS = {"phone", "steps", "versus", "machine", "tip", "title"}   # the viewer reads instead of watching
+
+
+def action_warnings(ep: dict[str, Any]) -> list[str]:
+    """User, 27 Dec 2026: "we are explaining more in a chat format ... our characters should be doing something like in a real
+    world so people can visualize that instead of reading text"."""
+    out = []
+    scenes = ep.get("scenes", [])
+    acts = [sc for sc in scenes if sc.get("type") == "action"]
+    does = {a.get("do", "stand") for sc in acts for a in (sc.get("params") or {}).get("actors", [])} - {"stand", "take"}
+    if len(acts) < 3 or len(does) < 3:
+        out.append(f"{len(acts)} action scenes with {len(does)} different actions; use 3+ scenes and 3+ actions "
+                   f"({', '.join(sorted(action_ids() - {'stand', 'take'}))}): show people doing it, not standing and talking")
+    text = [sc["type"] for sc in scenes if sc.get("type") in TEXT_SCREENS]
+    if len(text) > 2:
+        out.append(f"{len(text)} text screens ({', '.join(text)}); keep 2 at most and act out the rest")
+    if sum((sc.get("params") or {}).get("app") == "chat" for sc in scenes):
+        out.append("a chat screen explains the story; use it only when the chat itself is the evidence, else act it out")
+    if sum(sc.get("type") == "set" for sc in scenes) > 1:
+        out.append("more than one 'set' scene (people only stand there); make it an 'action' scene")
+    if not any(ln.get("pop") for ln in ep.get("lines", [])):
+        out.append('no animated word: add "pop": {"text": "NAKLI!", "style": "stamp"} to 1-3 key lines')
     return out
 
 
@@ -779,14 +888,14 @@ def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     # 1. beats -> SFX cues with the library picker (semantic, rate-limited, accents only in pauses)
     beats: list[dict[str, Any]] = []
     first = ep["scenes"][0]
-    opener = first.get("sfx") or SCENE_SFX.get(first["type"])
+    opener = scene_sfx(first)
     if opener and opener != "none" and not ep["lines"][0].get("sfx"):   # a slam, a ringing phone: the first second needs a sound
         beats.append({"t": .25, "beat": "accent", "sfx": opener})
     line_fx = [resolve(ln["id"], tl) for ln in ep["lines"] if ln.get("sfx")]
     for t0, _, sc in scene_windows(ep, tl)[1:]:
         # every cut gets a transition sound unless the scene sets its own ("sfx": "none" to keep it silent);
         # the picker drops unforced accents near speech, which left cuts silent (QA sfx_no_accent, 29 Nov)
-        fx_id = sc.get("sfx") or SCENE_SFX.get(sc["type"]) or TRANSITION_SFX.get(sc.get("transition", ""), "short_whoosh")
+        fx_id = scene_sfx(sc) or TRANSITION_SFX.get(sc.get("transition", ""), "short_whoosh")
         beats.append({"t": round(t0, 3), "beat": "scene_change",
                       **({"sfx": fx_id} if fx_id != "none" and not any(0 <= t - t0 < .55 for t in line_fx) else {})})   # a line's own sound wins
     L = {x["id"]: x for x in tl["lines"]}
@@ -858,7 +967,7 @@ def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     # voice chain: clean low end, gentle compression, 3.5 kHz presence for clarity (voice energy learnings)
     chain = ("highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,"
              "equalizer=f=3500:t=q:w=1.2:g=3")
-    if ep.get("voice_style", VOICE_STYLE) == "energetic":      # each line is already EQ'd and compressed (voice_energy.py)
+    if ep.get("voice_style", VOICE_STYLE) in ("energetic", "natural"):      # each line is already EQ'd and compressed (voice_energy.py)
         chain = "highpass=f=80,acompressor=threshold=-18dB:ratio=2:attack=10:release=120:makeup=1"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(comp / "narration.wav"), "-af",
                     chain, str(comp / "narration_fx.wav")], check=True)
@@ -899,7 +1008,7 @@ def cast_ids(ep: dict[str, Any]) -> set[str]:
     for sc in ep["scenes"]:
         for c in sc.get("cast", []) or []:
             ids.add(c if isinstance(c, str) else c["id"])
-    for _, v in _keyed({"s": [sc.get("params") for sc in ep["scenes"]], "c": ep.get("cover")}, ("who",)):
+    for _, v in _keyed({"s": [sc.get("params") for sc in ep["scenes"]], "c": ep.get("cover")}, ("who", "passenger")):
         ids |= set(v if isinstance(v, list) else [v])
     return ids
 
@@ -907,7 +1016,7 @@ def cast_ids(ep: dict[str, Any]) -> set[str]:
 def stage_compose(run: Path, ep: dict[str, Any]) -> None:
     comp = run / "composition"
     comp.mkdir(parents=True, exist_ok=True)
-    for f in ("index.html", "kit.css", "engine.mjs", "util.mjs", "objects.mjs"):
+    for f in ("index.html", "kit.css", "engine.mjs", "util.mjs", "objects.mjs", "rig.mjs", "text.mjs"):
         shutil.copy(KIT / "engine" / f, comp / f)
     shutil.copytree(KIT / "engine/scenes", comp / "scenes", dirs_exist_ok=True)
     (comp / "chars").mkdir(exist_ok=True)
@@ -919,8 +1028,10 @@ def stage_compose(run: Path, ep: dict[str, Any]) -> None:
     shutil.copytree(LIB / "packs/real-world-v1/png", comp / "assets/rw", dirs_exist_ok=True)
     for cid in cast_ids(ep):
         if cid in TOON_DIR:
-            shutil.copytree(LIB / f"characters/toon-cast/{TOON_DIR[cid]}/poses", comp / f"assets/toon/{TOON_DIR[cid]}",
-                            dirs_exist_ok=True)
+            toon = LIB / f"characters/toon-cast/{TOON_DIR[cid]}"
+            shutil.copytree(toon / "poses", comp / f"assets/toon/{TOON_DIR[cid]}", dirs_exist_ok=True)
+            if (toon / "heads").exists():        # heads for the action rig
+                shutil.copytree(toon / "heads", comp / f"assets/toon/{TOON_DIR[cid]}/heads", dirs_exist_ok=True)
     # world-space-v1 pack (Google Maps video, 27 Nov 2026): globe, starfield, India/world maps and SVG props
     ws = LIB / "packs/world-space-v1"
     shutil.copytree(ws, comp / "ws", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.png", "README.md"))

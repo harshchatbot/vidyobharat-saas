@@ -9,7 +9,7 @@
 import { uniquifyIds } from '../util.mjs';
 // Put the people being talked to in the scene cast: whoever speaks or is spoken to must be on screen.
 const BLUR = '<filter id="bl" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>';
-const PLACES = {
+export const PLACES = {
   tapri: `
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2c6b"/><stop offset=".55" stop-color="#c0607a"/><stop offset="1" stop-color="#ffb46b"/></linearGradient>
     <g filter="url(#bl)">
@@ -90,12 +90,12 @@ const PLACES = {
      <rect x="80" y="1120" width="300" height="24" rx="8" fill="#a0603c"/><rect x="100" y="1144" width="16" height="60" fill="#6d4426"/><rect x="344" y="1144" width="16" height="60" fill="#6d4426"/>
     </g>`,
 };
+export const placeSvg = id => `<svg class="abs bg" viewBox="0 0 1080 1920" style="left:-60px;top:-60px;width:1200px;height:2040px"><defs>${BLUR}</defs>${PLACES[id] ?? PLACES.tapri}</svg>`;
 export default {
   companion: { x: 840, y: 260 },
   mount(el, p, api) {
-    const place = PLACES[p.place ?? 'tapri'] ?? PLACES.tapri;
-    el.innerHTML = `<svg class="abs bg" viewBox="0 0 1080 1920" style="left:-60px;top:-60px;width:1200px;height:2040px"><defs>${BLUR}</defs>${place}</svg>
-      ${p.board ? `<div class="abs board" style="left:50%;top:${p.place === 'tapri' ? 520 : (api.EP.topic_tag ? 350 : 300)}px;transform:translateX(-50%) rotate(-2deg);padding:14px 30px;border-radius:14px;
+    el.innerHTML = `${placeSvg(p.place ?? 'tapri')}
+      ${p.board && p.place !== 'tapri' && p.place ? api.signHtml({ text: p.board, y: api.EP.topic_tag ? 350 : 300 }) : p.board ? `<div class="abs board" style="left:50%;top:520px;transform:translateX(-50%) rotate(-2deg);padding:14px 30px;border-radius:14px;
         background:#1f3b2c;border:6px solid #c9a46a;color:#fff7d6;font:900 46px/1.1 Inter;white-space:nowrap;box-shadow:0 10px 0 #0004">${p.board}</div>` : ''}
       ${p.steam !== false && (p.place ?? 'tapri') === 'tapri' ? '<div class="steam"></div>' : ''}
       <div class="abs" style="inset:0;background:radial-gradient(circle at 50% 55%,#0000 55%,#0005)"></div>

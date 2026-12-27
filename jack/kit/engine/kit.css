@@ -3,6 +3,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 #stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Inter,sans-serif}
 #scenes{position:absolute;inset:0;z-index:0}
 #companion,#who,#cap,#tag,#tease{z-index:5}
+#pops{position:absolute;inset:0;z-index:4;pointer-events:none}
 #flash{z-index:6}
 .scene{position:absolute;inset:0;overflow:hidden;opacity:0}
 .cam{position:absolute;inset:0;transform-origin:540px 900px}
