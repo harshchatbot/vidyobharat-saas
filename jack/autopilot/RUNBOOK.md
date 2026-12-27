@@ -75,10 +75,10 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   the footpath) -> shop (`set` place `shop` with a `board` like "SALLU GENERAL STORE") -> home (`set` home or `room`)
   -> office, tapri, atm, park. Pick places that fit the story (ATM topic = atm set). Real-world props
   (`params.props`, real-world-v1 ids) add detail: auto_rickshaw, scooter, kirana_shop, tree, streetlight, tv.
-- **Use the map often** (user, 9 Dec 2026: "the more visually we explain the better"): whenever the story has a
-  place, a distance, travel, delivery, a signal/network, money moving between cities or "where is it", show it on
-  the map: `space` (city -> India map -> globe, satellites/signals to a city) or `worldmap` (route between places).
-  The timeline stage warns when a video has no map scene; skip it only when nothing in the story has a place.
+- **A map in every video** (user, 27 Dec 2026: "ensure to use the map animations always as they are most liked by everyone"):
+  one `worldmap` (route between places: who is where, where the money, parcel or complaint went) or `space` (city -> India ->
+  globe, signals to a city). The no-repeat rule never pushes the map out; change its place, route, `zoom` and position in the
+  story instead. If the story has no place, give it one (the character's city to the company's or helpline's city).
 - **Minimum pauses** (user, 9 Dec 2026): the kit already keeps breaths short and gaps snappy; don't add `gap`
   values or "..." except for the one punchline beat.
 - **Use the big effects, not only people scenes** (user, 5 Dec 2026: "are we not using those effects anymore?"):
@@ -96,7 +96,16 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   - old photo, video, voice -> `restore`; - a sourced "X out of 100" -> `crowd`; - first 2 seconds -> `closeup`, `callsplit`, `street`, `restore`.
   Objects for these scenes: `engine/objects.mjs` (qr, passbook, note, cash, wallet, phone, otp, card, letter, photo, sim, memorycard,
   scooter, key, lock, bell, heart, laptop, thief). This rule is about pictures only: voices and characters stay as decided.
-  The map stays welcome where a place matters, but not every day.
+  The map is not part of this rule: it is in every video.
+- **People do things, they don't explain** (user, 27 Dec 2026: "we are explaining more in a chat format ... Patel sir typing on a
+  computer or Harsh riding a scooter ... so people can actually visualize that instead of reading text"). For every line ask "what
+  would I film here?" and use an `action` scene (kit README): 3+ of them per video, 3+ different `do`s, first ones in `variety.do_these`.
+  At most 2 text screens (phone, steps, versus, machine, tip, title). No chat screen unless the chat is the evidence. At most one `set`
+  scene, because people only stand there. The timeline stage warns about all of these.
+  - looked it up, filled a form -> `type` with `answer`; - went there -> `ride`, `walk`, `run`; - lost something -> `search`;
+  - checked it -> `inspect`, `scan`; - paid, returned -> `give` + `take`, `count`; - got a call -> `call`; - it worked -> `celebrate`.
+- **Text moves too**: titles and signs animate by themselves. Give the place a `sign` ("SONA TEST CENTRE") and slam 1-3 key words with a
+  line `pop` ("NAKLI!" stamp, "DOUBLE!" burst). The camera adds slight shake, pan and zoom to every scene; don't add more.
 - **Designed cover** (26 Dec 2026: every cover was the same row of shocked people): set `"cover": {"params": {...}}` (closeup scene
   params): one big face, the key object, the amount, 3-5 words. Change `palette` and `side` from the last cover. Look at it:
   `make.py $RUN --stages compose --preview cover`.
@@ -113,9 +122,11 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   - `"teaser"`: one small line under it that makes people wait ("last tip = ₹100/day", "end mein twist 🤣");
     `"teaser_until"` (a time ref) hides it once paid off.
   - The first spoken line opens **in the middle of the clash** (an accusation, a panic shout), not a set-up.
+- **Natural voices, easy pace** (user, 27 Dec 2026: "sound our voices more natural ... the pace should be right so that people can
+  understand"): the default `natural` voice style keeps each locked voice's own pitch and lands every line at 2.6-3.25 words/s.
+  Don't set `voice_energy` or `voice_style`. Keep to 30-38 s by writing fewer words (85-100), never by speeding up.
 - **Acting styles** (`"act"` on lines): angry, excited, sarcastic, scared, timid, calm. Give every argument, panic
-  and comedy line one. Heated acts (angry/excited/sarcastic) raise the voice's register, run without comma breaths
-  (only "..." keeps its pause: put it right before the punch word), but keep the character's locked voice. Write lines that **answer** the previous one
+  and comedy line one: it sets how freely the voice acts the line. The character's locked voice never changes. Write lines that **answer** the previous one
   (mock praise, "Waah! Kya joke hai!", a dumb excuse, then the punch) instead of each character stating facts.
 - **Set scenes cut like a sitcom by default** (wide, speaker close-up, listener reaction close-up). Put a strong
   `react` mood (shocked, laugh, angry...) on punch lines so the cut lands on the listener's face; force a framing

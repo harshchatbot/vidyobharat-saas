@@ -247,3 +247,43 @@ def test_new_styles_example_is_valid() -> None:
     ep = json.loads((Path(__file__).parent / "examples/scooter-qr-new-styles/episode.json").read_text())
     assert make.validate(ep) == []
     assert {"closeup", "evidence", "cutaway", "moneytrail", "rail", "share"} <= {s["type"] for s in ep["scenes"]} and ep["cover"]
+
+
+def test_action_scenes_are_checked_and_sound_like_the_action() -> None:
+    assert {"type", "ride", "search", "give", "take"} <= make.action_ids() and {"road", "home"} <= make.place_ids()
+    ok = {"type": "action", "params": {"actors": [{"who": "harsh", "do": "ride", "passenger": "anu"}]}}
+    assert make.action_problems({"scenes": [ok]}) == []
+    assert make.scene_sfx(ok) == "scooter_start" and make.scene_sfx({**ok, "sfx": "none"}) == "none"
+    bad = {"type": "action", "params": {"place": "moon", "sign": {"text": "x"*40}, "actors": [{"who": "riya", "do": "fly"}, {"who": "anu", "do": "give"}]}}
+    text = " ".join(make.action_problems({"scenes": [bad], "lines": [{"id": "a", "pop": {"text": "far too long to slam"}}]}))
+    for word in ("moon", "sign text", "fly", "riya", "do: take", "pop text"):
+        assert word in text
+
+
+def test_action_warnings_push_people_doing_things_over_text() -> None:
+    chat = {"scenes": [{"type": "set"}, {"type": "phone", "params": {"app": "chat"}}, {"type": "machine"}, {"type": "set"}, {"type": "steps"}], "lines": []}
+    text = " ".join(make.action_warnings(chat))
+    for word in ("0 action scenes", "3 text screens", "chat screen", "'set' scene", "no animated word"):
+        assert word in text
+    acts = [{"type": "action", "params": {"actors": [{"who": "harsh", "do": d}]}} for d in ("ride", "type", "search")]
+    assert make.action_warnings({"scenes": acts, "lines": [{"pop": {"text": "NAKLI!"}}]}) == []
+
+
+def test_every_action_sound_exists_in_the_library() -> None:
+    have = {p.stem for p in (make.LIB / "sfx/wav").glob("*.wav")}
+    assert set(make.ACTION_SFX.values()) <= have and set(make.ACTION_SFX) <= make.action_ids()
+
+
+def test_natural_is_the_default_voice_and_prefers_an_easy_pace() -> None:
+    import numpy as np
+    from voice_energy import NATURAL_WPS, natural_score, soften
+    assert make.VOICE_STYLE == "natural"
+    text = " ".join(["शब्द"]*9)
+    tone = lambda sec: (.2*np.sin(2*np.pi*150*np.arange(int(sec*make.SR))/make.SR)).astype(np.float32)  # noqa: E731
+    easy, fast = tone(3.0), tone(2.1)
+    assert NATURAL_WPS[0] <= 9/3.0 <= NATURAL_WPS[1] and natural_score(easy, make.SR, text, .95) > natural_score(fast, make.SR, text, .95)
+    assert abs(len(soften(easy, make.SR, "excited")) - len(easy)) < make.SR*.02     # no tempo change after the take
+
+
+def test_map_is_asked_for_in_every_video_and_is_never_a_repeat() -> None:
+    assert {"space", "worldmap"} <= make.STAPLES and not {"space", "worldmap"} & make.STYLE_SCENES

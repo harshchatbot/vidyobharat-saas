@@ -51,6 +51,7 @@ try {
         const tag = el.tagName.toLowerCase();
         if (['script', 'style', 'br', 'defs', 'lineargradient', 'radialgradient', 'stop'].includes(tag)) continue;
         const ownText = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim();
+        if (el.hasAttribute('data-decor')) continue;   // the rupee mark printed on a drawn note, not text to read
         const isText = ownText.length > 0 && !(el instanceof SVGElement && tag !== 'text');
         const isChar = !!el.id && charRe.test(el.id) && !(el.parentElement && el.parentElement.closest && el.parentElement.closest('[id]') && charRe.test(el.parentElement.closest('[id]').id));
         const isImg = tag === 'img' || tag === 'image';

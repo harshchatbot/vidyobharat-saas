@@ -30,8 +30,7 @@ Stages are resumable: a voiced line is never re-voiced (delete `composition/voic
   "title": "UPI: 2 second mein ...",
   "cover_at": "b03@0.5",                   // time ref for the cover frame
   "sources": ["https://... (what it backs up)"],
-  "voice_energy": 1.04,                    // pace multiplier (user wants slightly more excited delivery)
-  "voice_style": "classic",                // optional: default "energetic" since 4 Dec 2026; "classic" = old voice step
+  "voice_style": "energetic",              // optional: default "natural" since 27 Dec 2026; "energetic" / "classic" = older voice steps
   "voices": {"bit": {"speaker": "aayan_hi_conversational", "model": "bulbul:v4-flash"}},  // optional per-episode voice override (auditions)
   "music_level": 0.07,
   "topic_tag": "ATM Fail ❌ Paisa Safe ✅",   // pinned 2-4 word topic title, whole video except the endcard (<= 28 chars)
@@ -68,7 +67,11 @@ locked Sarvam Bulbul v3 voices (Bit aayan, side cast from cast.json). Whole-line
 Fallback: clone -> Sarvam (rehan / pooja, logged in `voice/engines.json` and `state.json` `clone_fallback_lines`) ->
 Sarvam retries -> Edge TTS if `edge-tts` is installed.
 
-**Energetic voice style** (default since 4 Dec 2026, after the user approved the A/B; `"voice_style": "classic"` turns it off):
+**Natural voice style** (default since 27 Dec 2026, user: "more natural ... the pace should be right"): three whole-line Sarvam takes, up
+to two more at a corrected pace until one is clear and lands at 2.6-3.25 words/s, pauses inside a line at most .24 s, light EQ and 2:1
+levelling. No pitch or tempo processing. `voice/engines.json` lists each line's words/s.
+
+**Energetic voice style** (`"voice_style": "energetic"`, the default 4-27 Dec 2026; it pushed some lines past 4 words/s):
 Sarvam lines get 3 hotter takes (temperature 1.0/.9/.95), clone lines 2 takes at speed .85; among takes Whisper reads
 back well (match >= .85) the liveliest wins (`voice_energy.energy_score`: pitch range, presence, syllable rate). The
 chosen take is then polished by `voice_energy.energize`: wider intonation and +0.5 semitone (Praat PSOLA, needs
@@ -113,6 +116,7 @@ notification, scene_change and any word from the SFX manifest's `uses`.
 | `versus` | free vs paid, myth vs fact | `left`/`right` {title,icon,color,at,items [{text,at,ok}]} |
 | `tip` | the takeaway card | `heading`, `text`, `icon`, `at` |
 | `title` | hook question / chapter card | `text`, `sub`, `icon`, `at`, `style` question/dark/brand/alert |
+| `action` | people doing something in a real place | `place` (road = scrolling street, or any `set` place), `actors` 1-3 of {`who`, `do`, `x`, `scale`, `flip`, `mood`, `at`, `object`, `object_text`}, `sign` {text, at}, `props`. `do`: type (`screen`, `answer` {text, object, color, at}), ride (`passenger`), walk, run, call, show, inspect, search, give + take, sip, count, scan (`ok`), celebrate, sit, stand |
 | `closeup` | opener: huge face + object + slammed amount | `who`, `mood`, `object`, `object_text`, `big`, `small`, `at`, `palette` red/yellow/blue/green/purple, `side` |
 | `evidence` | detective board: pinned cards, red string, stamp | `title`, `cards` (2-5) [{who/object/icon, label, mood, at, x, y}], `links`, `stamp` {text,at,color} |
 | `moneytrail` | notes fly between two accounts, balances count | `from`/`to` {who/object/icon, label, start, end, good}, `at`, `until`, `gate` {text,at,state open/block}, `title` {text,at}, `note` |
@@ -144,6 +148,14 @@ the `from` line that the scene starts, default 0.3), `mood` tense/wonder/play/wi
 `object` ids are the hand-drawn hero objects in `engine/objects.mjs`; `validate` lists them. `who` in scene params is a cast id
 with toon poses (not Bit).
 
+**Animated text and camera**: every `.ttl` title comes in letter by letter (`text_style` on the episode or scene: drop, type, wave, flip,
+rise), signs drop in on ropes and light up, and a line `"pop": {"text": "NAKLI!", "at": "p01@0.5", "until": "p01:end", "style": "slam | stamp | burst",
+"y": 330}` slams a word on the picture. Every scene gets a tiny handheld float, a slow push, pan or pull (`camera`: push, pull, pan_l,
+pan_r, drift, still) and a short hit on hook, twist and reveal lines.
+
+**Action rig** (`engine/rig.mjs`): the character's own toon head (`toon-cast/<id>/heads`, made by `cut_heads.py`) on a drawn body with
+two-bone arms and legs. New action = one function in `ACTIONS` returning a pose plus props, and a sound in `make.ACTION_SFX`.
+
 **Cover**: `"cover": {"type": "closeup", "params": {...}}` renders a separate designed `cover.jpg` (any scene type works);
 without it the cover is the frame at `cover_at`. Check it with `--preview cover`.
 
@@ -160,6 +172,6 @@ Create `engine/scenes/<type>.mjs` exporting `{ mount(el, params, api, scene), dr
 optionally `companion: {x, y}`. `api` has `T`, `pop`, `ease`, `clamp`, `lerp`, `lineAt`, `env`, `asset(pack, id)`.
 Keep text inside the safe zone (y 200-1600, x ≤ 940 below y 1050); captions sit at y 1390-1600.
 
-New scene types together: `examples/scooter-qr-new-styles/episode.json`.
+New scene types together: `examples/scooter-qr-new-styles/episode.json`. A story acted out: `examples/kangan-actions/episode.json`.
 
 See `examples/upi-demo/episode.json` for a full 39 s video.
