@@ -287,3 +287,7 @@ def test_natural_is_the_default_voice_and_prefers_an_easy_pace() -> None:
 
 def test_map_is_asked_for_in_every_video_and_is_never_a_repeat() -> None:
     assert {"space", "worldmap"} <= make.STAPLES and not {"space", "worldmap"} & make.STYLE_SCENES
+
+
+def test_good_answer_is_not_a_buzzer() -> None:
+    assert make._dig({"actors": [{"answer": {"ok": True}}]}, "actors.0.answer.ok") is True
