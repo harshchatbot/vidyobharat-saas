@@ -866,6 +866,8 @@ def add_moment_sfx(beats: list[dict[str, Any]], ep: dict[str, Any], tl: dict[str
         n = 0
         for path, sfx in MOMENT_SFX.get(sc["type"], []):
             ref = _dig(sc.get("params") or {}, path)
+            if path.endswith("answer.at") and (_dig(sc.get("params") or {}, path[:-2] + "ok") is True):
+                sfx = "message_sent"          # a good result on the monitor must not play the "wrong answer" buzzer
             if ref is None or isinstance(ref, dict) or n >= per_scene:
                 continue
             t = round(resolve(ref, tl), 3)

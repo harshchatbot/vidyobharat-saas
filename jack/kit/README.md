@@ -68,7 +68,7 @@ Fallback: clone -> Sarvam (rehan / pooja, logged in `voice/engines.json` and `st
 Sarvam retries -> Edge TTS if `edge-tts` is installed.
 
 **Natural voice style** (default since 27 Dec 2026, user: "more natural ... the pace should be right"): three whole-line Sarvam takes, up
-to two more at a corrected pace until one is clear and lands at 2.6-3.25 words/s, pauses inside a line at most .24 s, light EQ and 2:1
+to two more at a corrected pace until one is clear and lands at 2.6-3.25 words/s, pauses inside a line at most .13 s, light EQ and 2:1
 levelling. No pitch or tempo processing. `voice/engines.json` lists each line's words/s.
 
 **Energetic voice style** (`"voice_style": "energetic"`, the default 4-27 Dec 2026; it pushed some lines past 4 words/s):
@@ -116,7 +116,7 @@ notification, scene_change and any word from the SFX manifest's `uses`.
 | `versus` | free vs paid, myth vs fact | `left`/`right` {title,icon,color,at,items [{text,at,ok}]} |
 | `tip` | the takeaway card | `heading`, `text`, `icon`, `at` |
 | `title` | hook question / chapter card | `text`, `sub`, `icon`, `at`, `style` question/dark/brand/alert |
-| `action` | people doing something in a real place | `place` (road = scrolling street, or any `set` place), `actors` 1-3 of {`who`, `do`, `x`, `scale`, `flip`, `mood`, `at`, `object`, `object_text`}, `sign` {text, at}, `props`. `do`: type (`screen`, `answer` {text, object, color, at}), ride (`passenger`), walk, run, call, show, inspect, search, give + take, sip, count, scan (`ok`), celebrate, sit, stand |
+| `action` | people doing something in a real place | `place` (road = scrolling street, or any `set` place), `actors` 1-3 of {`who`, `do`, `x`, `scale`, `flip`, `mood`, `at`, `object`, `object_text`}, `sign` {text, at}, `props`. `do`: type (`screen`, `answer` {text, object, color, at, `ok`: true = good news, plays "sent" instead of the buzzer}), ride (`passenger`), walk, run, call, show, inspect, search, give + take, sip, count, scan (`ok`), celebrate, sit, stand |
 | `closeup` | opener: huge face + object + slammed amount | `who`, `mood`, `object`, `object_text`, `big`, `small`, `at`, `palette` red/yellow/blue/green/purple, `side` |
 | `evidence` | detective board: pinned cards, red string, stamp | `title`, `cards` (2-5) [{who/object/icon, label, mood, at, x, y}], `links`, `stamp` {text,at,color} |
 | `moneytrail` | notes fly between two accounts, balances count | `from`/`to` {who/object/icon, label, start, end, good}, `at`, `until`, `gate` {text,at,state open/block}, `title` {text,at}, `note` |

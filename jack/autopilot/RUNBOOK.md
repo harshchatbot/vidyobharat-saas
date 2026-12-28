@@ -47,7 +47,7 @@ Write `$RUN/episode.json` in the scene-kit format (`jack/kit/README.md`; full ex
 Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
 
 - Harsh's real moment -> doubt -> Bit's "Kabhi socha hai...?" -> "Chalo andar chalte hain" -> visual explanation
-  (machine / steps / number / versus scenes) -> Harsh reaction with a laugh beat -> **one** takeaway (tip scene) -> CTA (today's `cta`) -> endcard.
+  (machine / steps / number / versus scenes) -> Harsh reaction -> **one** takeaway (tip scene) -> CTA (share ask) -> ending joke -> endcard.
 - Natural Hinglish captions (Roman), Devanagari voice text with English tech words in Latin. Phrases <= 8 words.
   Aim for 30-38 s (~80-95 words), hard max 45 s. Follow the script rules in the learnings (save-worthy step-list
   takeaway with "save kar lo", last line + first comment end on a one-word-answer question).
@@ -79,8 +79,15 @@ Rules (from `jack/library/PRODUCTION-RULES.md` and the story format):
   one `worldmap` (route between places: who is where, where the money, parcel or complaint went) or `space` (city -> India ->
   globe, signals to a city). The no-repeat rule never pushes the map out; change its place, route, `zoom` and position in the
   story instead. If the story has no place, give it one (the character's city to the company's or helpline's city).
+- **End on a cracking joke** (user, 28 Dec 2026: "in our previous videos did really cracked superb jokes in the ending so that is
+  slightly missing here"): order is payoff -> tip card -> share ask -> joke -> endcard, so the laugh is the last thing people hear.
+  Write it as set-up + punch between two characters (1 question of ~6 words, then the punch word LAST), with a `pop` on the punch word
+  and everyone laughing. It must come from this story: a callback to its key word or villain, wordplay, or the character's own habit.
+  Write 5, keep the one that is funny without the rest of the video. Good ones: "Biryani 123" (Ammi's new password), "scooter? Chor
+  khud wapas de gaya, start hi nahi hua", "final, final 2, final pakka wala", "Nani ne usko bhi FD di. FD matlab, full daant!".
+  Weak: a general remark that fits any video ("meri gym membership bhi lauta do").
 - **Minimum pauses** (user, 9 Dec 2026): the kit already keeps breaths short and gaps snappy; don't add `gap`
-  values or "..." except for the one punchline beat.
+  values or "..." except for the one punchline beat. Since 28 Dec 2026 pauses inside a line are cut to .13 s (.24 still felt like a stop).
 - **Use the big effects, not only people scenes** (user, 5 Dec 2026: "are we not using those effects anymore?"):
   every explainer gets at least one "wow" visual from the old hand-built videos: `phone` with `dive` (going inside
   the mobile, then a `machine` or `space` scene), `space` (zoom out from the city to the Earth, satellites/signals),
