@@ -924,7 +924,7 @@ def add_moment_sfx(beats: list[dict[str, Any]], ep: dict[str, Any], tl: dict[str
 def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     import numpy as np
     import soundfile as sf
-    from scipy.signal import butter, lfilter, resample_poly
+    from scipy.signal import butter, fftconvolve, lfilter, resample_poly
     comp = run / "composition"
     msr = 48000
     rng = np.random.default_rng(7)
@@ -1019,7 +1019,7 @@ def stage_mix(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> None:
     nar, sr = sf.read(comp / "narration_fx.wav", dtype="float32")
     nar = resample_poly(nar, msr, sr)
     # duck music under voice
-    envv = np.convolve(np.abs(nar[:N]), np.ones(int(.25*msr))/int(.25*msr), "same")
+    envv = fftconvolve(np.abs(nar[:N]), np.ones(int(.25*msr))/int(.25*msr), "same")   # np.convolve took minutes on a busy machine
     mus[:len(envv)] *= 1 - .45*np.clip(envv*12, 0, 1)
     out = np.zeros(N)
     out[:min(N, len(nar))] += nar[:N]*1.4  # voice ~3 dB up vs bed/SFX (user: slightly louder)

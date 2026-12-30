@@ -304,10 +304,10 @@ function caption(t) {
     // keep captions to 2 lines inside the safe zone (y <= 1600): shrink long lines
     for (const px of [62, 54, 48, 44]) { capEl.style.fontSize = px + 'px'; if (capEl.offsetHeight <= 150) break; }
   }
-  const dur = Math.max(.3, l.end - l.start);
+  const dur = Math.max(.3, l.end - l.start), dim = FILM ? .82 : .5;    // busy 3D pictures: words to come stay readable
   [...capEl.children].forEach((sp, k) => {
     const wt = l.start + dur*k/words.length, u = clamp((t - wt)/.18);
-    sp.style.opacity = .5 + .5*u; sp.style.transform = `scale(${.85 + .15*ease.back(u)})`;
+    sp.style.opacity = dim + (1 - dim)*u; sp.style.transform = `scale(${.85 + .15*ease.back(u)})`;
     sp.style.color = /[!?]$/.test(words[k]) && u > 0 ? '#ffd166' : '#fff';
   });
   whoEl.innerHTML = `<b>${NAMES[l.who] ?? l.who.toUpperCase()}</b>`; whoEl.style.color = COLORS[l.who] ?? '#ffd166';
@@ -340,10 +340,11 @@ function draw(t) {
   flashEl.style.opacity = f*.85;
   const l = lineAt(t);
   const bitOnStage = active?.st.cast.some(c => c.id === 'bit');
-  const want = l && l.who === 'bit' && !bitOnStage && (active?.sc.companion ?? active?.sc.type !== 'film') !== false;
+  const want = l && l.who === 'bit' && !bitOnStage && active?.sc.companion !== false;
   const lastBit = TL.lines.filter(x => x.who === 'bit' && x.start <= t).pop();
   const since = lastBit ? t - lastBit.end : 9;
-  const vis = want ? clamp((t - l.start + .25)/.25) : clamp(1 - since/.3)*(bitOnStage ? 0 : 1);
+  const noComp = (active?.sc.companion ?? active?.sc.type !== 'film') === false;    // 3D clips have their own Bit in the picture
+  const vis = noComp ? 0 : want ? clamp((t - l.start + .25)/.25) : clamp(1 - since/.3)*(bitOnStage ? 0 : 1);
   const spot = (typeof active?.sc.companion === 'object' && active.sc.companion) || MODULES[active?.sc.type]?.companion || { x: 820, y: 230 };
   compEl.style.left = spot.x + 'px'; compEl.style.top = spot.y + 'px';
   compEl.style.opacity = vis; compEl.style.transform = `translateY(${(1 - vis)*-60 + Math.sin(t*3)*8}px) scale(${.9 + .1*vis})`;
