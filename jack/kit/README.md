@@ -126,6 +126,7 @@ notification, scene_change and any word from the SFX manifest's `uses`.
 | `callsplit` | phone call in split screen | `a`/`b` {who or object (e.g. "thief"), label, mood} |
 | `crowd` | N of 100 people light up | `title`, `count`, `total`, `label`, `color`, `at`, `until` |
 | `share` | share sheet: "Papa ko abhi bhejo" | `text`, `why`, `to` [{who,label}] (first one is picked), `at`, `like` |
+| `film` | a clip rendered in 3D (Blender), full screen; captions, tag, sounds and QA stay the kit's | `clip` (folder of frames in `~/jack-film/<run>/<clip>/`), `offset`, `labels` [{text,x,y,at,until}], `title` {text,at}, `map`: true when the clip shows the map, `still` (cover only: seconds into the clip) |
 | `endcard` | brand outro, Bit waving | `title`, `sub`, `cta`, `handle` |
 
 Icons are neon-glass-v1 ids (`library/packs/neon-glass-v1/manifest.json`), props are real-world-v1 ids, or
@@ -165,6 +166,9 @@ line's own `"sfx"` always wins. All ids: `library/sfx/manifest.json`.
 
 **Variety check**: the timeline stage compares with the last runs in the same `runs/` folder and warns about repeated scene
 types, scene order, opener and transitions, a missing cover and a missing share line (`make.variety_warnings`).
+
+**3D clips**: frames live on the local disk (`JACK_FILM_HOME`, default `~/jack-film`), `film.json` = `{"fps": 24, "clips": {"c01": {"frames": 72}}}`. `compose` stops when a
+clip is missing, half rendered or shorter than its scene. `serve.py` serves them to the renderer and to QA. The renderer itself is private, see the runbook.
 
 ## Adding a scene type
 
