@@ -9,7 +9,7 @@ const pad = n => String(n).padStart(5, '0');
 export default {
   companion: { x: 820, y: 290 },
   mount(el, p, api, scene) {
-    el.innerHTML = `<div class="abs film" style="inset:0;background:#000;overflow:hidden"><img style="position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover"></div>
+    el.innerHTML = `<div class="abs film" style="inset:0;background:#000;overflow:hidden"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover"></div>
       ${(p.labels ?? []).map(l => `<div class="abs lbl flab" style="left:${l.x}px;top:${l.y}px;font-size:34px;padding:8px 18px;border-width:3px;opacity:0">${l.text}</div>`).join('')}
       ${p.title ? `<div class="abs ttl" style="left:60px;right:60px;top:${p.title.y ?? 230 + api.TAG_SHIFT}px;text-align:center;font-size:${p.title.size ?? 64}px;line-height:1.08;${p.title.size > 90 ? "-webkit-text-stroke:18px #14213d;paint-order:stroke fill;text-shadow:none;" : ""}opacity:0">${p.title.text}</div>` : ''}`;
     const st = { img: el.querySelector('img'), labels: [...el.querySelectorAll('.flab')], title: el.querySelector('.ttl') };
