@@ -18,6 +18,8 @@ on the owner's photo): `/mnt/project-files/jack-3d/kit3d/`. **Never copy them in
 4. **episode.json**: 8-10 scenes `{"type": "film", "from": "p1", "transition": "cut", "sfx": "...", "note": "...", "params": {"clip": "c01"}}` + endcard.
    Cover: `{"type": "film", "params": {"clip": "c01", "still": 1.2, "title": {"text": "..."}}}`.
 5. **Voice first**: `make.py $RUN --stages validate,voice,timeline`. Fix every warning now: a later change of length means rendering again.
+   Also run `jack_qa.py script` and `jack_qa.asr_qa` on the voice files before any 3D frame is rendered, and re-voice unclear lines (`"voice_takes": 6`).
+   Keep extra `sfx` more than .55 s away from a scene cut (one of the two sounds is dropped), and never let a caption line pass 8 words.
 6. **film.py**: one function per clip in `$RUN/film.py` (worked example: `/mnt/project-files/jack-3d/kit3d/examples/video-call/`, helpers: `kit3d/README.md`).
    Look at stills of every clip at 3 moments before the full render: `python3 ~/k3/film3d.py $RUN still c01 0.1,0.5,0.9`. Fix cut-off heads, phones and signs.
 7. **Render**: `python3 ~/k3/film3d.py $RUN render` (about 70-90 minutes, 2 processes, resumes where it stopped). Start it with
