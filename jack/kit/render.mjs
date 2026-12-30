@@ -10,7 +10,7 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRe
 const [dir, out, list] = process.argv.slice(2);
 const W = Number(process.env.WORKER || 0), WS = Number(process.env.WORKERS || 1), PORT = Number(process.env.PORT || 8765);
 fs.mkdirSync(out, { recursive: true });
-const srv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: dir, stdio: 'ignore' });
+const srv = spawn('python3', [new URL('./serve.py', import.meta.url).pathname, String(PORT)], { cwd: dir, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 let code = 0;
 try {

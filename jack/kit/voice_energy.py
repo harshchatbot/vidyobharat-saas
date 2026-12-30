@@ -174,7 +174,7 @@ def energize(a: Any, sr: int, who: str = "", strength: float = 1.0, act: str | N
 # lines to 3.5-3.8 words/s. Natural keeps the speaker's own pitch and timing: no pitch or tempo change after the take.
 NATURAL_WPS = (2.6, 3.25)                  # words per second inside a line that people can follow
 CLEAR = .9                                 # Whisper match a take needs before its pace and melody count
-NATURAL_PAUSE = .24                        # longest pause left inside a line (user, 9 Dec: keep pauses short)
+NATURAL_PAUSE = .13                        # longest pause left inside a line (user, 9 Dec: keep pauses short)
 # act -> (Sarvam pace factor, temperature, level in dB): the act comes from the take itself, not from processing
 NATURAL_ACTS: dict[str, tuple[float, float, float]] = {
     "angry": (1.03, .9, 1.0), "excited": (1.02, .9, .5), "sarcastic": (.97, .9, 0.0), "scared": (1.03, .85, 0.0),

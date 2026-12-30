@@ -80,7 +80,7 @@ LATIN = re.compile(r"[A-Za-z]")
 TOON_DIR = {"harsh": "harsh", "anu": "anu", "riya": "riya", "panditji": "pandit", "patelsir": "patel", "moudi": "moudi", "sallu": "sallu", "aditi": "aditi", "neelu": "neelu"}
 RIG_CHARS = {"harsh", "anu", "riya", "bit"}
 SCENE_MOOD = {"set": "play", "street": "tense", "room": "tense", "phone": "tense", "machine": "wonder", "number": "wonder",
-              "title": "wonder", "space": "wonder", "worldmap": "wonder", "steps": "play", "versus": "play", "tip": "win", "endcard": "win", "closeup": "tense", "evidence": "tense",
+              "title": "wonder", "space": "wonder", "worldmap": "wonder", "steps": "play", "versus": "play", "tip": "win", "endcard": "win", "film": "wonder", "closeup": "tense", "evidence": "tense",
               "moneytrail": "tense", "cutaway": "wonder", "rail": "wonder", "restore": "win", "callsplit": "tense",
               "crowd": "wonder", "share": "win"}
 # Sounds that belong to what the picture does (user, 26 Dec 2026: new SFX relevant to the content). Scene entry sound,
@@ -96,7 +96,7 @@ MOMENT_SFX = {"evidence": [("stamp.at", "stamp_thud"), ("cards.1.at", "pin_board
               "cutaway": [("floors.1.at", "elevator_ding"), ("floors.2.at", "elevator_ding"), ("floors.3.at", "elevator_ding")],
               "rail": [("stops.1.at", "comic_pop"), ("stops.2.at", "comic_pop"), ("stops.3.at", "comic_pop")],
               "restore": [("at", "shimmer")], "crowd": [("at", "counter_ticks")], "share": [("at", "message_sent")],
-              "action": [("sign.at", "elevator_ding"), ("actors.0.answer.at", "incorrect"), ("actors.0.at", "comic_pop")],
+              "action": [("sign.at", "elevator_ding"), ("actors.0.answer.at", "message_sent"), ("actors.0.at", "comic_pop")],
               "phone": [("items.0.at", "message_pop"), ("items.1.at", "message_pop"), ("items.2.at", "typing")],
               "worldmap": [], "closeup": [("at", "dhol_hit")]}
 TRANSITION_SFX = {"wipe": "swipe_up", "iris": "comic_pop", "whip": "swipe_up", "drop": "whoosh_deep", "spin": "whoosh_deep", "split": "paper_swipe"}
@@ -268,6 +268,8 @@ def validate(ep: dict[str, Any]) -> list[str]:
             probs.append(f"scene {i}: unknown type {sc.get('type')}")
         if i and not sc.get("from"):
             probs.append(f"scene {i}: needs 'from'")
+        if sc.get("type") == "film" and not re.fullmatch(r"[\w-]+", str((sc.get("params") or {}).get("clip", ""))):
+            probs.append(f"scene {i}: a film scene needs params.clip (folder name of the 3D clip)")
         for c in sc.get("cast", []) or []:
             cid = c if isinstance(c, str) else c.get("id")
             if cid not in known:
@@ -708,6 +710,47 @@ def spoken_warnings(ep: dict[str, Any]) -> list[str]:
 PEOPLE_SCENES = ("set", "street", "room", "action")
 
 
+def is_film(ep: dict[str, Any]) -> bool:
+    """A 3D video (user, 30 Dec 2026: "from now on, videos should be of this 3D type"): most scenes are Blender clips."""
+    types = [sc.get("type") for sc in ep.get("scenes", []) if sc.get("type") != "endcard"]
+    return types.count("film")*2 > len(types)
+
+
+def film_dir(run: Path) -> Path:
+    """Frames of the 3D clips, on the local disk (the project folder is a slow network mount)."""
+    return Path(os.environ.get("JACK_FILM_HOME", str(Path.home() / "jack-film"))) / run.name
+
+
+def film_seconds(ep: dict[str, Any], tl: dict[str, Any]) -> dict[str, float]:
+    """Seconds of picture each 3D clip must cover: scene length + the crossfade into the next scene."""
+    need: dict[str, float] = {}
+    for t0, t1, sc in scene_windows(ep, tl):
+        if sc["type"] == "film":
+            p = sc["params"]
+            need[p["clip"]] = max(need.get(p["clip"], 0), round(min(t1 + .35, tl["duration"]) - t0 + float(p.get("offset", 0)), 3))
+    return need
+
+
+def film_problems(run: Path, ep: dict[str, Any], tl: dict[str, Any]) -> list[str]:
+    """film_dir(run)/film.json = {"fps": 24, "clips": {"s01": {"frames": 96}}} and film_dir(run)/<clip>/00000.jpg ... must cover every scene."""
+    need = film_seconds(ep, tl)
+    if not need:
+        return []
+    meta_p = film_dir(run) / "film.json"
+    if not meta_p.exists():
+        return ["film.json is missing: render the 3D clips first"]
+    meta = json.loads(meta_p.read_text())
+    out = []
+    for clip, secs in need.items():
+        want, have = int(meta.get("clips", {}).get(clip, {}).get("frames", 0)), {p.name for p in (film_dir(run) / clip).glob("*.jpg")}
+        missing = [k for k in range(want) if f"{k:05d}.jpg" not in have]
+        if missing or not want:
+            out.append(f"3D clip {clip}: {len(missing) or 'all'} frames not rendered")
+        elif want/meta["fps"] < secs - .25:       # up to .25 s of held frame inside the crossfade is invisible
+            out.append(f"3D clip {clip} is {want/meta['fps']:.1f}s but its scene needs {secs:.1f}s (re-render after a timeline change)")
+    return out
+
+
 def hook_warnings(ep: dict[str, Any]) -> list[str]:
     """Reference-reel rules (user approved 5 Dec 2026): pinned topic tag, acted lines, 3+ characters, 2+ places."""
     out = []
@@ -716,13 +759,13 @@ def hook_warnings(ep: dict[str, Any]) -> list[str]:
         out.append(f"only {len(speakers)} speaking characters; bring in a third (Anu or a side character) - user, 5 Dec 2026")
     places = {(sc.get("type"), (sc.get("params") or {}).get("place", "")) for sc in ep.get("scenes", [])
               if sc.get("type") in PEOPLE_SCENES}
-    if len(places) < 2:
+    if len(places) < 2 and not is_film(ep):
         out.append("all people scenes are in one place; use 2+ locations (street, shop, tapri, home, office, atm, park, room)")
     if not ep.get("topic_tag"):
         out.append("no topic_tag: pin a 2-4 word topic title for the whole video (e.g. 'ATM Fail ❌ Paisa Safe ✅')")
     if not any(ln.get("act") for ln in ep.get("lines", [])):
         out.append("no line has an 'act': mark the argument/comedy lines angry, excited, sarcastic, scared, timid or calm")
-    if not any(sc.get("type") in ("space", "worldmap") for sc in ep.get("scenes", [])):
+    if not any(sc.get("type") in ("space", "worldmap") or (sc.get("params") or {}).get("map") for sc in ep.get("scenes", [])):
         out.append("no map scene: every video has one, viewers like it most (space = India map/globe/satellites to a city, "
                    "worldmap = route between places) - user, 27 Dec 2026: use the map always")
     return out
@@ -804,6 +847,8 @@ def action_warnings(ep: dict[str, Any]) -> list[str]:
     world so people can visualize that instead of reading text"."""
     out = []
     scenes = ep.get("scenes", [])
+    if is_film(ep):
+        return []                                # 3D people act in the clip itself
     acts = [sc for sc in scenes if sc.get("type") == "action"]
     does = {a.get("do", "stand") for sc in acts for a in (sc.get("params") or {}).get("actors", [])} - {"stand", "take"}
     if len(acts) < 3 or len(does) < 3:
@@ -827,7 +872,7 @@ def variety_warnings(ep: dict[str, Any], recent: dict[str, Any]) -> list[str]:
     out = []
     types = [s["type"] for s in ep.get("scenes", [])]
     runs = recent["runs"]
-    if runs:
+    if runs and not is_film(ep):
         last3 = {k for r in runs[:3] for k in r}
         fresh = (set(types) & STYLE_SCENES) - last3
         idle = sorted(STYLE_SCENES - last3)
@@ -838,7 +883,7 @@ def variety_warnings(ep: dict[str, Any], recent: dict[str, Any]) -> list[str]:
         if types and types[0] == runs[0][0]:
             out.append(f"opens with a '{types[0]}' scene like the last video; open differently (closeup, callsplit, street, room, restore)")
     trans = [s.get("transition", "fade") for s in ep.get("scenes", [])[1:] if s["type"] != "endcard"]
-    if len(trans) >= 4 and len(set(trans)) < 3:
+    if not is_film(ep) and len(trans) >= 4 and len(set(trans)) < 3:
         out.append("fewer than 3 kinds of transition; mix wipe, iris, whip, drop, spin, split, slide, up, zoom, flash")
     if not ep.get("cover"):
         out.append("no 'cover': add a designed cover (one big face + the key object + the amount), not a frame of people in a row")
@@ -1041,6 +1086,12 @@ def stage_compose(run: Path, ep: dict[str, Any]) -> None:
                     " for (const [k, v] of Object.entries(A)) fs.writeFileSync(process.argv[1] + '/' + k + '.svg',"
                     " v.replace('<svg ', '<svg xmlns=\"http://www.w3.org/2000/svg\" '));", str(comp / "assets/ws")],
                    check=True)
+    if any(sc["type"] == "film" for sc in ep["scenes"]):
+        tl = json.loads((comp / "timeline.json").read_text())
+        bad = film_problems(run, ep, tl)
+        if bad:
+            raise KitError("film_incomplete", "; ".join(bad), True, "render the 3D clips (they resume where they stopped), then re-run compose")
+        (comp / "film.path").write_text(str(film_dir(run)))      # serve.py answers /film/ from there
     (comp / "episode.json").write_text(json.dumps(ep, ensure_ascii=False, indent=1))
 
 

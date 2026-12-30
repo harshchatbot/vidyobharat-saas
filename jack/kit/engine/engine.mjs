@@ -173,7 +173,11 @@ await Promise.all(types.map(async ty => { MODULES[ty] = (await import(`./scenes/
 // With a pinned topic tag (y 204-270), info scenes move their top heading down by TAG_SHIFT (machine, steps, versus).
 const TAG_SHIFT = EP.topic_tag ? 70 : 0;
 const PEOPLE_SCENES = new Set(['set', 'room', 'street', 'action']);   // the teaser shows only here; info scenes have headings
-const api = { T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast, TAG_SHIFT, bust, obj, signHtml };
+// 3D clips (scene type `film`): frame pictures load on demand, so __draw resolves only when the frame of time t is decoded
+const FILM = types.includes('film') ? await (await fetch('film/film.json')).json() : null;
+const waits = [];
+const wait = pr => waits.push(pr.catch(e => console.error('film frame missing: ' + e.message)));
+const api = { FILM, wait, T, L, TL, EP, D, FPS, clamp, lerp, ease, pop, lineAt, env, asset, mountCast, drawCast, TAG_SHIFT, bust, obj, signHtml };
 const root = document.getElementById('scenes');
 const scenes = EP.scenes.map((sc, i) => {
   const el = document.createElement('div'); el.className = 'scene'; el.style.zIndex = i + 1;
@@ -272,6 +276,7 @@ function handheld(t, info) {
 function camera(s, t) {
   const u = clamp((t - s.t0)/Math.max(.1, s.t1 - s.t0)), kind = s.sc.camera ?? MOVES[scenes.indexOf(s) % MOVES.length];
   const info = !PEOPLE_SCENES.has(s.sc.type) && s.sc.type !== 'closeup';   // headings sit close to the pinned tag: move less
+  if (s.sc.type === 'film') return `scale(${s.sc.zoom ?? 1})`;   // the 3D camera already moves
   const z = s.sc.zoom ?? 1, hh = s.sc.type === 'endcard' ? '' : handheld(t, info) + ' ', a = info ? .025 : .06;
   if (s.shots) { const f = shotTransform(s, t, u); return `${hh}translate(${f.tx}px, ${f.ty}px) scale(${f.k})`; }
   if (kind === 'push') return `${hh}scale(${z*(1 + a*u)})`;
@@ -335,7 +340,7 @@ function draw(t) {
   flashEl.style.opacity = f*.85;
   const l = lineAt(t);
   const bitOnStage = active?.st.cast.some(c => c.id === 'bit');
-  const want = l && l.who === 'bit' && !bitOnStage && active?.sc.companion !== false;
+  const want = l && l.who === 'bit' && !bitOnStage && (active?.sc.companion ?? active?.sc.type !== 'film') !== false;
   const lastBit = TL.lines.filter(x => x.who === 'bit' && x.start <= t).pop();
   const since = lastBit ? t - lastBit.end : 9;
   const vis = want ? clamp((t - l.start + .25)/.25) : clamp(1 - since/.3)*(bitOnStage ? 0 : 1);
@@ -357,12 +362,12 @@ if (EP.cover) {
   const el = document.createElement('div'); el.className = 'scene'; el.style.cssText = 'display:none;opacity:1;z-index:100';
   root.appendChild(el);
   const M = MODULES[EP.cover.type ?? 'closeup'], sc = { type: EP.cover.type ?? 'closeup', params: EP.cover.params ?? {}, cover: true }, st = M.mount(el, sc.params, api, sc) ?? {};
-  window.__cover = () => { draw(0); el.style.display = 'block'; for (const x of [compEl, capEl, whoEl, teaseEl, flashEl]) x.style.display = 'none';
-    M.draw(5.9, { local: 5.9, u: .5, t0: 0, t1: 6 }, st, api, sc); };
+  window.__cover = async () => { draw(0); el.style.display = 'block'; for (const x of [compEl, capEl, whoEl, teaseEl, flashEl]) x.style.display = 'none';
+    M.draw(5.9, { local: 5.9, u: .5, t0: 0, t1: 6 }, st, api, sc); await Promise.all(waits.splice(0)); };
 }
-window.__draw = draw; window.__D = D; window.__FPS = FPS;
+window.__draw = t => { draw(t); return waits.length ? Promise.all(waits.splice(0)).then(() => undefined) : undefined; }; window.__D = D; window.__FPS = FPS;
 await document.fonts.ready;
 // preload every image before the renderer starts
 await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
-draw(0);
+await window.__draw(0);
 window.__ready = true;

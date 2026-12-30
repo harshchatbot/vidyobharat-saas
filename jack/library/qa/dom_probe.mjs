@@ -12,7 +12,7 @@ const [comp, out, stepArg, extraCss] = process.argv.slice(2);
 const step = Number(stepArg || 0.5);
 fs.mkdirSync(out, { recursive: true });
 const port = 8800 + Math.floor(Math.random() * 900);
-const srv = spawn('python3', ['-m', 'http.server', String(port)], { cwd: comp, stdio: 'ignore' });
+const srv = spawn('python3', [new URL('../../kit/serve.py', import.meta.url).pathname, String(port)], { cwd: comp, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
 
 const browser = await chromium.launch();
@@ -24,7 +24,7 @@ page.on('requestfailed', r => problems.failed.push({ url: r.url(), why: r.failur
 page.on('response', r => { if (r.status() >= 400) problems.failed.push({ url: r.url(), why: 'HTTP ' + r.status() }); });
 
 try {
-  await page.goto(`http://localhost:${port}/index.html`);
+  await page.goto(`http://127.0.0.1:${port}/index.html`);
   await page.waitForFunction(() => window.__ready, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
   if (extraCss && fs.existsSync(extraCss)) await page.addStyleTag({ content: fs.readFileSync(extraCss, 'utf8') });
