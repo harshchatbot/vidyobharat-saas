@@ -4,6 +4,29 @@ This is what the scheduled daily session (6:00 AM IST) does, start to finish, wi
 approval gate. Creative steps (topic choice, script, vision review) are done by Claude in that session; everything
 else is a command. Target: post queued by ~9:00 AM IST for the playbook slot (weekdays 7 PM, Sat 12 PM, Sun 8:30 PM).
 
+## 3D videos (user, 30 Dec 2026: "from now on, videos should be of this 3D type, with the existing characters")
+
+Every video is a 3D film that lets people see how a real-world thing works. The 3D cast, sets and renderer are private (3D Harsh is modelled
+on the owner's photo): `/mnt/project-files/jack-3d/kit3d/`. **Never copy them into this repository.** Everything below still applies
+(topic, script, voices, sounds, QA 90+, post pack, queue) except the rules about 2D scene types: a 3D video is made of `film` scenes.
+
+1. **Setup**: `pip install -q bpy==5.3.1 shapely mapbox_earcut pillow praat-parselmouth faster-whisper`; `export JACK_REPO=<repo>`; `cp -r /mnt/project-files/jack-3d/kit3d ~/k3` (run from the local copy).
+2. **Cast in 3D**: Harsh, Pandit ji, Sallu, Bit. Use only these on screen until more are built. Locked Sarvam voices as always.
+3. **Story shape**: panic or clash at a real place (hook) -> doubt -> Bit goes inside -> 3-5 clips that follow the thing on its journey
+   (phone, tower, cable, bank, server...) -> 3D map or globe, always (`"map": true` on that scene) -> joke -> one tip -> share ask -> the last spoken line is the joke.
+   30-36 s, about 85 words: every second costs about 2 minutes of rendering.
+4. **episode.json**: 8-10 scenes `{"type": "film", "from": "p1", "transition": "cut", "sfx": "...", "note": "...", "params": {"clip": "c01"}}` + endcard.
+   Cover: `{"type": "film", "params": {"clip": "c01", "still": 1.2, "title": {"text": "..."}}}`.
+5. **Voice first**: `make.py $RUN --stages validate,voice,timeline`. Fix every warning now: a later change of length means rendering again.
+   Also run `jack_qa.py script` and `jack_qa.asr_qa` on the voice files before any 3D frame is rendered, and re-voice unclear lines (`"voice_takes": 6`).
+   Keep extra `sfx` more than .55 s away from a scene cut (one of the two sounds is dropped), and never let a caption line pass 8 words.
+6. **film.py**: one function per clip in `$RUN/film.py` (worked example: `/mnt/project-files/jack-3d/kit3d/examples/video-call/`, helpers: `kit3d/README.md`).
+   Look at stills of every clip at 3 moments before the full render: `python3 ~/k3/film3d.py $RUN still c01 0.1,0.5,0.9`. Fix cut-off heads, phones and signs.
+7. **Render**: `python3 ~/k3/film3d.py $RUN render` (about 70-90 minutes, 2 processes, resumes where it stopped). Start it with
+   run_in_background and a 2 h timeout, and stay in the turn (wait in calls of a few minutes, `film3d.py $RUN status`): work left running after a reply is stopped.
+8. `make.py $RUN --stages mix,compose,render,qa`, then review, sign-off, post pack and queue as below. `new_toon_cast` in the sign-off means the 3D cast here.
+9. **Fallback**: if the 3D render cannot be finished by 3 PM IST, make a 2D video from the sections below so that the slot is not missed, and say so.
+
 ## 0. Setup (each fresh cloud session, ~2 min)
 
 ```bash

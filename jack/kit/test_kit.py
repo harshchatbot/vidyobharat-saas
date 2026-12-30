@@ -287,3 +287,25 @@ def test_natural_is_the_default_voice_and_prefers_an_easy_pace() -> None:
 
 def test_map_is_asked_for_in_every_video_and_is_never_a_repeat() -> None:
     assert {"space", "worldmap"} <= make.STAPLES and not {"space", "worldmap"} & make.STYLE_SCENES
+
+
+def test_film_clips_must_cover_their_scenes(tmp_path, monkeypatch):
+    """3D videos: a clip that is missing, half rendered or shorter than its scene stops the compose stage."""
+    monkeypatch.setenv("JACK_FILM_HOME", str(tmp_path / "film"))
+    run = tmp_path / "runs/x"
+    ep = {"lines": [{"id": "a"}, {"id": "b"}],
+          "scenes": [{"type": "film", "from": "a", "params": {"clip": "s01"}}, {"type": "endcard", "from": "outro"}]}
+    tl = {"duration": 6.0, "outro": 4.0, "lines": [{"id": "a", "start": .2, "end": 2.0}, {"id": "b", "start": 2.2, "end": 3.6}]}
+    assert make.film_seconds(ep, tl) == {"s01": 4.05}
+    assert "film.json is missing" in make.film_problems(run, ep, tl)[0]
+    d = make.film_dir(run) / "s01"
+    d.mkdir(parents=True)
+    write = lambda n: (make.film_dir(run) / "film.json").write_text(json.dumps({"fps": 10, "clips": {"s01": {"frames": n}}}))  # noqa: E731
+    write(41)
+    assert "41 frames not rendered" in make.film_problems(run, ep, tl)[0]
+    for k in range(41):
+        (d / f"{k:05d}.jpg").write_bytes(b"x")
+    assert make.film_problems(run, ep, tl) == []
+    write(20)
+    assert "re-render after a timeline change" in make.film_problems(run, ep, tl)[0]
+    assert make.is_film(ep)

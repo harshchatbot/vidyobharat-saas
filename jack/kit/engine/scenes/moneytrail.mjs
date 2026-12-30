@@ -7,7 +7,7 @@ const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const side = (api, s, y, col) => `<div class="abs" style="left:70px;top:${y}px;width:${830}px;height:310px;border-radius:44px;background:#ffffff14;border:5px solid ${col}"></div>
   <div class="abs pic" style="left:95px;top:${y + 25}px;width:260px;height:260px;border-radius:36px;overflow:hidden;background:${col}">${s.who ? api.bust(s.who, s.mood ?? 'panic', 260, 260) : s.object ? `<div style="width:220px;height:220px;margin:20px">${api.obj(s.object, { text: s.object_text })}</div>` : `<img src="${api.asset('neon', s.icon ?? 'phone')}" style="width:220px;height:220px;margin:20px">`}</div>
   <div class="abs" style="left:390px;top:${y + 50}px;width:490px;font:900 ${Math.min(50, 900/(s.label ?? '').length)}px/1.1 Inter;color:#fff;white-space:nowrap">${s.label ?? ''}</div>
-  <div class="abs val" style="left:390px;top:${y + 140}px;width:490px;font:900 110px/1 Inter;color:${col};letter-spacing:-.03em"></div>`;
+  <div class="abs val" style="left:390px;top:${y + 140}px;width:490px;font:900 90px/1.2 Inter;color:${col};letter-spacing:-.03em"></div>`;
 export default {
   companion: { x: 862, y: 600 },
   mount(el, p, api) {
